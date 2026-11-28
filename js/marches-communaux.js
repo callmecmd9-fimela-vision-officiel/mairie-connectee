@@ -99,11 +99,15 @@
           inp("mk_ad", "Adresse", "text", "", "", 'maxlength="300"') +
           inp("mk_la", "Latitude (facultatif)", "number", "", "Ex. 14.3500", 'min="-90" max="90" step="any"') +
           inp("mk_lg", "Longitude (facultatif)", "number", "", "Ex. -16.5000", 'min="-180" max="180" step="any"')
-      ) + `<p data-sty="margin-top:10px"><button class="bt" data-m="mkp_save">Enregistrer</button> <button class="bo" data-m="mkp_cancel">Annuler</button></p>`
+      ) +
+        `<p data-sty="margin-top:10px"><button class="bt" data-m="mkp_save">Enregistrer</button> <button class="bo" data-m="mkp_cancel">Annuler</button></p>`
     );
 
   const optOcc = v =>
-    `<option value="">— Aucun —</option>` + occ.map(c => `<option value="${esc(c.id)}"${c.id == v ? " selected" : ""}>${esc(((c.prenom || "") + " " + c.nom).trim())}</option>`).join("");
+    `<option value="">— Aucun —</option>` +
+    occ
+      .map(c => `<option value="${esc(c.id)}"${c.id == v ? " selected" : ""}>${esc(((c.prenom || "") + " " + c.nom).trim())}</option>`)
+      .join("");
 
   const formEmpl = () => {
     const x = edE ? E.find(e => e.id == edE) || {} : {};
@@ -111,7 +115,9 @@
       edE ? "Modifier l’emplacement" : "Ajouter un emplacement",
       "brief",
       frm(
-        (edE ? `<p class="mut">N° <b>${esc(x.numero)}</b></p>` : inp("mk_nu", "Numéro de l’emplacement", "text", "", "Ex. A-12", 'maxlength="30"')) +
+        (edE
+          ? `<p class="mut">N° <b>${esc(x.numero)}</b></p>`
+          : inp("mk_nu", "Numéro de l’emplacement", "text", "", "Ex. A-12", 'maxlength="30"')) +
           `<div><label for="mk_oc">Occupant (fiche contribuable)</label><select id="mk_oc">${optOcc(x.occupant)}</select></div>` +
           (edE
             ? `<div><label for="mk_es">Statut</label><select id="mk_es">${Object.entries(ES)
@@ -149,7 +155,7 @@
     const L = E.filter(e => e.marche_id == m.id),
       ids = L.map(e => e.id),
       D_ = P.filter(d => ids.includes(d.emplacement_id)),
-      dernier = id => D_.find(d => d.emplacement_id == id) /* P est trié du plus récent au plus ancien */;
+      dernier = id => D_.find(d => d.emplacement_id == id); /* P est trié du plus récent au plus ancien */
     return (
       `<p><button class="bo" data-m="mkp_back">← Retour aux marchés</button></p>` +
       (peutE() && (fE || edE) ? formEmpl() : "") +
@@ -164,7 +170,9 @@
               `<b>N° ${esc(e.numero)}</b><div class="mut" data-sty="font-size:13px">${esc(nomOcc(e.occupant))}${d ? " · dernier droit " + esc(d.periode) + " (" + esc(DS[d.statut] || d.statut) + ")" : ""}</div>`,
               `<div data-sty="display:grid;gap:4px;justify-items:end">${st2(ES[e.statut] || e.statut, EC[e.statut] || "")}<div>` +
                 (peutE() ? `<button class="bo" data-m="mkp_enedit" data-id="${esc(e.id)}">Modifier</button> ` : "") +
-                (peutF() && e.statut == "occupe" ? `<button class="bt" data-m="mkp_drnew" data-id="${esc(e.id)}">Émettre un droit</button>` : "") +
+                (peutF() && e.statut == "occupe"
+                  ? `<button class="bt" data-m="mkp_drnew" data-id="${esc(e.id)}">Émettre un droit</button>`
+                  : "") +
                 `</div></div>`
             );
           }).join("") || emp("Aucun emplacement dans ce marché.")),
@@ -178,7 +186,9 @@
           return rw(
             `<b>Emplacement ${esc(e.numero)}</b> · ${esc(d.periode)}<div class="mut" data-sty="font-size:13px">${esc(nomOcc(e.occupant))}</div>`,
             `<div data-sty="display:grid;gap:4px;justify-items:end"><b>${argent(d.montant)}</b>${st2(DS[d.statut] || d.statut, DC[d.statut] || "")}` +
-              (peutF() && d.statut == "emis" ? `<div><button class="bo" data-m="mkp_drannul" data-id="${esc(d.id)}">Annuler</button></div>` : "") +
+              (peutF() && d.statut == "emis"
+                ? `<div><button class="bo" data-m="mkp_drannul" data-id="${esc(d.id)}">Annuler</button></div>`
+                : "") +
               `</div>`
           );
         }).join("") || emp("Aucun droit de place émis pour ce marché.")
@@ -194,13 +204,13 @@
       pn(
         "Marchés communaux",
         "brief",
-        (M.map(m => {
+        M.map(m => {
           const L = E.filter(e => e.marche_id == m.id);
           return rw(
             `<b>${esc(m.nom)}</b><div class="mut" data-sty="font-size:13px">${esc(jours(m.jours))}${m.adresse ? " · " + esc(m.adresse) : ""}${carte(m.geo)}</div>`,
             `<div data-sty="display:grid;gap:4px;justify-items:end"><span class="mut">${L.filter(e => e.statut == "occupe").length} / ${L.length} emplacements occupés</span><div><button class="bo" data-m="mkp_det" data-id="${esc(m.id)}">Emplacements et droits</button></div></div>`
           );
-        }).join("") || emp("Aucun marché enregistré.")),
+        }).join("") || emp("Aucun marché enregistré."),
         peutE() && !ouvert ? `<button class="bt" data-m="mkp_new">Ajouter un marché</button>` : ""
       )
     );

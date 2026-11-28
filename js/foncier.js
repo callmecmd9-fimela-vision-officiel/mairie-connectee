@@ -134,7 +134,7 @@
       pn(
         "Parcelles",
         "map",
-        (P.map(x => {
+        P.map(x => {
           const mine = A.filter(a => a.parcelle_id == x.id),
             b = x.bien_id ? bien(x.bien_id) : null;
           return (
@@ -145,7 +145,7 @@
                 : ""
             ) + mine.map(a => ligneAff(a, p)).join("")
           );
-        }).join("") || emp("Aucune parcelle enregistrée.")),
+        }).join("") || emp("Aucune parcelle enregistrée."),
         p && !formP && !edit ? `<button class="bt" data-m="fcnewp">Ajouter une parcelle</button>` : ""
       )
     );
@@ -199,8 +199,7 @@
         let r;
         if (edit) {
           r = await sb.from("parcelles").update(o).eq("id", edit).eq("commune_id", S.cid).select("id");
-          if (!r.error && !(r.data || []).length)
-            throw new Error("Modification refusée : aucune parcelle modifiée (droits insuffisants).");
+          if (!r.error && !(r.data || []).length) throw new Error("Modification refusée : aucune parcelle modifiée (droits insuffisants).");
         } else r = await sb.from("parcelles").insert(Object.assign({ commune_id: S.cid }, o));
         if (r.error) throw new Error(refus(r.error, "Enregistrement refusé : "));
         S.err = edit ? "Parcelle modifiée." : "Parcelle enregistrée.";
