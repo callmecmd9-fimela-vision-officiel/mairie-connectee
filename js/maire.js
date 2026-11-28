@@ -96,6 +96,20 @@ const todo = () => {
     .forEach(x =>
       a.push({ i: "doc", t: `Acte à signer : ${x.reference || ""} ${x.objet}`, sp: "administration", tb: "actes", k: "act", id: x.id })
     );
+  (d.arr || [])
+    .filter(x => x.statut == "brouillon")
+    .forEach(x =>
+      a.push({
+        i: "doc",
+        t: `Arrêté à signer : ${x.objet}`,
+        sp: "administration",
+        tb: "arretes",
+        k: "arr",
+        id: x.id,
+        q: "arsign",
+        ql: "Signer"
+      })
+    );
   d.dl
     .filter(x => x.statut == "brouillon")
     .forEach(x =>

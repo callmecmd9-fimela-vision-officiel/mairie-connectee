@@ -1,3 +1,4 @@
+-- APPLIQUÉE en production le 2026-11-26 (version 20261126205357).
 -- P0 SÉCURITÉ (Loi 2008-12) : un citoyen ne doit jamais lire les demandes d'un autre citoyen, et un visiteur anonyme ne doit lire aucune demande.
 -- Le dépôt ne contenait pas la définition de demandes_citoyen (seulement un commentaire du catalogue de production) : elle est ici posée de façon explicite et rejouable.
 -- Règles :

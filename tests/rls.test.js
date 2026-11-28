@@ -14,6 +14,9 @@ const CRITIQUES = {
   deliberations: ["deliberations"],
   patrimoine_biens: ["patrimoine_biens"],
   services_territoire: ["territoire_infrastructures", "territoire_actions"],
+  cimetieres: ["cimetieres", "concessions"],
+  collecte_dechets: ["points_collecte", "tournees", "signalements_points"],
+  registre_foncier: ["parcelles", "affectations_foncieres"],
 };
 
 const RE_ENABLE = /enable\s+row\s+level\s+security/i;

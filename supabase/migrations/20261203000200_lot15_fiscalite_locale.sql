@@ -3,7 +3,7 @@
 -- Isolation : private.my_commune() ; les clés étrangères composites (id, commune_id) interdisent tout lien entre communes.
 -- roles_imposition porte commune_id (RLS) ; ses écritures passent uniquement par les RPC.
 -- montant_base = montant d'UNE période ; le rôle annuel vaut montant_base × (mensuel 12, trimestriel 4, annuel 1).
--- PROPOSÉE, non appliquée en production. Idempotente.
+-- APPLIQUÉE en production le 2026-11-26 (version 20261126205349). Idempotente.
 
 -- 1) Tables
 create table if not exists public.contribuables(

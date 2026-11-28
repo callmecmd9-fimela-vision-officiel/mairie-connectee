@@ -1,4 +1,17 @@
-# TASKS — état au 2026-11-25
+# TASKS — état au 2026-11-28
+
+## 2026-11-28 : sécurité et migrations
+- Appliquées en production : 20261128102029, 20261128102329 (sécurité), 20261210000300, 20261211000200, 20261211000700, 20261214000100.
+- Non appliquées : 20261211000100, 000300 à 000600, 20261212000100, 000200, 20261213000100, 20261215000100 (voir supabase/en-attente/LISEZMOI.md).
+- Correctifs : message de prérequis de l'export LGEC (`::text`) ; droit manquant dans le test notifications SMS.
+- USSD : Edge Function `ussd` et secrets non déployés par cette opération.
+
+
+## Séparation ordonnateur / comptable (2026-11-28)
+- [ ] Appliquer `20261211000600_comptable_rapprochement_caisse.sql` (après 001800 et 20261203000200) ; redéployer l'Edge Function `sa-admin` (rôle `comptable`) ; déployer `js/core.js`, `js/rapprochement.js`, `mairie.html` ; vider le cache/PWA.
+- [ ] Créer un compte `comptable` par commune (console Super Admin) et tester : saisie → écart calculé serveur → validation ; maire / finances : lecture seule (RPC refusée 42501) ; rapprochement validé : modification et suppression refusées.
+- [ ] Décisions : le comptable ne lit pas `demandes` (données personnelles) : l'onglet Caisse du guichet reste réservé à `finances`. Total attendu = somme des paiements `paye` du jour (UTC, source tous modes) : à restreindre aux espèces si la caisse ne doit couvrir que le guichet.
+- [ ] Reste : pas de droit `rapprochement` dans `perm_valides` / `sa_set_permission` ni de module org (permissions par poste) ; `admin_attribuer` n'accepte pas encore `comptable` (création via `sa-admin`).
 
 ## Audit lot 2 — Budget, Conseil, Marchés, Fiscalité, Urbanisme (2026-11-27)
 - [ ] Appliquer dans l'ordre `proposed/20261207_budget_conseil.sql`, `20261208_marches_fiscalite.sql`, `20261209_urbanisme.sql` (après 20261202000300 / 000900 / 000200 et 20261203000200), puis `VERIFY_ALL.sql` et les tests d'isolation.

@@ -7,6 +7,7 @@ on:
       - 'supabase/production-ready/**'
       - 'supabase/proposed/**'
       - 'tests/postgres/**'
+      - 'supabase/VERIFY_ALL.sql'
       - 'tests/browser/**'
       - 'js/**'
       - 'mairie.html'
@@ -19,6 +20,7 @@ on:
       - 'supabase/production-ready/**'
       - 'supabase/proposed/**'
       - 'tests/postgres/**'
+      - 'supabase/VERIFY_ALL.sql'
       - 'tests/browser/**'
       - 'js/**'
       - 'mairie.html'
@@ -66,6 +68,22 @@ jobs:
         run: bash tests/postgres/notifications-sms-integration.sh
       - name: PostgreSQL 17 — conformité données personnelles (isolation communes)
         run: bash tests/postgres/conformite-donnees-integration.sh
+      - name: PostgreSQL 17 — transmission des actes (RLS, AR, exécutoire, audit)
+        run: bash tests/postgres/transmission-legalite-integration.sh
+      - name: PostgreSQL 17 — parcours critiques (VERIFY_ALL.sql, transaction annulée) et mutations
+        run: bash tests/postgres/parcours-critiques-integration.sh
+      - name: PostgreSQL 17 — interopérabilité en lecture seule (finances locales, registre LGEC)
+        run: bash tests/postgres/interop-lecture-seule-integration.sh
+      - name: PostgreSQL 17 — cimetières et concessions (RLS par commune)
+        run: bash tests/postgres/cimetieres-rls-integration.sh
+      - name: PostgreSQL 17 — collecte des déchets (RLS, statut de tournée, lien signalement)
+        run: bash tests/postgres/dechets-rls-integration.sh
+      - name: PostgreSQL 17 — arrêtés (numérotation concurrente)
+        run: bash tests/postgres/arretes-numerotation-concurrence.sh
+      - name: PostgreSQL 17 — renvoi e-senegal.sn (lien validé)
+        run: bash tests/postgres/demarches-esenegal-lien.sh
+      - name: PostgreSQL 17 — comptable, rapprochement de caisse (gardes)
+        run: bash tests/postgres/comptable-rapprochement-integration.sh
 
   browser-ui:
     name: Navigateur (Playwright) — Super Admin et Admin mairie

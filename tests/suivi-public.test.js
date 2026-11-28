@@ -16,7 +16,7 @@ async function run(reply,num,tel){
 (async()=>{
  const NF='Aucune demande trouvée. Vérifiez le numéro et le téléphone.';
  let r=await run({data:[{num_suivi:'FIM-2026-000123',statut:'a_payer',montant_du:2500,lieu_retrait:'Guichet n°2',date_maj:'2026-11-25T10:30:00Z'}]},' fim-2026-000123 ','+221 77 123 45 67');
- ok('RPC suivi_public(p_num, p_tel) avec numéro normalisé',r.calls.length==1&&r.calls[0][0]=='suivi_public'&&r.calls[0][1].p_num=='FIM-2026-000123'&&r.calls[0][1].p_tel=='+221 77 123 45 67');
+ ok('RPC suivi_public(p_num, p_tel) avec numéro normalisé',r.calls.length==2&&r.calls[1][0]=='suivi_public_historique'&&r.calls[0][0]=='suivi_public'&&r.calls[0][1].p_num=='FIM-2026-000123'&&r.calls[0][1].p_tel=='+221 77 123 45 67');
  ok('statut en français + montant dû + lieu + date',/En attente de paiement/.test(r.txt)&&/2[\s  ]500 FCFA/.test(r.txt)&&/Guichet n°2/.test(r.txt)&&/novembre 2026/.test(r.txt)&&!/a_payer/.test(r.txt));
  ok('bouton réactivé',r.btn.disabled===false);
  r=await run({data:[{num_suivi:'FIM-2026-000123',statut:'pret_a_retirer',montant_du:2500,lieu_retrait:null,date_maj:'2026-11-25T10:30:00Z'}]},'FIM-2026-000123','771234567');

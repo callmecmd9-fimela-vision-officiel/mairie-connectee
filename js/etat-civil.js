@@ -394,7 +394,7 @@ const ecList = () => {
       "file",
       ecPendBox() +
         (["maire", "adjoint", "etat_civil"].includes(S.pr)
-          ? `<div class="ec-q"><label for="ec_xa">Année à exporter</label><input id="ec_xa" type="text" inputmode="numeric" maxlength="4" value="${ecE(EC.xa || new Date().getFullYear())}"> <button class="bo" data-m="ecexp">Exporter pour l’ANEC (CSV + JSON)</button></div>`
+          ? `<div class="ec-q" data-sty="pointer-events:auto"><label for="ec_xa">Année à exporter</label><input id="ec_xa" type="text" inputmode="numeric" maxlength="4" value="${ecE(EC.xa || new Date().getFullYear())}"> <button class="bo" data-m="ecexp">Exporter pour l’ANEC (CSV + JSON)</button></div>`
           : "") +
         `<div class="ec-q"><label for="ec_q">Rechercher (nom, prénom, n° d’acte, parents)</label><input id="ec_q" type="search" value="${ecE(EC.q)}" maxlength="80"></div>` +
         (V.map(a => {

@@ -1,0 +1,6 @@
+/* Registre des arrêtés : mise en page du texte imprimable (complète .ecd de css/etat-civil.css) */
+.ard-o{margin:0 0 6mm;text-align:center;font-weight:800;font-size:12pt}
+.ard-x{margin:0 0 8mm;white-space:pre-wrap;word-break:break-word;text-align:justify}
+@media print{
+ #prt .ard{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

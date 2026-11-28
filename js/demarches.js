@@ -37,6 +37,15 @@ const FAM = [
     ["social", "Social"]
   ],
   STD = { actif: "Active", inactif: "Désactivée", archive: "Archivée" };
+/* Renvoi optionnel vers e-senegal.sn : lien sortant seulement (aucun appel API). https et domaine e-senegal.sn (ou sous-domaine) uniquement. */
+const dmLienOk = u => {
+  try {
+    const x = new URL(u);
+    return x.protocol == "https:" && !x.username && !x.password && !x.port && /(^|\.)e-senegal\.sn$/.test(x.hostname);
+  } catch (e) {
+    return false;
+  }
+};
 /* Démarches types (LOT 2) : type = rubrique existante du portail citoyen, famille = catégorie du catalogue, modele = formulaire utilisé par « Choisir » */
 const DMX = [
   [
@@ -92,6 +101,33 @@ const DMX = [
     "Demander un accompagnement social (orientation, soutien, suivi de votre situation).",
     "Pièce d’identité\nBrève description de la situation",
     "secretariat"
+  ],
+  [
+    "État civil",
+    "Pièces et certificats",
+    "libre",
+    "Casier judiciaire",
+    "Demande d’assistance pour obtenir un extrait de casier judiciaire.",
+    "Pièce d’identité",
+    "secretariat"
+  ],
+  [
+    "État civil",
+    "Pièces et certificats",
+    "libre",
+    "Certificat de nationalité",
+    "Demande d’assistance pour obtenir un certificat de nationalité.",
+    "Pièce d’identité",
+    "secretariat"
+  ],
+  [
+    "Commerce",
+    "Commerce et domaine public",
+    "libre",
+    "NINEA",
+    "Demande d’assistance pour obtenir ou régulariser un NINEA.",
+    "Pièce d’identité\nNature de l’activité",
+    "secretariat"
   ]
 ];
 const demarches = () => {
@@ -111,8 +147,10 @@ const demarches = () => {
           sel("dm_sv", "Service responsable", [["", "Par défaut"]].concat(SVO), ev("dmr", "service")) +
           sel("dm_mo", "Modèle de formulaire", MODL, ev("dmr", "modele", "libre")) +
           inp("dm_fr", "Frais (uniquement s’ils sont officiels)", "text", ev("dmr", "frais"), "Ex. Gratuit") +
-          inp("dm_rt", "Modalités de retrait", "text", ev("dmr", "retrait"), "Ex. Guichet état civil, 08h-17h")
+          inp("dm_rt", "Modalités de retrait", "text", ev("dmr", "retrait"), "Ex. Guichet état civil, 08h-17h") +
+          inp("dm_le", "Lien e-senegal.sn (https uniquement)", "url", ev("dmr", "lien_externe"), "https://e-senegal.sn/…")
       ) +
+        `<label data-sty="display:flex;gap:8px;align-items:center;margin:0 0 10px"><input type="checkbox" id="dm_re" data-sty="width:auto;min-height:0"${ev("dmr", "relevee_etat", false) ? " checked" : ""}> Proposer aussi « Faire sur e-senegal.sn » (la demande à la mairie reste possible)</label>` +
         ta("dm_ds", "Description", "description") +
         ta("dm_pc", "Pièces justificatives (une par ligne)", "pieces") +
         ta("dm_cd", "Conditions", "conditions") +
@@ -125,7 +163,7 @@ const demarches = () => {
       d.dmr
         .map(x =>
           rw(
-            `<b>${esc(x.titre)}</b> ${x.statut == "actif" ? "" : `<span class="tg ${x.statut == "archive" ? "" : "rd"}" data-sty="cursor:default">${STD[x.statut] || "Désactivée"}</span>`}<div class="mut" data-sty="font-size:13px">${esc(x.type)}${x.delai ? " · " + esc(x.delai) : ""}${x.autorite ? " · relève de : " + esc(x.autorite) : ""}</div>`,
+            `<b>${esc(x.titre)}</b> ${x.relevee_etat ? `<span class="tg bl" data-sty="cursor:default">e-senegal.sn</span>` : ""} ${x.statut == "actif" ? "" : `<span class="tg ${x.statut == "archive" ? "" : "rd"}" data-sty="cursor:default">${STD[x.statut] || "Désactivée"}</span>`}<div class="mut" data-sty="font-size:13px">${esc(x.type)}${x.delai ? " · " + esc(x.delai) : ""}${x.autorite ? " · relève de : " + esc(x.autorite) : ""}</div>`,
             `<div class="sa-ac"><button class="tg" data-a="edit" data-e="dmr" data-id="${x.id}">Modifier</button>${x.statut == "archive" ? "" : `<button class="tg" data-m="dmact" data-id="${x.id}">${x.statut == "actif" ? "Désactiver" : "Activer"}</button>`}<button class="tg" data-m="dmarch" data-id="${x.id}">${x.statut == "archive" ? "Désarchiver" : "Archiver"}</button></div>`
           )
         )
@@ -159,8 +197,12 @@ document.addEventListener("click", async e => {
           service: g("dm_sv") || null,
           modele: g("dm_mo") || null,
           frais: g("dm_fr") || null,
-          retrait: g("dm_rt") || null
+          retrait: g("dm_rt") || null,
+          lien_externe: g("dm_le") || null,
+          relevee_etat: !!($("#dm_re") || {}).checked
         };
+      if (o.lien_externe && !dmLienOk(o.lien_externe)) throw new Error("Le lien doit commencer par https:// et pointer vers e-senegal.sn.");
+      if (o.relevee_etat && !o.lien_externe) throw new Error("Indiquez le lien e-senegal.sn pour activer le renvoi.");
       if (o.titre.length < 3) throw new Error("Le titre est obligatoire.");
       const r = await (ed ? sb.from("demarches").update(o).eq("id", S.ed.r.id) : sb.from("demarches").insert({ ...o, commune_id: S.cid }));
       if (r.error) throw new Error(r.error.message);

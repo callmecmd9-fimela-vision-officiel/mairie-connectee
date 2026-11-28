@@ -22,6 +22,20 @@
       rejetee: "Rejetée",
       cloturee: "Clôturée"
     },
+    ACT = {
+      citoyen: "Vous",
+      maire: "Maire",
+      adjoint: "Adjoint au maire",
+      cabinet: "Cabinet du maire",
+      secretariat: "Secrétariat",
+      finances: "Service des finances",
+      rh: "Ressources humaines",
+      etat_civil: "Service de l’état civil",
+      technique: "Service technique",
+      conseiller: "Conseiller municipal",
+      externe: "Organisme compétent",
+      mairie: "Mairie"
+    },
     form = document.getElementById("sv-f"),
     inNum = document.getElementById("sv-n"),
     inTel = document.getElementById("sv-t2"),
@@ -56,6 +70,19 @@
           " à " +
           d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
       : "—";
+  }
+  function historique(list) {
+    var items = (Array.isArray(list) ? list : []).filter(function (h) {
+      return h && h.statut && h.date;
+    });
+    if (!items.length) return;
+    box.appendChild(el("h3", "", "Historique"));
+    var ul = el("ul", "hs");
+    items.forEach(function (h) {
+      var t = fmtDate(h.date) + " : " + (ST[h.statut] || "En cours de traitement");
+      ul.appendChild(el("li", "", h.acteur ? t + " — " + (ACT[h.acteur] || ACT.mairie) : t));
+    });
+    box.appendChild(ul);
   }
   function render(x) {
     var st = String(x.statut || ""),
@@ -95,6 +122,13 @@
         var x = Array.isArray(r.data) ? r.data[0] : r.data;
         if (!x || !x.num_suivi) return msg("al", NOT_FOUND);
         render(x);
+        var ticket = box.firstChild;
+        sb.rpc("suivi_public_historique", { p_num: num, p_tel: tel }).then(
+          function (h) {
+            if (!h.error && box.firstChild === ticket) historique(h.data);
+          },
+          function () {}
+        );
       },
       function () {
         btn.disabled = false;

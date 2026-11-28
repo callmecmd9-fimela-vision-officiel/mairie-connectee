@@ -1,4 +1,4 @@
--- LOT 17 : paiement mobile Wave / Orange Money — architecture multi-communes avec mode sandbox / production. PROPOSÉE, non appliquée. Idempotente.
+-- LOT 17 : paiement mobile Wave / Orange Money — architecture multi-communes avec mode sandbox / production. APPLIQUÉE en production le 2026-11-26 (version 20261126205505). Idempotente.
 -- Prérequis : 20261203000200 (lot 15), 20261203000400 (lot 16) et 20261202001800 (quittances, séquence quittances_num_seq).
 --
 -- Principe de sécurité : le citoyen n'a JAMAIS le droit de marquer un paiement comme confirmé.

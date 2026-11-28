@@ -1,4 +1,4 @@
--- LOT 16 : « Mes Taxes » (portail citoyen). Prérequis : 20261203000200 (lot 15). Idempotente. PROPOSÉE, non appliquée.
+-- LOT 16 : « Mes Taxes » (portail citoyen). Prérequis : 20261203000200 (lot 15). Idempotente. APPLIQUÉE en production le 2026-11-26 (version 20261126205415).
 -- Version 000400 : 000300 est déjà prise par fix_rls_demandes_citoyen (une version Supabase doit être unique).
 -- Aucune politique de lecture citoyenne n'est ajoutée sur les tables fiscales : le citoyen passe uniquement par les RPC ci-dessous.
 

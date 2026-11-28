@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## 2026-11-28 : sécurité et migrations
+- Appliquées en production : 20261128102029, 20261128102329 (sécurité), 20261210000300, 20261211000200, 20261211000700, 20261214000100.
+- Non appliquées : 20261211000100, 000300 à 000600, 20261212000100, 000200, 20261213000100, 20261215000100 (voir supabase/en-attente/LISEZMOI.md).
+- Correctifs : message de prérequis de l'export LGEC (`::text`) ; droit manquant dans le test notifications SMS.
+- USSD : Edge Function `ussd` et secrets non déployés par cette opération.
+
+
+## 2026-11-28 — Suivi de demande par USSD (sans smartphone)
+- **Edge Function** `ussd` (`verify_jwt = false`, secret partagé de la passerelle `USSD_GATEWAY_SECRET`, comparaison à temps constant ; absent => 503) : sans état (texte cumulé de la passerelle), menu 1 Suivre ma demande (10 chiffres saisis au clavier => `FIM-AAAA-NNNNNN`, puis RPC `suivi_public` existante avec le MSISDN comme preuve) et 2 Horaires et contact (commune selon le code de service, secret `USSD_COMMUNES`). Réponses `CON`/`END` en ASCII, 160 caractères maximum préfixe compris. Journaux : états techniques uniquement (ni MSISDN, ni numéro de suivi, ni texte saisi).
+- **Limitation de débit** par MSISDN (15 requêtes / 60 s, `USSD_RATE_MAX`) : compteur en base indexé par un HMAC du numéro (jamais le numéro) ; fermée en cas d'erreur du compteur.
+- **SQL (PROPOSÉE, non appliquée, idempotente)** : `20261214000100_ussd_limite_debit.sql` (`ussd_limite_debit` sans accès client, RPC `ussd_limite` et `ussd_info_mairie` réservées à `service_role`). `suivi_public` non modifiée.
+- **Tests** : nouveau `tests/ussd.test.js` ; `edge-function-config`, `migration-history-integrity` complétés. Hors périmètre : dépôt de demande, choix de l'opérateur, contrat télécom.
+
+## 2026-11-28 — Tests des parcours critiques (sans réseau)
+- `supabase/VERIFY_ALL.sql` : nouvelle section « PARCOURS CRITIQUES » (transaction annulée, base jetable, opt-in `fimela.verify_critiques = 'on'`, refus si comptes Auth réels) : interrupteur (écriture refusée sur actes_etat_civil / budgets / engagements, lecture budget bloquée, lecture registre autorisée, réversible), convocation « présence requise » via `suivre_demande`, isolation entre deux communes sur demandes et paiements_taxes. 40 contrôles ; un échec lève `ECHEC CONTROLE` (psql `ON_ERROR_STOP` => code ≠ 0).
+- `tests/postgres/parcours-critiques-integration.sh` (+ étape dans `.github/workflows/postgres-concurrency.yml`) : schéma minimal + migrations réelles, passage nominal, 6 mutations volontaires qui DOIVENT être détectées.
+- `tests/parcours-demande-bout-en-bout.test.js` : dépôt citoyen -> traitement agent (`dact`) -> suivi citoyen, backend en mémoire partagé ; suivi.html sous jsdom. Aucun code applicatif modifié.
+
+## 2026-11-28 — Exploitation et reprise
+- Nouveau `docs/PLAN_REPRISE.md` (RPO/RTO, PITR, restauration pas à pas, checklist trimestrielle) ; RPC `sante()` (migration `20261211000700_sante_publique.sql`, PROPOSÉE, non appliquée) ; `status.html` + `js/status.js` ; `.assetsignore` et `tests/assets-ignore.test.js` complétés ; test `tests/sante-status.test.js`. Aucun changement du circuit des demandes ni des modules suspendus.
+
 ## 2026-11-27 — Audit lot 2 : lots D (Budget / Conseil), E (Marchés / Fiscalité), F (Urbanisme)
 - **SQL (PROPOSÉES, non appliquées, idempotentes, CHECK `NOT VALID`, aucune RLS existante modifiée)** : `proposed/20261207_budget_conseil.sql` (étape `dob`, `date_dob` / `pv_dob_url`, vote impossible sans DOB, `date_transmission_tutelle` / `preuve_transmission_url` / `statut_tutelle`, approbation exigeant la preuve de transmission, RPC `budget_transmettre_tutelle` / `budget_decider_tutelle`, délai de convocation >= 3 jours, procurations `mandataire_id` (une seule par mandataire et par session), quorum `private.quorum_session` + trigger `deliberations_garde_quorum`) ; `proposed/20261208_marches_fiscalite.sql` (enum `mode_passation_marche`, `seuil_passation`, `ref_publication_appel`, `ref_attribution_appel`, `contribuables.ninea` unique par commune, `paiements_taxes.statut_tresor` / `ref_quittance_tresor`, RPC `enregistrer_quittance_tresor`, circuit `engagements` ordonnateur (Maire) / comptable public (finances)) ; `proposed/20261209_urbanisme.sql` (table `permis_construire`, workflow `depot` > `instruction_services_techniques` > `avis_commission` > `decision_maire` > `delivrance`, `date_limite_instruction` = dépôt + 3 mois, `silence_constate_le`, RPC `constater_silences_permis`, RLS complète).
 - **JS** : nouveau `js/regles-municipales.js` (règles pures, mêmes règles que le SQL) ; `budget.js` (DOB, tutelle, circuit de dépense), `deliberations.js` (quorum avant vote / clôture), `secretariat.js` + `actions.js` (procurations, délai de convocation), `marches.js` + `maire.js` (enum, seuil, références), `fiscalite.js` (NINEA, quittance du Trésor), nouveau `js/urbanisme.js` (Administration > Permis de construire, alerte de silence). `mairie.html` : chargement des deux nouveaux scripts.

@@ -4,7 +4,7 @@ const R = path.join(__dirname, "..");
 const rd = f => fs.readFileSync(path.join(R, f), "utf8");
 let f = 0;
 const ok = (n, fn) => { try { fn(); console.log("OK  ", n); } catch (e) { f++; console.log("FAIL", n, "-", e.message.split("\n")[0]); } };
-const ec = rd("js/etat-civil.js"), q = rd("js/offline-queue.js"), sw = rd("sw.js"), mh = rd("mairie.html"), hd = rd("_headers"), sql = rd("supabase/proposed/20261206_export_lgec.sql");
+const ec = rd("js/etat-civil.js"), q = rd("js/offline-queue.js"), sw = rd("sw.js"), mh = rd("mairie.html"), hd = rd("_headers"), sql = rd("supabase/migrations/20261206000100_export_lgec.sql");
 
 ok("signature : rpc signer_acte + badge Signé / Non signé", () => {
   assert.match(ec, /sb\.rpc\("signer_acte",\s*\{\s*p_acte/); assert.match(ec, /Signé le/); assert.match(ec, /Non signé/);

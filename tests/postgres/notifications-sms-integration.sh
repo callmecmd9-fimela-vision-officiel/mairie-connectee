@@ -5,7 +5,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; P="$HERE/../../supabase/proposed"
 bash "$HERE/roles-admin-mairie-integration.sh" >/dev/null
 psql -X -v ON_ERROR_STOP=1 -q <<'SQL'
-grant usage on schema test to public; grant execute on all functions in schema test to public;
+grant usage on schema public to service_role; grant usage on schema test to public; grant execute on all functions in schema test to public;
 grant select on public.profiles,public.communes to authenticated;
 drop table if exists public.sms_outbox,public.sms_parametres,public.push_subscriptions cascade;
 SQL

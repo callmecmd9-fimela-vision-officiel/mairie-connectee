@@ -257,3 +257,6 @@ label{display:block;font:700 13px 'Nunito Sans',system-ui,sans-serif;color:var(-
 .hero.ph h1,.hero.ph .sg,.hero.ph .hsub{text-shadow:0 2px 3px rgba(0,0,0,.65),0 0 14px rgba(0,0,0,.55)}
 .hero h1:focus,.hero h1:focus-visible,.hero h1[tabindex]:focus{outline:0;box-shadow:none}
 .a3,.a3:hover{box-shadow:0 3px 10px rgba(11,79,42,.22)}
+.lgs{display:flex;gap:4px;flex:0 0 auto}.lgs button{min-height:44px;padding:0 10px;font-size:14px}
+@media(max-width:480px){.lgs button{padding:0 8px;font-size:13px}}
+a.bo{display:inline-flex;align-items:center;text-decoration:none}

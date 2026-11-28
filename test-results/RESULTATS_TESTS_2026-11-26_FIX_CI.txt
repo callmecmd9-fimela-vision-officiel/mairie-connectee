@@ -1,0 +1,66 @@
+Relevé du 2026-11-26 — correctif CI (npm install ; prettier --write "js/*.js" ; npm test)
+Node v24.22.3 ; prettier 3.10.1 ; jsdom 26.1.0
+
+
+> test
+> node scripts/run-js-tests.js
+
+PASS tests/a11y.test.js
+PASS tests/admin-commune-promotion.test.js
+PASS tests/agent-badge.test.js
+PASS tests/assets-ignore.test.js
+PASS tests/carte-et-activation.test.js
+PASS tests/carte3d-mairie.test.js
+PASS tests/catalogue.test.js
+PASS tests/citoyen-compte.test.js
+PASS tests/citoyen-etatcivil.test.js
+PASS tests/citoyen-info.test.js
+PASS tests/citoyen-nav.test.js
+PASS tests/citoyen-rdv-creneaux.test.js
+PASS tests/citoyen-rdv.test.js
+PASS tests/citoyen-signalement-carte.test.js
+PASS tests/citoyen.test.js
+PASS tests/communes-geo.test.js
+PASS tests/edge-function-config.test.js
+PASS tests/enhance.test.js
+PASS tests/i18n.test.js
+PASS tests/ia-texte-auth.test.js
+PASS tests/ia-texte-quota.test.js
+PASS tests/innerhtml-escape.test.js
+PASS tests/lien-citoyen.test.js
+PASS tests/loader-identite.test.js
+PASS tests/mairie-badge-notifications.test.js
+PASS tests/mairie-guichet.test.js
+PASS tests/mairie-mfa.test.js
+PASS tests/mairie-paiements-demandes.test.js
+PASS tests/mairie-rdv-planning.test.js
+PASS tests/mairie-signalements.test.js
+PASS tests/mairie-taxes.test.js
+PASS tests/mdp-policy.test.js
+PASS tests/mfa-admin-mairie.test.js
+PASS tests/migration-history-integrity.test.js
+PASS tests/org-d.test.js
+PASS tests/org-e.test.js
+PASS tests/org-f.test.js
+PASS tests/org-permissions-loader.test.js
+PASS tests/org.test.js
+PASS tests/predeploy.test.js
+PASS tests/production-ready.test.js
+PASS tests/pwa-icons-push.test.js
+PASS tests/rls.test.js
+PASS tests/roles-admin-mairie.test.js
+PASS tests/roles-interface.test.js
+PASS tests/saas-invitation.test.js
+PASS tests/security-null-guards.test.js
+PASS tests/sms-architecture.test.js
+PASS tests/suivi-public.test.js
+PASS tests/superadmin-edge-contract.test.js
+PASS tests/sw-csp.test.js
+PASS tests/theme.test.js
+PASS js/smoke.js
+PASS js/bandeau.test.js
+54 réussi(s), 0 échec(s), 0 ignoré(s) (SKIP) sur 54 fichiers
+
+prettier --check :
+Checking formatting...
+All matched files use Prettier code style!

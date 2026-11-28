@@ -20,9 +20,13 @@ Contenu : 01 droits admin_mairie · 02 KPI v2 · 03 push · 04 SMS (file) · 05 
     # Push / SMS (inactifs sans secrets, répondent 503) :
     supabase functions deploy push-send --no-verify-jwt --project-ref aiqegpijisspankpkwfj
     supabase functions deploy sms-dispatch --no-verify-jwt --project-ref aiqegpijisspankpkwfj
+    # USSD (suivi de demande sans smartphone ; migration 20261214000100 d'abord) : répond 503 sans USSD_GATEWAY_SECRET
+    supabase functions deploy ussd --no-verify-jwt --project-ref aiqegpijisspankpkwfj
 Secrets (valeurs jamais dans le dépôt) :
     supabase secrets set PUSH_WEBHOOK_SECRET=$(openssl rand -hex 24) VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:contact@… --project-ref aiqegpijisspankpkwfj
     supabase secrets set SMS_DISPATCH_SECRET=$(openssl rand -hex 24) SMS_PROVIDER=dryrun --project-ref aiqegpijisspankpkwfj
+    supabase secrets set USSD_GATEWAY_SECRET=$(openssl rand -hex 24) 'USSD_COMMUNES={"*":"<slug-commune>"}' --project-ref aiqegpijisspankpkwfj
+    # Passerelle USSD : POST …/functions/v1/ussd, en-tête x-ussd-secret (à défaut …/ussd?secret=… si la passerelle n'accepte aucun en-tête). Réponse CON/END ≤ 160 caractères.
 
 ## 3. Front (Cloudflare Workers)
     wrangler deploy            # racine = assets, voir wrangler.jsonc / .assetsignore

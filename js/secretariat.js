@@ -543,11 +543,14 @@ const sconseil = () => {
     o = S.sel.ses && d.se.find(x => x.id == S.sel.ses),
     tb = S.tab.cns || "ses";
   return (
-    tabs("cns", [
-      ["ses", "Sessions"],
-      ["cn", "Conseillers"],
-      ["dl", "D\u00e9lib\u00e9rations"]
-    ]) +
+    tabs(
+      "cns",
+      [
+        ["ses", "Sessions"],
+        ["cn", "Conseillers"],
+        ["dl", "D\u00e9lib\u00e9rations"]
+      ].concat(can("transmission") ? [["tr", "Transmission"]] : [])
+    ) +
     (tb == "ses"
       ? (o ? sePanel(o) : "") +
         (G
@@ -605,7 +608,9 @@ const sconseil = () => {
               )
               .join("") || emp("Aucun conseiller enregistr\u00e9.")
           )
-        : V.conseil_body())
+        : tb == "tr" && can("transmission") && typeof V.transmission_body == "function"
+          ? V.transmission_body()
+          : V.conseil_body())
   );
 };
 const inS = o => {

@@ -190,13 +190,26 @@ const run = async p => {
   if (r.error) S.err = r.error.message;
   return r;
 };
-const AL = ["maire", "adjoint", "cabinet", "secretariat", "finances", "rh", "etat_civil", "technique", "agent", "conseiller"];
+const AL = [
+  "maire",
+  "adjoint",
+  "cabinet",
+  "secretariat",
+  "finances",
+  "rh",
+  "etat_civil",
+  "technique",
+  "agent",
+  "conseiller",
+  "comptable"
+];
 const RL = {
   maire: "Maire",
   adjoint: "Adjoint",
   cabinet: "Cabinet",
   secretariat: "Secr\u00e9tariat",
   finances: "Finances",
+  comptable: "Comptable",
   rh: "RH",
   etat_civil: "\u00c9tat civil",
   technique: "Technique",
@@ -212,6 +225,7 @@ const RLH = {
   cabinet: "Cabinet du Maire",
   secretariat: "Secr\u00e9tariat",
   finances: "Service des finances",
+  comptable: "Comptable de la commune",
   rh: "Service RH",
   etat_civil: "Service de l\u2019\u00e9tat civil",
   technique: "Service technique",
@@ -245,13 +259,17 @@ const RP = {
   notif: ["maire"],
   cabinet: ["maire", "cabinet", "secretariat"],
   budget: ["maire", "finances"],
+  /* Séparation ordonnateur / comptable : le comptable saisit et valide le rapprochement de caisse ; maire et finances le lisent (le serveur reste l'autorité). */
+  rapprochement: ["comptable", "maire", "finances"],
   civil: ["maire", "adjoint", "cabinet", "secretariat", "agent", "etat_civil"],
   personnel: ["maire", "rh"],
   params: ["maire"],
   projets: ["maire", "adjoint", "technique", "cabinet"],
-  territoire: ["maire", "adjoint", "technique"],
+  territoire: ["maire", "adjoint", "technique", "agent"],
   conseil: ["maire", "adjoint", "cabinet", "secretariat"],
+  transmission: ["maire", "secretariat"],
   citoyens: ["maire", "adjoint", "cabinet", "secretariat", "agent", "etat_civil", "technique", "finances", "rh"],
+  arretes: ["maire", "cabinet", "secretariat"],
   pub: ["maire", "cabinet", "secretariat"],
   med: ["maire", "cabinet", "secretariat"],
   rapports: ["maire", "adjoint", "cabinet", "finances"]
@@ -296,6 +314,7 @@ const SP0 = {
       ["cin", "Courrier entrant"],
       ["cout", "Courrier sortant"],
       ["actes", "Actes"],
+      ["arretes", "Registre des arr\u00eat\u00e9s"],
       ["sconseil", "Conseil municipal"],
       ["sinstr", "Instructions"],
       ["serv", "Services"],
@@ -413,6 +432,7 @@ const SP = {
       ["cin", "Courrier entrant"],
       ["cout", "Courrier sortant"],
       ["actes", "Actes administratifs"],
+      ["arretes", "Registre des arr\u00eat\u00e9s"],
       ["patrimoine", "Patrimoine"],
       ["serv", "Services"],
       ["adjlist", "Adjoints"],
@@ -482,6 +502,7 @@ const SP = {
 SP.administration.subs.push(["marchestdb", "March\u00e9s en cours"]);
 SP.conseil.subs.push(["suiviconseil", "Suivi des sessions"]);
 SP.administration.subs.push(["patbiens", "Biens communaux"]);
+SP.administration.subs.push(["marchecom", "March\u00e9s et droits de place"]);
 const espAll = () =>
   Object.entries(SP)
     .filter(([k, x]) => (S.mod || {})[k] !== false && x.subs.some(y => can(y[0])))
@@ -1252,12 +1273,21 @@ const palms =
 const RSUB = {
     cabinet: "Agenda, courrier et relations avec les citoyens",
     finances: "Budget, march\u00e9s et suivi financier",
+    comptable: "Encaissements et rapprochement de caisse",
     rh: "Personnel, cong\u00e9s et paie",
     etat_civil: "Actes et demandes d\u2019\u00e9tat civil",
     technique: "Projets, travaux et patrimoine",
     agent: "Demandes \u00e0 traiter et \u00e9tat civil"
   },
-  RPRI = { finances: "s_finances", rh: "s_admin", etat_civil: "s_admin", agent: "s_admin", technique: "s_dev", cabinet: "s_citoyens" };
+  RPRI = {
+    finances: "s_finances",
+    comptable: "s_finances",
+    rh: "s_admin",
+    etat_civil: "s_admin",
+    agent: "s_admin",
+    technique: "s_dev",
+    cabinet: "s_citoyens"
+  };
 const dash = () => {
   const s = stat(),
     I = s.I,
@@ -1542,24 +1572,37 @@ const V = {
     ),
   civil: () => page("\u00c9tat Civil", pn("Demandes d\u2019\u00e9tat civil", "file", dem("\u00c9tat civil"))),
   citoyens: () => page("Citoyens", pn("Demandes des citoyens", "user", dem(""))),
-  territoire: () =>
-    page(
+  territoire: () => {
+    const carte = can("projets"),
+      foncier = can("foncier") && typeof registre_foncier == "function",
+      t = foncier && (S.tab.terr_t == "foncier" || !carte) ? "foncier" : "carte";
+    S.tab.terr_t = t;
+    return page(
       "Territoire & Foncier",
-      pn("Carte de la commune", "map", mapP(1)) +
-        pn(
-          "Projets localis\u00e9s",
-          "tools",
-          D()
-            .proj.filter(p => p.lat != null)
-            .map(p =>
-              rw(
-                `<b>${esc(p.titre)}</b><div class="mut">${esc(p.localite || "")}</div>`,
-                `<span class="tg" data-sty="cursor:default">${PSL[p.statut]}</span>`
-              )
-            )
-            .join("") || emp("Ajoutez la latitude et la longitude de vos projets pour les voir sur la carte.")
-        )
-    ),
+      (carte && foncier
+        ? tabs("terr_t", [
+            ["carte", "Carte et projets"],
+            ["foncier", "Registre foncier"]
+          ])
+        : "") +
+        (t == "foncier"
+          ? registre_foncier()
+          : pn("Carte de la commune", "map", mapP(1)) +
+            pn(
+              "Projets localis\u00e9s",
+              "tools",
+              D()
+                .proj.filter(p => p.lat != null)
+                .map(p =>
+                  rw(
+                    `<b>${esc(p.titre)}</b><div class="mut">${esc(p.localite || "")}</div>`,
+                    `<span class="tg" data-sty="cursor:default">${PSL[p.statut]}</span>`
+                  )
+                )
+                .join("") || emp("Ajoutez la latitude et la longitude de vos projets pour les voir sur la carte.")
+            ))
+    );
+  },
   rapports: () => {
     const s = stat();
     return page(

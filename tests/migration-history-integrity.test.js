@@ -108,8 +108,38 @@ const pendingFiles = [
   '20261210000100_interrupteur_fonctionnalites.sql',
   // Présence requise en mairie + documents à apporter — PROPOSÉE, non appliquée.
   '20261210000200_demandes_presence_requise.sql',
+  // Interopérabilité en lecture seule (2026-11-28) : export du registre pour l'ANEC (reprise corrigée de proposed/20261206_export_lgec.sql, déjà appliquée en production le 2026-11-27) — rejouable.
+  '20261206000100_export_lgec.sql',
+  // Historique citoyen : acteur (rôle ou service) — PROPOSÉE, non appliquée.
+  '20261210000300_historique_acteur_role.sql',
   // Conformité données personnelles (consentements, export / suppression du compte, durées de conservation + purge) — PROPOSÉE, non appliquée.
-  '20261211000100_conformite_donnees_personnelles.sql'
+  '20261211000100_conformite_donnees_personnelles.sql',
+  // Renvoi optionnel vers e-senegal.sn (demarches.relevee_etat, lien_externe) — PROPOSÉE, non appliquée.
+  '20261211000200_demarches_renvoi_esenegal.sql',
+  // Module Cimetières (cimetieres, concessions, RLS commune) — PROPOSÉE, non appliquée.
+  '20261211000300_cimetieres_concessions.sql',
+  // Registre foncier communal (parcelles, affectations_foncieres ; FK patrimoine_biens et deliberations) — PROPOSÉE, non appliquée.
+  '20261211000400_registre_foncier.sql',
+  // Registre des arrêtés (table arretes, numérotation sous verrou, RPC signer/publier/vérifier) — PROPOSÉE, non appliquée.
+  '20261211000500_registre_arretes.sql',
+  // Séparation ordonnateur / comptable (2026-11-28) : rôle comptable, rapprochements_caisse, gardes — PROPOSÉE, non appliquée.
+  '20261211000600_comptable_rapprochement_caisse.sql',
+  // Exploitation : RPC publique sante() {ok, version} pour status.html — PROPOSÉE, non appliquée.
+  '20261211000700_sante_publique.sql',
+  // Transmission des délibérations au représentant de l'État (contrôle de légalité) — PROPOSÉE, non appliquée.
+  '20261212000100_transmissions_legalite.sql',
+  // Module Collecte des déchets (points_collecte, tournees, signalements_points, RLS commune) — PROPOSÉE, non appliquée.
+  '20261212000200_collecte_dechets.sql',
+  // Interopérabilité en lecture seule : export_finances_locales (recettes, marchés, engagements issus des marchés), mapping_comptable, marches_engagements — PROPOSÉE, non appliquée.
+  '20261213000100_export_finances_locales.sql',
+  // Suivi de demande par USSD (Edge Function ussd) : limitation de débit par MSISDN (ussd_limite) + coordonnées de la mairie (ussd_info_mairie) — PROPOSÉE, non appliquée.
+  '20261214000100_ussd_limite_debit.sql',
+  // Marchés communaux, emplacements et droits de place (droit = rôle d'imposition existant, aucune nouvelle caisse) — PROPOSÉE, non appliquée.
+  '20261215000100_marches_droits_de_place.sql',
+  // Sécurité (2026-11-28) : fonctions internes fermées à l'API — appliquée en production (version 20261128102029).
+  '20261216000100_securite_revoke_fonctions_internes.sql',
+  // Sécurité (2026-11-28) : comptes désactivés bloqués — appliquée en production (version 20261128102329).
+  '20261216000200_securite_comptes_desactives.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();

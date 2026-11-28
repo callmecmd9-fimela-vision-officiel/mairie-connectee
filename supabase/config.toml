@@ -29,3 +29,6 @@ verify_jwt = false
 
 [functions.paiement-webhook]
 verify_jwt = false
+
+[functions.ussd]
+verify_jwt = false

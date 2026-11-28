@@ -270,12 +270,58 @@ const TX = {
     v_copie: "Copié",
     v_envoi_en_cours: "Envoi en cours…",
     v_annuler_ce_rendez_vous: "Annuler ce rendez-vous ?",
-    v_rendez_vous_annule_le: "Rendez-vous annulé. Le service est prévenu."
+    v_rendez_vous_annule_le: "Rendez-vous annulé. Le service est prévenu.",
+    x_activation_impossible: "Activation impossible pour le moment.",
+    x_annuler_attente: "Annuler l’attente",
+    x_aucun_projet: "Aucun projet publié pour le moment.",
+    x_aucune_actu: "Aucune actualité pour le moment.",
+    x_aucune_demande: "Aucune demande dans votre compte pour le moment.",
+    x_connectez_demandes: "Connectez-vous pour voir vos demandes.",
+    x_aucune_heure: "Aucune heure libre ce jour-là. Choisissez une autre date.",
+    x_aucune_quittance: "Aucune quittance pour le moment.",
+    x_aucune_reponse: "Aucune réponse pour le moment. Revenez consulter ce dossier plus tard.",
+    x_aucune_taxe: "Aucune taxe à votre nom. En cas d’erreur, contactez la mairie.",
+    x_payante: "Cette démarche est payante : un numéro de téléphone est obligatoire (champ « Téléphone »).",
+    x_chargement_heures: "Chargement des heures libres…",
+    x_choisir_wave: "Choisissez Wave ou Orange Money pour payer en ligne.",
+    x_choisir_date: "Choisissez d’abord une date pour voir les heures libres.",
+    x_choisir_mode: "Choisissez un mode de paiement : en ligne ou au guichet.",
+    x_choisir_moyen: "Choisissez votre moyen de paiement :",
+    x_connectez_telecharger: "Connectez-vous (Mon espace) pour télécharger votre document.",
+    x_doc_indispo: "Document indisponible pour le moment.",
+    x_attente_confirm: "En attente de confirmation…",
+    x_especes: "En espèces à la mairie",
+    x_enreg_impossible: "Enregistrement impossible. Réessayez.",
+    x_photo_impossible: "Envoi de la photo impossible.",
+    x_ref_impossible: "Impossible de générer la référence de paiement. Réessayez ou contactez la mairie.",
+    x_paiement_indispo: "Le paiement en ligne est indisponible pour le moment. Payez au guichet ou réessayez plus tard.",
+    x_paiement_confirme: "Paiement confirmé.",
+    x_merci: "Merci !",
+    x_photo_seulement: "Photo uniquement.",
+    x_remplissez: "Remplissez : ",
+    x_reessayer: "Réessayer",
+    x_reference: "Référence :",
+    x_telecharger_doc: "Télécharger mon document",
+    x_whatsapp: "Téléphone WhatsApp (pour être prévenu(e) de l’avancement)",
+    x_code_sms: "Un code SMS confirme que ce numéro est le vôtre : vos taxes et vos demandes restent privées.",
+    x_voir_quittance: "Voir la quittance",
+    x_voir_carte: "Voir sur la carte (s’ouvre dans un nouvel onglet)",
+    x_dossier: "Dossier",
+    x_depose_le: "déposé le",
+    x_bonjour: "Bonjour",
+    x_retrouvez: "Retrouvez vos informations et vos notifications.",
+    x_installez: "Installez l’application de",
+    x_deja_choisi: "Déjà choisi :",
+    x_extrait: "Extrait d’acte de",
+    x_commune_de: "Commune de",
+    x_presentez: "Présentez votre numéro de dossier ; la mairie délivrera le document après encaissement.",
+    x_langue_choix: "Choix de la langue"
   }
 };
 /* Langues supplémentaires (wolof, sereer) : fournies par js/i18n.js et activées seulement après validation linguistique complète. */
 if (typeof window != "undefined" && window.MC_TX) for (const l in window.MC_TX) TX[l] = Object.assign({}, window.MC_TX[l]);
-const tr = k => (TX[(typeof S != "undefined" && S.lang) || "fr"] || {})[k] || TX.fr[k];
+/* Repli : texte vide ou absent dans la langue choisie → français ; jamais de clé brute ni de texte vide à l’écran. */
+const tr = k => (TX[(typeof S != "undefined" && S.lang) || "fr"] || {})[k] || TX.fr[k] || "";
 /* Table de libellés dépendant de la langue courante : lk("sl_")[clé] → tr("sl_"+clé) (évalué à l’affichage). */
 const lk = p => new Proxy({}, { get: (_, k) => (typeof k == "string" ? tr(p + k) : undefined) });
 const URLS = "https://aiqegpijisspankpkwfj.supabase.co";
@@ -716,7 +762,7 @@ async function payTaxe(id) {
   }
   const ref = r && r.data ? String(r.data.reference || "") : "";
   if (!r || r.error || !TX_REF_OK.test(ref)) {
-    S.err = "Impossible de générer la référence de paiement. Réessayez ou contactez la mairie.";
+    S.err = tr("x_ref_impossible");
     await loadTaxes();
     return;
   }
@@ -788,7 +834,7 @@ async function payEnLigne(id, prov) {
   /* Sandbox : lien factice, jamais ouvert. Production : uniquement un lien HTTPS d'un hôte de fournisseur autorisé. */
   const bon = !!d && !!d.payment_url && (sbx || (d.mode == "production" && TX_URL_OK.test(String(d.payment_url))));
   if (r.error || !bon) {
-    S.err = "Le paiement en ligne est indisponible pour le moment. Payez au guichet ou réessayez plus tard.";
+    S.err = tr("x_paiement_indispo");
     return;
   }
   txStop();
@@ -817,16 +863,16 @@ const TXS = { emise: "À payer", en_attente_paiement: "En attente de paiement", 
 const txWait = w => {
   const pn = esc(TXP[w.prov] || "");
   if (w.etat == "ok")
-    return `<div class="okb" role="status"><b>Paiement confirmé.</b> Merci !${
-      /^[A-Z0-9-]{10,60}$/.test(w.qref) ? `<br><button class="bo" data-a="txquit" data-ref="${esc(w.qref)}">Voir la quittance</button>` : ""
+    return `<div class="okb" role="status"><b>${tr("x_paiement_confirme")}</b> ${tr("x_merci")}${
+      /^[A-Z0-9-]{10,60}$/.test(w.qref) ? `<br><button class="bo" data-a="txquit" data-ref="${esc(w.qref)}">${tr("x_voir_quittance")}</button>` : ""
     }</div><button class="bo" data-a="txwx">Fermer</button>`;
   if (w.etat == "echec")
-    return `<p class="al" role="alert">Le paiement ${pn} a échoué ou a été annulé. Aucun montant n’est dû si vous n’avez pas été débité.</p><button class="bt" data-a="txol" data-id="${esc(w.id)}" data-p="${esc(w.prov)}">Réessayer</button> <button class="bo" data-a="txwx">Fermer</button>`;
+    return `<p class="al" role="alert">Le paiement ${pn} a échoué ou a été annulé. Aucun montant n’est dû si vous n’avez pas été débité.</p><button class="bt" data-a="txol" data-id="${esc(w.id)}" data-p="${esc(w.prov)}">${tr("x_reessayer")}</button> <button class="bo" data-a="txwx">Fermer</button>`;
   if (w.etat == "delai")
     return `<p class="mu" role="status">Confirmation pas encore reçue. Si vous avez payé, votre quittance apparaîtra ici dès que ${pn} nous aura confirmé le paiement (référence <b>${esc(w.ref)}</b>).</p><button class="bo" data-a="txwx">Fermer</button>`;
   if (w.mode == "sandbox")
-    return `<div role="status" aria-live="polite"><p><b>En attente de confirmation…</b></p><p class="okb">${TXTEST}. Aucun argent réel n’est prélevé : la validation est simulée par l’équipe de test et cette page se met à jour automatiquement.<br>Référence : <b>${esc(w.ref)}</b></p><button class="bo" data-a="txwx">Annuler l’attente</button></div>`;
-  return `<div role="status" aria-live="polite"><p><b>En attente de confirmation…</b></p><p class="mu">Ouvrez ${pn}, validez le paiement, puis revenez ici : cette page se met à jour automatiquement.<br>Référence : <b>${esc(w.ref)}</b></p><button class="bt" data-a="txopen">Ouvrir ${pn} pour payer</button> <button class="bo" data-a="txwx">Annuler l’attente</button></div>`;
+    return `<div role="status" aria-live="polite"><p><b>${tr("x_attente_confirm")}</b></p><p class="okb">${TXTEST}. Aucun argent réel n’est prélevé : la validation est simulée par l’équipe de test et cette page se met à jour automatiquement.<br>${tr("x_reference")} <b>${esc(w.ref)}</b></p><button class="bo" data-a="txwx">${tr("x_annuler_attente")}</button></div>`;
+  return `<div role="status" aria-live="polite"><p><b>${tr("x_attente_confirm")}</b></p><p class="mu">Ouvrez ${pn}, validez le paiement, puis revenez ici : cette page se met à jour automatiquement.<br>${tr("x_reference")} <b>${esc(w.ref)}</b></p><button class="bt" data-a="txopen">Ouvrir ${pn} pour payer</button> <button class="bo" data-a="txwx">${tr("x_annuler_attente")}</button></div>`;
 };
 const txChoix = x => {
   const fr = Object.keys(S.txm || {}).filter(k => TXP[k]);
@@ -835,7 +881,7 @@ const txChoix = x => {
     fr.length ? ` <button class="bt" data-a="txonl" data-id="${esc(x.id)}">Payer par Wave/OM</button>` : ""
   }${
     fr.length && S.txc == x.id
-      ? `<p class="mu">Choisissez votre moyen de paiement :</p>${fr
+      ? `<p class="mu">${tr("x_choisir_moyen")}</p>${fr
           .map(k => `<button class="bt" data-a="txol" data-id="${esc(x.id)}" data-p="${esc(k)}">${esc(TXP[k])}</button>`)
           .join(" ")}${test.length ? `<p class="okb">${TXTEST} (${esc(test.join(", "))}).</p>` : ""}`
       : ""
@@ -857,14 +903,14 @@ const taxCard = () =>
                     : x.statut == "emise"
                       ? txChoix(x)
                       : x.statut == "en_attente_paiement"
-                        ? `<p class="okb" role="status">Référence : <b>${esc(x.reference_avis)}</b><br>${esc(txSandbox() ? TX_SBX_MSG : "Présentez cette référence au guichet ou payez en ligne ci-dessous.")}</p>${txChoix(x)}`
+                        ? `<p class="okb" role="status">${tr("x_reference")} <b>${esc(x.reference_avis)}</b><br>${esc(txSandbox() ? TX_SBX_MSG : "Présentez cette référence au guichet ou payez en ligne ci-dessous.")}</p>${txChoix(x)}`
                         : x.statut == "payee" && x.quittance_ref
-                          ? `<button class="bo" data-a="txquit" data-ref="${esc(x.quittance_ref)}">Voir la quittance</button>`
+                          ? `<button class="bo" data-a="txquit" data-ref="${esc(x.quittance_ref)}">${tr("x_voir_quittance")}</button>`
                           : ""
                 }</div>`
             )
             .join("")
-        : '<p class="mu">Aucune taxe à votre nom. En cas d’erreur, contactez la mairie.</p>'
+        : '<p class="mu">' + tr("x_aucune_taxe") + '</p>'
   }</div>`;
 async function choose(c) {
   S.slug = c.slug;
@@ -979,7 +1025,7 @@ const NAVL = [
 ];
 const navb = c => NAVL.map(n => `<button class="${c}" data-a="goto" data-t="${n[0]}">${n[1]}</button>`).join("") + `<button class="${c}" data-a="mtx">Mes Taxes</button>`;
 const head = () =>
-  `<header class="tp" id="top"><a class="sk" href="#mc">${tr("u_aller_au_contenu")}</a><div class="in hdr">${logo()}<div class="hn"><b class="tn"><small>Commune de</small> ${esc(cnm())}</b><i class="ts">${esc(S.info.slogan || tr("v_votre_mairie_a_votre"))}</i></div><nav class="nv" aria-label="${tr("u_menu_principal")}">${navb("nl")}</nav><button class="bt tm" data-a="esp">${btl()}</button><button class="mb" data-a="mnu" aria-label="${tr("u_menu")}" aria-expanded="${S.menu ? "true" : "false"}" aria-controls="mnav">${ic(S.menu ? "x" : "menu", 26)}</button></div>${S.menu ? `<nav id="mnav" class="mnv" aria-label="${tr("u_menu_principal")}">${navb("ml")}</nav>` : ""}</header>`;
+  `<header class="tp" id="top"><a class="sk" href="#mc">${tr("u_aller_au_contenu")}</a><div class="in hdr">${logo()}<div class="hn"><b class="tn"><small>${tr("x_commune_de")}</small> ${esc(cnm())}</b><i class="ts">${esc(S.info.slogan || tr("v_votre_mairie_a_votre"))}</i></div><nav class="nv" aria-label="${tr("u_menu_principal")}">${navb("nl")}</nav>${langSel()}<button class="bt tm" data-a="esp">${btl()}</button><button class="mb" data-a="mnu" aria-label="${tr("u_menu")}" aria-expanded="${S.menu ? "true" : "false"}" aria-controls="mnav">${ic(S.menu ? "x" : "menu", 26)}</button></div>${S.menu ? `<nav id="mnav" class="mnv" aria-label="${tr("u_menu_principal")}">${navb("ml")}</nav>` : ""}</header>`;
 const bnP = () => {
   const u = bnUrl();
   return u
@@ -1013,9 +1059,23 @@ const bd = s =>
   `<span class="bd ${["traitee", "redirigee", "cloturee", "acceptee", "pret_a_retirer"].includes(s) ? "ok" : ["en_cours", "orientee", "a_valider"].includes(s) ? "bl" : ""}">${SL[s] || s}</span>`;
 const steps = s =>
   `<div class="stp" aria-label="${tr("u_avancement")}">${ST.map((x, i) => `<div><i class="${i < (STEP[s] || 1) ? "on" : ""}"></i><small>${x}</small></div>`).join("")}</div>`;
+const ACT = {
+  citoyen: "Vous",
+  maire: "Maire",
+  adjoint: "Adjoint au maire",
+  cabinet: "Cabinet du maire",
+  secretariat: "Secrétariat",
+  finances: "Service des finances",
+  rh: "Ressources humaines",
+  etat_civil: "Service de l’état civil",
+  technique: "Service technique",
+  conseiller: "Conseiller municipal",
+  externe: "Organisme compétent",
+  mairie: "Mairie"
+};
 const detail = () => {
   const r = S.res;
-  return `${head()}<main id="mc" class="mn nh">${msgs()}<div class="cd"><button class="lk c-cg" data-a="back">${tr("back")}</button><h1>${esc(r.type)}</h1><p class="mu sm">Dossier ${esc(r.numero)} · déposé le ${fdt(r.cree)}</p>${bd(r.statut)}${steps(r.statut)}<p>${esc(SX[r.statut] || "")}</p><p><b>${tr("u_service_responsable")}</b> ${esc(SV[r.service] || tr("v_en_cours_d_orientation"))}</p>${r.reponse ? `<div class="${r.statut == "rejetee" || r.statut == "en_attente_pieces" ? "al" : "okb"}"><b>${r.statut == "rejetee" ? "Motif du rejet" : r.statut == "en_attente_pieces" ? tr("u_pieces_a_fournir") : r.statut == "pret_a_retirer" ? tr("v_retrait_lieu_et_modalites") : tr("v_reponse_de_la_mairie")}</b><br>${esc(r.reponse).replace(/\n/g, "<br>")}</div>${r.statut == "pret_a_retirer" ? retrait() : ""}` : '<p class="mu">Aucune réponse pour le moment. Revenez consulter ce dossier plus tard.</p>'}${r.statut == "en_attente_pieces" ? `<label for="cf">${tr("u_ajouter_les_pieces_demandees")}</label><input id="cf" type="file" multiple accept="image/*,application/pdf">${S.user ? "" : '<div id="ts"></div>'}<p><button class="bt" data-a="cmpl">${tr("u_envoyer_les_pieces")}</button></p>` : ""}${payDet(r)}<h3 class="c-fs16mt">${tr("u_historique")}</h3><ul class="hs">${(r.historique || []).map(h => `<li>${fdt(h.date)} : ${esc(SL[h.statut] || h.statut)}</li>`).join("")}</ul></div></main>`;
+  return `${head()}<main id="mc" class="mn nh">${msgs()}<div class="cd"><button class="lk c-cg" data-a="back">${tr("back")}</button><h1>${esc(r.type)}</h1><p class="mu sm">${tr("x_dossier")} ${esc(r.numero)} · ${tr("x_depose_le")} ${fdt(r.cree)}</p>${bd(r.statut)}${steps(r.statut)}<p>${esc(SX[r.statut] || "")}</p><p><b>${tr("u_service_responsable")}</b> ${esc(SV[r.service] || tr("v_en_cours_d_orientation"))}</p>${r.reponse ? `<div class="${r.statut == "rejetee" || r.statut == "en_attente_pieces" ? "al" : "okb"}"><b>${r.statut == "rejetee" ? "Motif du rejet" : r.statut == "en_attente_pieces" ? tr("u_pieces_a_fournir") : r.statut == "pret_a_retirer" ? tr("v_retrait_lieu_et_modalites") : tr("v_reponse_de_la_mairie")}</b><br>${esc(r.reponse).replace(/\n/g, "<br>")}</div>${r.statut == "pret_a_retirer" ? retrait() : ""}` : '<p class="mu">' + tr("x_aucune_reponse") + '</p>'}${r.statut == "en_attente_pieces" ? `<label for="cf">${tr("u_ajouter_les_pieces_demandees")}</label><input id="cf" type="file" multiple accept="image/*,application/pdf">${S.user ? "" : '<div id="ts"></div>'}<p><button class="bt" data-a="cmpl">${tr("u_envoyer_les_pieces")}</button></p>` : ""}${payDet(r)}<h3 class="c-fs16mt">${tr("u_historique")}</h3><ul class="hs">${(r.historique || []).map(h => `<li>${fdt(h.date)} : ${esc(SL[h.statut] || h.statut)}${h.acteur ? ` — ${esc(ACT[h.acteur] || ACT.mairie)}` : ""}</li>`).join("")}</ul></div></main>`;
 };
 /* Raccourcis en mots simples : simples libellés d'une demande libre dans la rubrique (aucune donnée de mairie inventée). Les démarches configurées par la mairie passent en premier. */
 const RAC = {
@@ -1173,7 +1233,7 @@ const payBlock = () => {
   if (!(m > 0)) return "";
   const pm = S.pmod || "",
     op = S.pop || "";
-  return `<div class="cd" id="payb"><h3>Paiement : ${esc(pfm(m))}</h3><p class="mu sm">Cette démarche est payante : un numéro de téléphone est obligatoire (champ « Téléphone »).</p><div class="pmg"><button type="button" class="pmb${pm == "en_ligne" ? " on" : ""}" data-pm="en_ligne">Payer en ligne<small>Wave ou Orange Money${PAYCFG.simulation ? " (simulation)" : ""}</small></button><div class="pmo" id="pmo"${pm == "en_ligne" ? "" : " hidden"}>${PAYCFG.operateurs.map(o => `<button type="button" class="pmb${op == o.id ? " on" : ""}" data-op="${esc(o.id)}">${esc(o.nom)}</button>`).join("")}</div><button type="button" class="pmb${pm == "guichet" ? " on" : ""}" data-pm="guichet">Payer au guichet<small>En espèces à la mairie</small></button></div><p class="pmn" id="pmn" role="status">${pm == "guichet" ? "Vous réglerez en espèces à la mairie." : pm == "en_ligne" ? (op ? "Paiement " + esc(payOpNom(op)) + (PAYCFG.simulation ? " simulé : aucun argent n’est débité." : ".") : "Choisissez Wave ou Orange Money.") : "Choisissez un mode de paiement."}</p></div>`;
+  return `<div class="cd" id="payb"><h3>Paiement : ${esc(pfm(m))}</h3><p class="mu sm">${tr("x_payante")}</p><div class="pmg"><button type="button" class="pmb${pm == "en_ligne" ? " on" : ""}" data-pm="en_ligne">Payer en ligne<small>Wave ou Orange Money${PAYCFG.simulation ? " (simulation)" : ""}</small></button><div class="pmo" id="pmo"${pm == "en_ligne" ? "" : " hidden"}>${PAYCFG.operateurs.map(o => `<button type="button" class="pmb${op == o.id ? " on" : ""}" data-op="${esc(o.id)}">${esc(o.nom)}</button>`).join("")}</div><button type="button" class="pmb${pm == "guichet" ? " on" : ""}" data-pm="guichet">Payer au guichet<small>${tr("x_especes")}</small></button></div><p class="pmn" id="pmn" role="status">${pm == "guichet" ? "Vous réglerez en espèces à la mairie." : pm == "en_ligne" ? (op ? "Paiement " + esc(payOpNom(op)) + (PAYCFG.simulation ? " simulé : aucun argent n’est débité." : ".") : "Choisissez Wave ou Orange Money.") : "Choisissez un mode de paiement."}</p></div>`;
 };
 document.addEventListener("click", e => {
   const b = e.target && e.target.closest && e.target.closest("[data-pm],[data-op]");
@@ -1194,13 +1254,22 @@ const payOk = () => {
   if (!p || p.statut_paiement == "gratuit") return "";
   return p.statut_paiement == "paye" && p.reference
     ? `<p class="c-m10"><b>Paiement reçu : ${esc(pfm(p.montant))}</b> (simulation${p.op ? " · " + esc(payOpNom(p.op)) : ""}) <button class="bo" data-a="quit" data-ref="${esc(p.reference)}">Voir ma quittance</button></p>`
-    : `<p class="c-m10"><b>À régler au guichet : ${esc(pfm(p.montant))}</b>. Présentez votre numéro de dossier ; la mairie délivrera le document après encaissement.</p>`;
+    : `<p class="c-m10"><b>À régler au guichet : ${esc(pfm(p.montant))}</b>. ${tr("x_presentez")}</p>`;
 };
 const payDet = r => {
   const p = r.pay;
   if (!p || p.statut_paiement == "gratuit") return "";
   const late = p.date_limite && new Date(p.date_limite) < new Date() && p.statut_paiement != "paye";
-  return `<div class="cd"><h3>Paiement</h3><p>${esc(pfm(p.montant))} · ${p.statut_paiement == "paye" ? "Payé" : "À régler au guichet"}${p.date_limite && p.statut_paiement != "paye" ? " avant le " + esc(new Date(p.date_limite).toLocaleDateString("fr-FR")) + (late ? " (délai dépassé)" : "") : ""}</p>${p.reference ? `<button class="bo" data-a="quit" data-ref="${esc(p.reference)}">Voir ma quittance</button>` : ""}${p.document_url ? ` <button class="bt" data-a="dldoc" data-p="${esc(p.document_url)}">Télécharger mon document</button>` : ""}</div>`;
+  return `<div class="cd"><h3>Paiement</h3><p>${esc(pfm(p.montant))} · ${p.statut_paiement == "paye" ? "Payé" : "À régler au guichet"}${p.date_limite && p.statut_paiement != "paye" ? " avant le " + esc(new Date(p.date_limite).toLocaleDateString("fr-FR")) + (late ? " (délai dépassé)" : "") : ""}</p>${p.reference ? `<button class="bo" data-a="quit" data-ref="${esc(p.reference)}">Voir ma quittance</button>` : ""}${p.document_url ? ` <button class="bt" data-a="dldoc" data-p="${esc(p.document_url)}">${tr("x_telecharger_doc")}</button>` : ""}</div>`;
+};
+/* Renvoi optionnel vers e-senegal.sn : lien sortant EN PLUS de la demande à la mairie (jamais à sa place). Lien revalidé ici (https, domaine e-senegal.sn). */
+const esLien = x => {
+  try {
+    const u = new URL((x && x.lien_externe) || "");
+    return x.relevee_etat === true && u.protocol == "https:" && !u.username && !u.password && !u.port && /(^|\.)e-senegal\.sn$/.test(u.hostname) ? u.href : "";
+  } catch (e) {
+    return "";
+  }
 };
 const dmInfo = () => {
   const x = dmSel();
@@ -1215,7 +1284,7 @@ const dmInfo = () => {
           .map(p => `<li>${esc(p)}</li>`)
           .join("")}</ul>`
       : ""
-  }${x.conditions ? `<p><b>${tr("u_conditions")}</b> ${esc(x.conditions)}</p>` : ""}${x.delai ? `<p><b>${tr("delay")}</b> ${esc(x.delai)}</p>` : ""}${frX(x) ? `<p><b>${tr("u_frais")}</b> ${esc(frX(x))}</p>` : ""}${x.retrait ? `<p><b>${tr("u_retrait")}</b> ${esc(x.retrait)}</p>` : ""}<p><b>${tr("u_service")}</b> ${esc(svOf(x))}</p>${x.autorite ? `<p><b>Cette démarche relève de : ${esc(x.autorite)}.</b> ${tr("u_la_mairie_vous_orientera")}</p>` : ""}</div>`;
+  }${x.conditions ? `<p><b>${tr("u_conditions")}</b> ${esc(x.conditions)}</p>` : ""}${x.delai ? `<p><b>${tr("delay")}</b> ${esc(x.delai)}</p>` : ""}${frX(x) ? `<p><b>${tr("u_frais")}</b> ${esc(frX(x))}</p>` : ""}${x.retrait ? `<p><b>${tr("u_retrait")}</b> ${esc(x.retrait)}</p>` : ""}<p><b>${tr("u_service")}</b> ${esc(svOf(x))}</p>${x.autorite ? `<p><b>Cette démarche relève de : ${esc(x.autorite)}.</b> ${tr("u_la_mairie_vous_orientera")}</p>` : ""}${esLien(x) ? `<p><a class="bo" href="${esc(esLien(x))}" target="_blank" rel="noopener noreferrer">Faire sur e-senegal.sn</a><br><span class="sm">Vous pouvez aussi envoyer votre demande à la mairie avec le formulaire ci-dessous.</span></p>` : ""}</div>`;
 };
 /* Lot 5 : extrait d'acte déjà enregistré (naissance, mariage, décès). Méthode n = n° d'acte + année ; méthode f = ancien extrait joint. Retrait en mairie : jamais de téléchargement. Une déclaration/enregistrement initial n'est PAS un extrait (formulaire générique). */
 const ECK = {
@@ -1244,7 +1313,7 @@ const adr = I => {
 const mapLk = (c, I) => {
   const u = adr(I).url;
   return u
-    ? `<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Voir sur la carte (s’ouvre dans un nouvel onglet)">${ic("pin", 20)} Voir sur la carte</a>`
+    ? `<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${tr("x_voir_carte")}">${ic("pin", 20)} Voir sur la carte</a>`
     : "";
 };
 const retrait = () => {
@@ -1257,7 +1326,7 @@ const ecBody = () => {
   const d = S.d;
   return (d.ecm || "n") == "n"
     ? `<label for="ecn">${tr("u_numero_de_l_acte")}</label><input id="ecn" autocomplete="off" maxlength="30" value="${esc(d.ecn)}"><label for="eca">${tr("u_annee_de_l_acte")}</label><input id="eca" inputmode="numeric" maxlength="4" value="${esc(d.eca)}">`
-    : `<label for="ff">${tr("u_photo_ou_scan_de")}</label><input id="ff" type="file" multiple accept="image/*,application/pdf">${(d.files || []).length ? `<p class="sm">Déjà choisi : ${esc(d.files.map(f => f.name).join(", "))}</p>` : ""}`;
+    : `<label for="ff">${tr("u_photo_ou_scan_de")}</label><input id="ff" type="file" multiple accept="image/*,application/pdf">${(d.files || []).length ? `<p class="sm">${tr("x_deja_choisi")} ${esc(d.files.map(f => f.name).join(", "))}</p>` : ""}`;
 };
 const ecSv = () => {
   ["ecn", "eca"].forEach(i => {
@@ -1273,7 +1342,7 @@ const ecForm = () => {
     m = d.ecm || "n",
     rd = (v, t) =>
       `<label class="c-rad"><input type="radio" name="ecm" value="${v}" class="c-wa24"${m == v ? " checked" : ""}> ${t}</label>`;
-  return `${head()}<main id="mc" class="mn nh">${msgs()}<div class="cd"><button class="lk c-cg" data-a="back">${tr("back")}</button><h1>${ic(c[1], 26)} Extrait d’acte de ${ECL[k]}</h1><p class="mu">${tr("u_demande_en_ligne_le")}</p>${dmSel() ? `<div id="dmi">${dmInfo()}</div>` : ""}<fieldset class="c-fs12"><legend class="c-lgd">${tr("u_que_savez_vous")}</legend>${rd("n", tr("v_je_connais_le_numero"))}${rd("f", tr("v_j_ai_un_ancien"))}</fieldset><div id="ecb">${ecBody()}</div><label for="ecp">${tr("u_nom_complet_de_la")}</label><input id="ecp" autocomplete="off" maxlength="120" value="${esc(d.ecp)}">${k == "mariage" ? `<label for="ecc">${tr("u_nom_du_conjoint_facultatif")}</label><input id="ecc" autocomplete="off" maxlength="120" value="${esc(d.ecc)}">` : ""}${idBlock(d)}<p><button class="bt" data-a="ecrev">${tr("u_verifier_ma_demande")}</button></p></div></main>`;
+  return `${head()}<main id="mc" class="mn nh">${msgs()}<div class="cd"><button class="lk c-cg" data-a="back">${tr("back")}</button><h1>${ic(c[1], 26)} ${tr("x_extrait")} ${ECL[k]}</h1><p class="mu">${tr("u_demande_en_ligne_le")}</p>${dmSel() ? `<div id="dmi">${dmInfo()}</div>` : ""}<fieldset class="c-fs12"><legend class="c-lgd">${tr("u_que_savez_vous")}</legend>${rd("n", tr("v_je_connais_le_numero"))}${rd("f", tr("v_j_ai_un_ancien"))}</fieldset><div id="ecb">${ecBody()}</div><label for="ecp">${tr("u_nom_complet_de_la")}</label><input id="ecp" autocomplete="off" maxlength="120" value="${esc(d.ecp)}">${k == "mariage" ? `<label for="ecc">${tr("u_nom_du_conjoint_facultatif")}</label><input id="ecc" autocomplete="off" maxlength="120" value="${esc(d.ecc)}">` : ""}${idBlock(d)}<p><button class="bt" data-a="ecrev">${tr("u_verifier_ma_demande")}</button></p></div></main>`;
 };
 function ecRev() {
   const d = S.d,
@@ -1408,7 +1477,7 @@ const modForm = () => {
     })
     .join(
       ""
-    )}<label for="ff">${esc(m.fl)}${m.fr ? "" : " (facultatif)"}</label><input id="ff" type="file" multiple accept="image/*,application/pdf">${(d.files || []).length ? `<p class="sm">Déjà choisi : ${esc(d.files.map(f => f.name).join(", "))}</p>` : ""}${idBlock(d)}<p><button class="bt" data-a="mrev">${tr("u_verifier_ma_demande")}</button></p></div></main>`;
+    )}<label for="ff">${esc(m.fl)}${m.fr ? "" : " (facultatif)"}</label><input id="ff" type="file" multiple accept="image/*,application/pdf">${(d.files || []).length ? `<p class="sm">${tr("x_deja_choisi")} ${esc(d.files.map(f => f.name).join(", "))}</p>` : ""}${idBlock(d)}<p><button class="bt" data-a="mrev">${tr("u_verifier_ma_demande")}</button></p></div></main>`;
 };
 function modRev() {
   const x = dmSel(),
@@ -1428,7 +1497,7 @@ function modRev() {
   }
   for (const f of m.f)
     if (f[3] && !d.mf[f[0]]) {
-      S.err = "Remplissez : " + f[1] + ".";
+      S.err = tr("x_remplissez") + f[1] + ".";
       return;
     }
   if (m.fr && !(d.files || []).length) {
@@ -1528,10 +1597,10 @@ const rvOuv = () => {
 /* Créneaux : lus côté serveur (creneaux_rdv). Radios : aucun rendu complet, la saisie et la vérification anti-spam sont conservées. */
 const rvSlotsHtml = () => {
   const d = S.d;
-  if (!d.rd) return '<p class="mu sm">Choisissez d’abord une date pour voir les heures libres.</p>';
+  if (!d.rd) return '<p class="mu sm">' + tr("x_choisir_date") + '</p>';
   if (d.slmsg) return `<p class="al" role="alert">${esc(d.slmsg)}</p>`;
-  if (!d.sl) return '<p class="mu sm">Chargement des heures libres…</p>';
-  if (!d.sl.length) return '<p class="al" role="alert">Aucune heure libre ce jour-là. Choisissez une autre date.</p>';
+  if (!d.sl) return '<p class="mu sm">' + tr("x_chargement_heures") + '</p>';
+  if (!d.sl.length) return '<p class="al" role="alert">' + tr("x_aucune_heure") + '</p>';
   return `<fieldset class="c-fs8"><legend class="c-lgd">${tr("u_heure_souhaitee")}</legend><div class="c-slg">${d.sl.map(h => `<label class="c-slb"><input type="radio" name="rh" value="${esc(h)}" class="c-wa0"${h == d.rh ? " checked" : ""}> ${esc(hh(h))}</label>`).join("")}</div></fieldset>`;
 };
 async function rvSlots(v, keep) {
@@ -1664,7 +1733,7 @@ const known = () => !!(S.user && fullName().length >= 2);
 const TELRE = /^\+?[0-9 ]{8,16}$/,
   TELMSG = "Indiquez un numéro de téléphone valide (WhatsApp) : il permet à la mairie de vous prévenir de l’avancement de votre demande.",
   telField = d =>
-    `<label for="ft">Téléphone WhatsApp (pour être prévenu(e) de l’avancement)</label><input id="ft" type="tel" inputmode="tel" autocomplete="tel" placeholder="77 123 45 67" required value="${esc(d.ft || myTel())}">`;
+    `<label for="ft">${tr("x_whatsapp")}</label><input id="ft" type="tel" inputmode="tel" autocomplete="tel" placeholder="77 123 45 67" required value="${esc(d.ft || myTel())}">`;
 const idBlock = d =>
   known()
     ? `<div class="okb c-okg"><b>Demande au nom de ${esc(fullName())}</b>${myTel() ? `<br><span class="sm">Téléphone : ${esc(myTel())}</span>` : ""}<br><button class="lk c-cg" data-a="esp">${tr("u_modifier_mon_profil")}</button></div>${myTel() ? "" : telField(d)}`
@@ -1748,7 +1817,7 @@ async function pushOn() {
   });
   if (e.error) {
     await x.unsubscribe().catch(() => {});
-    throw new Error("Activation impossible pour le moment.");
+    throw new Error(tr("x_activation_impossible"));
   }
   S.psh = "on";
   S.rinf = tr("v_notifications_activees_sur_cet");
@@ -1814,7 +1883,7 @@ const standalone = () => {
 const instCard = () => {
   if (standalone() || lsg("mc_inst") || !S.co) return "";
   if (IP)
-    return `<div class="cd" role="region" aria-label="${tr("u_installer_l_application")}"><p class="mu"><b>Installez l’application de ${esc(cnm())}</b> ${tr("u_sur_votre_telephone_acces")}</p><p><button class="bt" data-a="inst">${tr("u_installer")}</button> <button class="lk2" data-a="instx">${tr("u_plus_tard")}</button></p></div>`;
+    return `<div class="cd" role="region" aria-label="${tr("u_installer_l_application")}"><p class="mu"><b>${tr("x_installez")} ${esc(cnm())}</b> ${tr("u_sur_votre_telephone_acces")}</p><p><button class="bt" data-a="inst">${tr("u_installer")}</button> <button class="lk2" data-a="instx">${tr("u_plus_tard")}</button></p></div>`;
   if (isIos())
     return `<div class="cd" role="region" aria-label="${tr("u_installer_l_application")}"><p class="mu"><b>${tr("u_ajoutez_l_application_a")}</b> ${tr("u_touchez_le_bouton_partager")}</p><p><button class="lk2" data-a="instx">${tr("u_masquer")}</button></p></div>`;
   return "";
@@ -1829,25 +1898,29 @@ const langsOk = () => {
     return [];
   }
 };
+/* Sélecteur persistant (en-tête de tous les écrans citoyen) : affiché seulement si une langue est validée et complète. Choix mémorisé (mc_lang). */
 const langSel = () => {
   const l = langsOk();
   if (!l.length) return "";
   const L = window.MC_LANGS;
   return (
-    `<div class="cd" role="group" aria-label="${tr("u_langue")}"><p class="mu sm">` +
+    `<div class="lgs" role="group" aria-label="${tr("x_langue_choix")}">` +
     ["fr"]
       .concat(l)
-      .map(c => `<button class="${(S.lang || "fr") == c ? "bt" : "bo"}" data-a="lang" data-l="${c}" lang="${c}">${esc(L[c].nom)}</button>`)
-      .join(" ") +
-    `</p></div>`
+      .map(c => `<button class="${(S.lang || "fr") == c ? "bt" : "bo"}" data-a="lang" data-l="${c}" lang="${c}" aria-pressed="${(S.lang || "fr") == c}">${esc(L[c].nom)}</button>`)
+      .join("") +
+    `</div>`
   );
 };
 try {
   const sv = lsg("mc_lang");
-  if (sv && langsOk().includes(sv)) S.lang = sv;
+  if (sv && langsOk().includes(sv)) {
+    S.lang = sv;
+    document.documentElement.lang = sv;
+  }
 } catch (e) {}
 const acct = () =>
-  `<aside class="cd ac" aria-label="${tr("u_mon_espace_citoyen")}"><span class="ico big">${ic("user", 30)}</span><h2>${tr("u_mon_espace_citoyen")}</h2>${S.user ? `<p class="mu">Bonjour${fullName() ? " " + esc(fullName()) : ""}. Retrouvez vos informations et vos notifications.</p><p><button class="bt" data-a="esp">${btl()}</button></p>` : `${SMS_ON ? `<p class="mu">${tr("u_accedez_a_votre_compte")}</p><p><button class="bt" data-a="esp">${tr("u_se_connecter")}</button></p><p><button class="lk2" data-a="esp">${tr("u_creer_un_compte")}</button></p>` : `<p class="mu">${tr("u_votre_espace_personnel_prepare")}</p>`}`}</aside>`;
+  `<aside class="cd ac" aria-label="${tr("u_mon_espace_citoyen")}"><span class="ico big">${ic("user", 30)}</span><h2>${tr("u_mon_espace_citoyen")}</h2>${S.user ? `<p class="mu">${tr("x_bonjour")}${fullName() ? " " + esc(fullName()) : ""}. ${tr("x_retrouvez")}</p><p><button class="bt" data-a="esp">${btl()}</button></p>` : `${SMS_ON ? `<p class="mu">${tr("u_accedez_a_votre_compte")}</p><p><button class="bt" data-a="esp">${tr("u_se_connecter")}</button></p><p><button class="lk2" data-a="esp">${tr("u_creer_un_compte")}</button></p>` : `<p class="mu">${tr("u_votre_espace_personnel_prepare")}</p>`}`}</aside>`;
 const tel = () => String((S.info || {}).tel || "").replace(/[^0-9+]/g, "");
 const home = () => {
   const m = S.mine,
@@ -1855,14 +1928,14 @@ const home = () => {
     fi = m.filter(x => ["traitee", "redirigee", "cloturee", "rejetee"].includes(x.statut)).length,
     I = S.info,
     P = S.pt || {};
-  return `${head()}${hero()}${instCard()}${langSel()}<div class="in c3"><button class="a3 g" data-a="goto" data-t="services"><span class="ai">${ic("docp", 34)}</span><span class="at"><b>${tr("h_req")}</b><small>${tr("h_req_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button><button class="a3 y" data-a="goto" data-t="suivi"><span class="ai">${ic("search", 34)}</span><span class="at"><b>${tr("h_trk")}</b><small>${tr("h_trk_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button><button class="a3 g" data-a="rdv"><span class="ai">${ic("cal", 34)}</span><span class="at"><b>${tr("h_rdv")}</b><small>${tr("h_rdv_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button></div>
+  return `${head()}${hero()}${instCard()}<div class="in c3"><button class="a3 g" data-a="goto" data-t="services"><span class="ai">${ic("docp", 34)}</span><span class="at"><b>${tr("h_req")}</b><small>${tr("h_req_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button><button class="a3 y" data-a="goto" data-t="suivi"><span class="ai">${ic("search", 34)}</span><span class="at"><b>${tr("h_trk")}</b><small>${tr("h_trk_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button><button class="a3 g" data-a="rdv"><span class="ai">${ic("cal", 34)}</span><span class="at"><b>${tr("h_rdv")}</b><small>${tr("h_rdv_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button></div>
 <main id="mc" class="mn hm">${msgs()}<section id="services" class="sw"><div><h2 class="sh">${tr("h_svc")}</h2><div class="tl" id="tl">${tiles()}</div></div>${acct()}</section>
 <div class="sv" id="suivi" data-f="tk"><div><b class="c-fs22">${tr("h_trk")}</b><br><span class="sm">${tr("h_trk_p")}</span></div><input id="tk" placeholder="${esc(tr("h_trk_ph"))}" aria-label="${tr("u_numero_de_suivi")}" autocapitalize="characters" value="${esc(S.tr)}"><button class="bg" data-a="track">${tr("h_go")}</button></div>
-<div class="g2c"><div class="cd" id="mes"><h2>${tr("h_mine")}</h2>${m.length ? `<div class="rw c-cdf"><span>${tr("h_dep")}</span><span class="nb b1">${m.length}</span></div><div class="rw c-cdf"><span>${tr("h_cur")}</span><span class="nb b2">${en}</span></div><div class="rw c-cdf"><span>${tr("h_done")}</span><span class="nb b3">${fi}</span></div>${m.map(x => `<button class="rw" data-a="open" data-n="${esc(x.numero)}"><span><b>${esc(x.type)}</b><br><span class="mu sm">${esc(x.numero)}</span></span>${bd(x.statut)}</button>`).join("")}` : `<p class="mu">${S.user ? "Aucune demande dans votre compte pour le moment." : "Connectez-vous pour voir vos demandes."}</p>`}</div>
+<div class="g2c"><div class="cd" id="mes"><h2>${tr("h_mine")}</h2>${m.length ? `<div class="rw c-cdf"><span>${tr("h_dep")}</span><span class="nb b1">${m.length}</span></div><div class="rw c-cdf"><span>${tr("h_cur")}</span><span class="nb b2">${en}</span></div><div class="rw c-cdf"><span>${tr("h_done")}</span><span class="nb b3">${fi}</span></div>${m.map(x => `<button class="rw" data-a="open" data-n="${esc(x.numero)}"><span><b>${esc(x.type)}</b><br><span class="mu sm">${esc(x.numero)}</span></span>${bd(x.statut)}</button>`).join("")}` : `<p class="mu">${S.user ? tr("x_aucune_demande") : tr("x_connectez_demandes")}</p>`}</div>
 ${rvCard()}<div class="cd" id="infos"><h2><span class="ih">${ic("info", 24)}</span> ${tr("h_info")}</h2><p><b>Mairie de ${esc(cnm())}</b>${P.horaires ? `<br>Horaires : ${esc(P.horaires)}` : ""}${I.tel ? `<br>${tr("u_tel")} <a href="tel:${esc(tel())}">${esc(I.tel)}</a>` : ""}${adr(I).txt ? `<br>Adresse : ${esc(adr(I).txt)}` : ""}${adr(I).url ? `<br>${mapLk("lk c-cg", I)}` : ""}${P.email ? `<br>${tr("u_e_mail")} <a href="mailto:${esc(P.email)}">${esc(P.email)}</a>` : ""}</p><p class="mu sm">${tr("u_service_gratuit_certaines_demarches")}</p></div>
 <div class="cd" id="contact"><h2><span class="ih">${ic("phone", 24)}</span> ${tr("h_contact")}</h2>${I.tel || P.email || adr(I).url ? `<p class="mu">${tr("u_une_question_contactez_la")}</p><p class="ctb">${I.tel ? `<a class="bt cl" href="tel:${esc(tel())}">${tr("h_call")}</a>` : ""}${P.email ? `<a class="bo cl" href="mailto:${esc(P.email)}">${tr("h_mail")}</a>` : ""}${mapLk("bo cl", I)}</p>` : '<p class="mu">Les coordonnées de la mairie seront bientôt disponibles.</p>'}</div></div>
-<div class="cd" id="travaux"><h2><span class="ih">${ic("tools", 24)}</span> ${tr("h_works")}</h2>${(S.pj || []).length ? S.pj.map(x => `<p class="an"><b>${esc(x.titre)}</b><br><span class="mu sm">${esc([x.localite, PJL[x.statut] || x.statut, x.avancement != null ? x.avancement + " %" : "", x.date_fin ? "fin prévue " + fdj(x.date_fin) : ""].filter(Boolean).join(" · "))}</span></p>`).join("") : '<p class="mu">Aucun projet publié pour le moment.</p>'}</div>
-<div class="cd" id="actus"><h2><span class="ih">${ic("news", 24)}</span> ${tr("h_actu")}</h2>${S.pub.length ? S.pub.map(p => `<p class="an">${p.jour ? `<span class="mu sm">${esc(fdj(p.jour))}</span>` : ""}${p.categorie && p.categorie != "actualite" ? ` <span class="bd bl">${esc(PCL[p.categorie] || "")}</span>` : ""}<br><i>${esc(p.texte)}</i></p>`).join("") : '<p class="mu">Aucune actualité pour le moment.</p>'}</div></main><footer class="ft"><i>${esc(I.devise || I.slogan || cnm())}</i><br><button class="lk c-cg" data-a="chg">${tr("u_ce_n_est_pas2")}</button></footer>`;
+<div class="cd" id="travaux"><h2><span class="ih">${ic("tools", 24)}</span> ${tr("h_works")}</h2>${(S.pj || []).length ? S.pj.map(x => `<p class="an"><b>${esc(x.titre)}</b><br><span class="mu sm">${esc([x.localite, PJL[x.statut] || x.statut, x.avancement != null ? x.avancement + " %" : "", x.date_fin ? "fin prévue " + fdj(x.date_fin) : ""].filter(Boolean).join(" · "))}</span></p>`).join("") : '<p class="mu">' + tr("x_aucun_projet") + '</p>'}</div>
+<div class="cd" id="actus"><h2><span class="ih">${ic("news", 24)}</span> ${tr("h_actu")}</h2>${S.pub.length ? S.pub.map(p => `<p class="an">${p.jour ? `<span class="mu sm">${esc(fdj(p.jour))}</span>` : ""}${p.categorie && p.categorie != "actualite" ? ` <span class="bd bl">${esc(PCL[p.categorie] || "")}</span>` : ""}<br><i>${esc(p.texte)}</i></p>`).join("") : '<p class="mu">' + tr("x_aucune_actu") + '</p>'}</div></main><footer class="ft"><i>${esc(I.devise || I.slogan || cnm())}</i><br><button class="lk c-cg" data-a="chg">${tr("u_ce_n_est_pas2")}</button></footer>`;
 };
 const PCL = lk("pcl_"),
   PJL = lk("pjl_");
@@ -2009,7 +2082,7 @@ const quitCard = () =>
               `<button class="rw" data-a="quit" data-ref="${esc(x.reference_paiement)}"><span><b>${esc(x.type_taxe)}</b><br><span class="mu sm">${esc(x.reference_paiement)} · ${esc(new Date(x.date_paiement || x.created_at).toLocaleDateString("fr-FR"))}</span></span><span>${esc(pfm(x.montant))}</span></button>`
           )
           .join("")
-      : '<p class="mu">Aucune quittance pour le moment.</p>'
+      : '<p class="mu">' + tr("x_aucune_quittance") + '</p>'
   }</div>`;
 const espace = () => {
   const u = S.user,
@@ -2022,11 +2095,11 @@ const espace = () => {
       ? `<p class="mu">${tr("u_entrez_votre_numero_de")}</p>` +
         (a.step == "code"
           ? `<label for="cd">Code reçu par SMS (${esc(a.phone)})</label><input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="8"><p class="c-mt12"><button class="bt" data-a="vfy">${tr("u_valider")}</button> <button class="bo" data-a="otpx">${tr("u_changer_de_numero")}</button></p>`
-          : `<label for="ph">${tr("u_numero_de_telephone")}</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="77 123 45 67" value="${esc(telPref())}"><p class="mu sm">Un code SMS confirme que ce numéro est le vôtre : vos taxes et vos demandes restent privées.</p><div id="ts"></div><p><button class="bt" data-a="otp">${tr("u_recevoir_le_code")}</button></p>`)
+          : `<label for="ph">${tr("u_numero_de_telephone")}</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="77 123 45 67" value="${esc(telPref())}"><p class="mu sm">${tr("x_code_sms")}</p><div id="ts"></div><p><button class="bt" data-a="otp">${tr("u_recevoir_le_code")}</button></p>`)
       : `<p class="mu">Téléphone vérifié : +${esc(String(u.phone || "").replace(/^\+/, ""))}</p><label for="pp">${tr("u_prenom")}</label><input id="pp" autocomplete="given-name" maxlength="120" value="${esc((S.prof || {}).prenom)}"><label for="pn">${tr("u_nom")}</label><input id="pn" autocomplete="family-name" maxlength="120" value="${esc((S.prof || {}).nom)}"><label for="pv">${tr("u_village_quartier_ou_adresse")}</label><input id="pv" autocomplete="street-address" maxlength="120" value="${esc((S.prof || {}).village)}"><p class="c-mt12"><button class="bt" data-a="psave">${tr("u_enregistrer")}</button> <button class="bo" data-a="lout">${tr("u_se_deconnecter")}</button></p>`) +
     `</div>` +
     (u
-      ? `<div class="cd"><h2>${tr("h_mine")}</h2>${m.length ? m.map(x => `<button class="rw" data-a="open" data-n="${esc(x.numero)}"><span><b>${esc(x.type)}</b><br><span class="mu sm">${esc(x.numero)}</span></span>${bd(x.statut)}</button>`).join("") : '<p class="mu">Aucune demande dans votre compte pour le moment.</p>'}</div><div class="cd"><h2>${tr("u_notifications")}</h2>${S.nt.length ? (unread() ? `<p><button class="bo" data-a="nrd">${tr("u_tout_marquer_comme_lu")}</button></p>` : "") + S.nt.map(n => `<p class="c-ntf"><b>${n.lu ? "" : "● "}${esc(n.titre)}</b><br>${esc(n.corps || "")}<br><span class="mu sm">${fdt(n.created_at)}</span>${nnum(n) ? `<br><button class="bo" data-a="nopen" data-i="${esc(n.id)}" data-n="${esc(nnum(n))}">${tr("u_voir_le_dossier")}</button>` : ""}</p>`).join("") : '<p class="mu">Aucune notification.</p>'}</div>` +
+      ? `<div class="cd"><h2>${tr("h_mine")}</h2>${m.length ? m.map(x => `<button class="rw" data-a="open" data-n="${esc(x.numero)}"><span><b>${esc(x.type)}</b><br><span class="mu sm">${esc(x.numero)}</span></span>${bd(x.statut)}</button>`).join("") : '<p class="mu">' + tr("x_aucune_demande") + '</p>'}</div><div class="cd"><h2>${tr("u_notifications")}</h2>${S.nt.length ? (unread() ? `<p><button class="bo" data-a="nrd">${tr("u_tout_marquer_comme_lu")}</button></p>` : "") + S.nt.map(n => `<p class="c-ntf"><b>${n.lu ? "" : "● "}${esc(n.titre)}</b><br>${esc(n.corps || "")}<br><span class="mu sm">${fdt(n.created_at)}</span>${nnum(n) ? `<br><button class="bo" data-a="nopen" data-i="${esc(n.id)}" data-n="${esc(nnum(n))}">${tr("u_voir_le_dossier")}</button>` : ""}</p>`).join("") : '<p class="mu">Aucune notification.</p>'}</div>` +
         taxCard() +
         quitCard() +
         rvCard()
@@ -2113,11 +2186,11 @@ async function send() {
     return;
   }
   if (payM > 0 && !S.pmod) {
-    S.err = "Choisissez un mode de paiement : en ligne ou au guichet.";
+    S.err = tr("x_choisir_mode");
     return;
   }
   if (payM > 0 && payMode == "en_ligne" && !PAYCFG.operateurs.some(o => o.id == payOp)) {
-    S.err = "Choisissez Wave ou Orange Money pour payer en ligne.";
+    S.err = tr("x_choisir_wave");
     return;
   }
   if (!S.tok && !S.user) {
@@ -2513,10 +2586,10 @@ document.addEventListener("click", async e => {
       if (/^[A-Z0-9-]{10,60}$/.test(rf)) window.open("/quittance?ref=" + encodeURIComponent(rf), "_blank", "noopener");
     } else if (a == "dldoc") {
       const pt = String(t.dataset.p || "");
-      if (!S.user) S.err = "Connectez-vous (Mon espace) pour télécharger votre document.";
+      if (!S.user) S.err = tr("x_connectez_telecharger");
       else {
         const u = await sb.storage.from("documents-delivres").createSignedUrl(pt, 120);
-        if (u.error || !u.data) S.err = "Document indisponible pour le moment.";
+        if (u.error || !u.data) S.err = tr("x_doc_indispo");
         else window.open(u.data.signedUrl, "_blank", "noopener");
       }
     } else if (a == "send") {
@@ -2889,17 +2962,17 @@ async function sigSend() {
     let url = null;
     const f = $("#sig-ph").files && $("#sig-ph").files[0];
     if (f) {
-      if (!/^image\//.test(f.type)) throw new Error("Photo uniquement.");
+      if (!/^image\//.test(f.type)) throw new Error(tr("x_photo_seulement"));
       const bl = await comp(f), p = sigCid() + "/" + crypto.randomUUID() + "." + (bl.type == "image/webp" ? "webp" : "jpg"),
         u = await sb.storage.from("signalements-photos").upload(p, bl, { contentType: bl.type });
-      if (u.error) throw new Error("Envoi de la photo impossible.");
+      if (u.error) throw new Error(tr("x_photo_impossible"));
       url = sb.storage.from("signalements-photos").getPublicUrl(p).data.publicUrl;
     }
     /* RPC verrouillée par commune (20261124_signalements_insertion_multitenant.sql) ; repli sur l'insertion directe tant qu'elle n'est pas déployée. */
     const cat = g("sig-cat"), pos = SIG.pos;
     let r = await sb.rpc("creer_signalement", { p_commune: sigSlug(), p_categorie: cat, p_description: txt, p_photo_url: url, p_latitude: pos.lat, p_longitude: pos.lng });
     if (r.error) r = await sb.from("signalements_citoyens").insert({ commune_id: sigCid(), categorie: cat, description: txt, photo_url: url, latitude: pos.lat, longitude: pos.lng });
-    if (r.error) throw new Error("Enregistrement impossible. Réessayez.");
+    if (r.error) throw new Error(tr("x_enreg_impossible"));
     sigMsg("Signalement envoyé. Merci !", "ok");
     $("#sig-txt").value = ""; $("#sig-ph").value = ""; SIG.pos = null;
     if (SIG.mk) { SIG.mk.remove(); SIG.mk = null; }

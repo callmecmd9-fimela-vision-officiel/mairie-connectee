@@ -14,6 +14,25 @@
   }
   var ref = (new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase();
   if (!/^[A-Z0-9-]{10,60}$/.test(ref)) return msg("ko", "Faux reçu : référence absente ou invalide.");
+  /* Arrêtés municipaux : références « AR-… » (aucune donnée personnelle) */
+  if (/^AR-/.test(ref)) {
+    return sb.rpc("verifier_arrete", { p_ref: ref }).then(
+      function (r) {
+        var x = r && !r.error && r.data && r.data[0];
+        if (!x) return msg("ko", r && r.error ? "Vérification impossible pour le moment. Réessayez." : "Faux document");
+        var d = new Date(x.date_signature + "T00:00"),
+          ds = isNaN(d) ? "—" : d.toLocaleDateString("fr-FR");
+        msg("ok", "Arrêté authentique : arrêté n° " + x.numero + "/" + x.annee + ", signé le " + ds);
+        var p = document.createElement("p");
+        p.className = "mut";
+        p.textContent = (x.commune || "") + " · " + (x.objet || "") + " · Réf. " + ref;
+        box.appendChild(p);
+      },
+      function () {
+        msg("ko", "Vérification impossible pour le moment. Réessayez.");
+      }
+    );
+  }
   /* Copies d'actes d'état civil (LOT 5) : références « EC-AAAA-… », identité masquée */
   if (/^EC-/.test(ref)) {
     var TY = { naissance: "naissance", mariage: "mariage", deces: "décès" };
