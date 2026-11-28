@@ -27,7 +27,10 @@ export async function hmacHex(secret, message) {
 
 // Comparaison à temps constant, sans fuite de longueur : on compare les empreintes SHA-256.
 export async function safeEqual(a, b) {
-  const [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(String(a))), crypto.subtle.digest("SHA-256", enc.encode(String(b)))]);
+  const [x, y] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(String(a))),
+    crypto.subtle.digest("SHA-256", enc.encode(String(b)))
+  ]);
   const u = new Uint8Array(x),
     v = new Uint8Array(y);
   let d = 0;
@@ -84,7 +87,9 @@ export function parseRequest(contentType, rawBody) {
 /* Numéro de suivi : sur un clavier USSD on ne tape que des chiffres. « 2026000123 » ou « 2026-000123 » deviennent
    FIM-2026-000123 ; le format complet reste accepté (simulateurs, tests). */
 export function normalizeNum(v) {
-  const s = String(v ?? "").replace(/\s+/g, "").toUpperCase();
+  const s = String(v ?? "")
+    .replace(/\s+/g, "")
+    .toUpperCase();
   const d = /^([0-9]{4})-?([0-9]{6})$/.exec(s);
   if (d) return `FIM-${d[1]}-${d[2]}`;
   return NUM_RE.test(s) ? s : null;
@@ -164,7 +169,9 @@ const ST = {
 
 const fmtDate = v => {
   const d = v ? new Date(v) : null;
-  return d && !isNaN(d) ? [String(d.getUTCDate()).padStart(2, "0"), String(d.getUTCMonth() + 1).padStart(2, "0"), d.getUTCFullYear()].join("/") : "";
+  return d && !isNaN(d)
+    ? [String(d.getUTCDate()).padStart(2, "0"), String(d.getUTCMonth() + 1).padStart(2, "0"), d.getUTCFullYear()].join("/")
+    : "";
 };
 
 /* État d'un dossier (ligne de v_suivi_public) -> texte ≤ 156 caractères. L'essentiel d'abord ; les compléments ne sont

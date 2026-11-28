@@ -9,7 +9,10 @@ function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", 
   const sb = {
     auth: {
       getUser: async () => ({ data: { user: { id: "u1", email: "admin@example.test" } }, error: null }),
-      signOut: async () => { calls.push("signOut"); return { error: null }; },
+      signOut: async () => {
+        calls.push("signOut");
+        return { error: null };
+      },
       mfa: {
         getAuthenticatorAssuranceLevel: async () => {
           calls.push("aal");
@@ -34,22 +37,28 @@ function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", 
         challengeAndVerify: async ({ factorId, code }) => {
           calls.push(["challengeAndVerify", factorId, code]);
           return { data: { access_token: "aal2" }, error: null };
-        },
-      },
+        }
+      }
     },
     from(table) {
       const q = {
-        select() { return q; },
-        eq() { return q; },
-        order() { return q; },
+        select() {
+          return q;
+        },
+        eq() {
+          return q;
+        },
+        order() {
+          return q;
+        },
         maybeSingle: async () => ({ data: profile, error: null }),
         then(resolve, reject) {
           const rows = table === "communes" ? [{ id: "c1", slug: "fimela", nom: "Fimela" }] : [];
           return Promise.resolve({ data: rows, error: null }).then(resolve, reject);
-        },
+        }
       };
       return q;
-    },
+    }
   };
   const context = {
     supabase: { createClient: () => sb },
@@ -58,11 +67,11 @@ function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", 
     Promise,
     setTimeout,
     clearTimeout,
-    document: {},
+    document: {}
   };
   context.window = context;
   vm.createContext(context);
-  vm.runInContext('var LOGIN_AT = 0; async function loadSys(){ S.sys={maintenance:{actif:false}}; S.mod={}; }', context);
+  vm.runInContext("var LOGIN_AT = 0; async function loadSys(){ S.sys={maintenance:{actif:false}}; S.mod={}; }", context);
   vm.runInContext(core, context, { filename: "core.js" });
   return { context, calls };
 }
@@ -70,8 +79,13 @@ function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", 
 (async () => {
   let failures = 0;
   const test = async (name, fn) => {
-    try { await fn(); console.log("OK  ", name); }
-    catch (error) { failures++; console.error("FAIL", name, error); }
+    try {
+      await fn();
+      console.log("OK  ", name);
+    } catch (error) {
+      failures++;
+      console.error("FAIL", name, error);
+    }
   };
 
   await test("syntaxe des modules d’authentification mairie", async () => {

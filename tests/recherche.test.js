@@ -1,5 +1,8 @@
 /* Moteur de recherche (js/recherche.js) : accents, synonymes, fautes de frappe, mots vides. */
-const assert = require("node:assert"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const assert = require("node:assert"),
+  fs = require("node:fs"),
+  path = require("node:path"),
+  vm = require("node:vm");
 const ctx = { window: {}, document: { addEventListener() {}, getElementById: () => null, querySelector: () => null } };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../js/recherche.js"), "utf8"), ctx);

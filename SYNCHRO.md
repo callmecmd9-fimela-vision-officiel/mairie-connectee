@@ -1,4 +1,5 @@
 # SYNCHRO 2026-11-28 : 16 patchs fusionnés sur la BASE
+
 - Décision confirmée : consentement obligatoire au dépôt ; `parcours-demande-bout-en-bout` coche désormais `#fcons` (seule retouche d'intention d'un test).
 - Partie suivi.html de ce test non exécutée (jsdom absent).
 - Fusions : core.js, citoyen.js, mairie.html, index.html, secretariat.js, smoke.js, rls et historique des migrations, MAP, CI, CHANGELOG, CSS.

@@ -8356,9 +8356,7 @@
     {
       "name": "pf_lecture_abonnements",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "abonnements",
       "using": "( SELECT private.is_platform_admin() AS is_platform_admin)",
       "command": "SELECT",
@@ -8367,9 +8365,7 @@
     {
       "name": "acces_sensibles_select",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "acces_sensibles",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND (( SELECT profiles.role\n   FROM profiles\n  WHERE (profiles.id = ( SELECT auth.uid() AS uid))) = ANY (ARRAY['maire'::text, 'super_admin'::text])))",
       "command": "SELECT",
@@ -8378,9 +8374,7 @@
     {
       "name": "pf_lecture_acces_techniques",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "acces_techniques",
       "using": "( SELECT private.is_platform_admin() AS is_platform_admin)",
       "command": "SELECT",
@@ -8389,9 +8383,7 @@
     {
       "name": "actes_ajout",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "actes",
       "using": null,
       "command": "INSERT",
@@ -8400,9 +8392,7 @@
     {
       "name": "actes_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "actes",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -8411,9 +8401,7 @@
     {
       "name": "actes_maj",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "actes",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "UPDATE",
@@ -8422,9 +8410,7 @@
     {
       "name": "actes_sup",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "actes",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND (statut = 'brouillon'::text) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "DELETE",
@@ -8433,9 +8419,7 @@
     {
       "name": "bloque_anonymes_actes",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "actes",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -8444,9 +8428,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "actes",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -8455,9 +8437,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "actes",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -8466,9 +8446,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "actes",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -8477,9 +8455,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "actes",
       "using": null,
       "command": "INSERT",
@@ -8488,9 +8464,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "actes",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -8499,9 +8473,7 @@
     {
       "name": "adjoints_gestion",
       "check": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "adjoints",
       "using": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -8510,9 +8482,7 @@
     {
       "name": "adjoints_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "adjoints",
       "using": "((( SELECT private.my_role() AS my_role) = 'adjoint'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "SELECT",
@@ -8521,9 +8491,7 @@
     {
       "name": "adjoints_secretariat",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "adjoints",
       "using": "((( SELECT private.my_role() AS my_role) = 'secretariat'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "SELECT",
@@ -8532,9 +8500,7 @@
     {
       "name": "bloque_anonymes_adjoints",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "adjoints",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -8543,9 +8509,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "adjoints",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -8554,9 +8518,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "adjoints",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -8565,9 +8527,7 @@
     {
       "name": "audit_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "audit_log",
       "using": "(( SELECT private.can(ARRAY['maire'::text]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -8576,9 +8536,7 @@
     {
       "name": "bloque_anonymes_audit_log",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "audit_log",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -8587,9 +8545,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "audit_log",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -8598,9 +8554,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "audit_log",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -8609,9 +8563,7 @@
     {
       "name": "cn_select",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "citoyen_notifications",
       "using": "(user_id = ( SELECT auth.uid() AS uid))",
       "command": "SELECT",
@@ -8620,9 +8572,7 @@
     {
       "name": "cn_update",
       "check": "(user_id = ( SELECT auth.uid() AS uid))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "citoyen_notifications",
       "using": "(user_id = ( SELECT auth.uid() AS uid))",
       "command": "UPDATE",
@@ -8631,9 +8581,7 @@
     {
       "name": "citoyens_own",
       "check": "((user_id = ( SELECT auth.uid() AS uid)) AND (COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "citoyens",
       "using": "(user_id = ( SELECT auth.uid() AS uid))",
       "command": "ALL",
@@ -8642,9 +8590,7 @@
     {
       "name": "bloque_anonymes_commissions",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "commissions",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -8653,9 +8599,7 @@
     {
       "name": "commissions_ecriture",
       "check": "(( SELECT private.can('{maire,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "commissions",
       "using": "(( SELECT private.can('{maire,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -8664,9 +8608,7 @@
     {
       "name": "commissions_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "commissions",
       "using": "(( SELECT private.can('{maire,secretariat,adjoint,cabinet}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -8675,9 +8617,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "commissions",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -8686,9 +8626,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "commissions",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -8697,9 +8635,7 @@
     {
       "name": "bloque_anonymes_communes",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "communes",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -8708,9 +8644,7 @@
     {
       "name": "communes_admin",
       "check": "((( SELECT private.my_role() AS my_role) = 'super_admin'::text) AND (id = ( SELECT p.commune_id\n   FROM profiles p\n  WHERE (p.id = ( SELECT auth.uid() AS uid)))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "communes",
       "using": "((( SELECT private.my_role() AS my_role) = 'super_admin'::text) AND (id = ( SELECT p.commune_id\n   FROM profiles p\n  WHERE (p.id = ( SELECT auth.uid() AS uid)))))",
       "command": "ALL",
@@ -8719,9 +8653,7 @@
     {
       "name": "communes_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "communes",
       "using": "((id = ( SELECT p.commune_id\n   FROM profiles p\n  WHERE (p.id = ( SELECT auth.uid() AS uid)))) OR ( SELECT private.is_platform_admin() AS is_platform_admin))",
       "command": "SELECT",
@@ -8730,9 +8662,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "compteurs",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -8741,9 +8671,7 @@
     {
       "name": "bloque_anonymes_conges",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -8752,9 +8680,7 @@
     {
       "name": "conges_gestion",
       "check": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'rh'::text])) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges",
       "using": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'rh'::text])) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "ALL",
@@ -8763,9 +8689,7 @@
     {
       "name": "conges_org_del",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('conges'::text, 'supprimer'::text) AS org_droit))",
       "command": "DELETE",
@@ -8774,9 +8698,7 @@
     {
       "name": "conges_org_ins",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('conges'::text, 'creer'::text) AS org_droit))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges",
       "using": null,
       "command": "INSERT",
@@ -8785,9 +8707,7 @@
     {
       "name": "conges_org_select",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('conges'::text, 'consulter'::text) AS org_droit))",
       "command": "SELECT",
@@ -8796,9 +8716,7 @@
     {
       "name": "conges_org_upd",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('conges'::text, 'modifier'::text) AS org_droit))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('conges'::text, 'modifier'::text) AS org_droit))",
       "command": "UPDATE",
@@ -8807,9 +8725,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -8818,9 +8734,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -8829,9 +8743,7 @@
     {
       "name": "bloque_anonymes_conges_droits",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges_droits",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -8840,9 +8752,7 @@
     {
       "name": "cdroits_gestion",
       "check": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'rh'::text])) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges_droits",
       "using": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'rh'::text])) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "ALL",
@@ -8851,9 +8761,7 @@
     {
       "name": "conges_droits_org_del",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges_droits",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('conges'::text, 'supprimer'::text) AS org_droit))",
       "command": "DELETE",
@@ -8862,9 +8770,7 @@
     {
       "name": "conges_droits_org_ins",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('conges'::text, 'creer'::text) AS org_droit))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges_droits",
       "using": null,
       "command": "INSERT",
@@ -8873,9 +8779,7 @@
     {
       "name": "conges_droits_org_select",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges_droits",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('conges'::text, 'consulter'::text) AS org_droit))",
       "command": "SELECT",
@@ -8884,9 +8788,7 @@
     {
       "name": "conges_droits_org_upd",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('conges'::text, 'modifier'::text) AS org_droit))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges_droits",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('conges'::text, 'modifier'::text) AS org_droit))",
       "command": "UPDATE",
@@ -8895,9 +8797,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges_droits",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -8906,9 +8806,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conges_droits",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -8917,9 +8815,7 @@
     {
       "name": "bloque_anonymes_conseillers",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conseillers",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -8928,9 +8824,7 @@
     {
       "name": "conseillers_gestion",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conseillers",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -8939,9 +8833,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conseillers",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -8950,9 +8842,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "conseillers",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -8961,9 +8851,7 @@
     {
       "name": "bloque_anonymes_courrier",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "courrier",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -8972,9 +8860,7 @@
     {
       "name": "courrier_acces",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "courrier",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -8983,9 +8869,7 @@
     {
       "name": "courrier_adjoint",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "courrier",
       "using": "((adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint)) AND (NOT confidentiel))",
       "command": "SELECT",
@@ -8994,9 +8878,7 @@
     {
       "name": "courrier_service",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "courrier",
       "using": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['finances'::text, 'rh'::text, 'etat_civil'::text, 'technique'::text])) AND (service = ( SELECT private.my_role() AS my_role)) AND (sens = 'in'::text) AND (NOT confidentiel) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "SELECT",
@@ -9005,9 +8887,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "courrier",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9016,9 +8896,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "courrier",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9027,9 +8905,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "courrier",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -9038,9 +8914,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "courrier",
       "using": null,
       "command": "INSERT",
@@ -9049,9 +8923,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "courrier",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -9060,9 +8932,7 @@
     {
       "name": "bloque_anonymes_decisions",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "decisions",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9071,9 +8941,7 @@
     {
       "name": "decisions_ecriture",
       "check": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "decisions",
       "using": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -9082,9 +8950,7 @@
     {
       "name": "decisions_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "decisions",
       "using": "(( SELECT private.can('{maire,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -9093,9 +8959,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "decisions",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9104,9 +8968,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "decisions",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9115,9 +8977,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "decisions",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -9126,9 +8986,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "decisions",
       "using": null,
       "command": "INSERT",
@@ -9137,9 +8995,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "decisions",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -9148,9 +9004,7 @@
     {
       "name": "bloque_anonymes_delegations",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "delegations",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9159,9 +9013,7 @@
     {
       "name": "deleg_adjoint",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "delegations",
       "using": "((adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint)) AND (statut = ANY (ARRAY['effective'::text, 'terminee'::text])))",
       "command": "SELECT",
@@ -9170,9 +9022,7 @@
     {
       "name": "deleg_gestion",
       "check": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "delegations",
       "using": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -9181,9 +9031,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "delegations",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9192,9 +9040,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "delegations",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9203,9 +9049,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "delegations",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -9214,9 +9058,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "delegations",
       "using": null,
       "command": "INSERT",
@@ -9225,9 +9067,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "delegations",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -9236,9 +9076,7 @@
     {
       "name": "bloque_anonymes_deliberations",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "deliberations",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9247,9 +9085,7 @@
     {
       "name": "deliberations_adjoint_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "deliberations",
       "using": "((( SELECT private.my_role() AS my_role) = 'adjoint'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "SELECT",
@@ -9258,9 +9094,7 @@
     {
       "name": "deliberations_gestion",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "deliberations",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -9269,9 +9103,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "deliberations",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9280,9 +9112,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "deliberations",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9291,9 +9121,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "deliberations",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -9302,9 +9130,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "deliberations",
       "using": null,
       "command": "INSERT",
@@ -9313,9 +9139,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "deliberations",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -9324,9 +9148,7 @@
     {
       "name": "bloque_anonymes_demande_historique",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "demande_historique",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9335,9 +9157,7 @@
     {
       "name": "hist_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "demande_historique",
       "using": "(EXISTS ( SELECT 1\n   FROM demandes d\n  WHERE (d.id = demande_historique.demande_id)))",
       "command": "SELECT",
@@ -9346,9 +9166,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "demande_historique",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9357,9 +9175,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "demande_historique",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9368,9 +9184,7 @@
     {
       "name": "bloque_anonymes_demandes",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "demandes",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9379,9 +9193,7 @@
     {
       "name": "demandes_citoyen",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "demandes",
       "using": "(citoyen_id = ( SELECT auth.uid() AS uid))",
       "command": "SELECT",
@@ -9390,9 +9202,7 @@
     {
       "name": "demandes_personnel",
       "check": "(( SELECT private.can('{maire,adjoint,cabinet,secretariat,agent,etat_civil,technique,finances,rh}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)) AND ((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'adjoint'::text, 'cabinet'::text, 'secretariat'::text, 'agent'::text, 'super_admin'::text])) OR (service = ( SELECT private.my_role() AS my_role)) OR ((( SELECT private.my_role() AS my_role) = 'etat_civil'::text) AND (type = 'État civil'::text))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "demandes",
       "using": "(( SELECT private.can('{maire,adjoint,cabinet,secretariat,agent,etat_civil,technique,finances,rh}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)) AND ((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'adjoint'::text, 'cabinet'::text, 'secretariat'::text, 'agent'::text, 'super_admin'::text])) OR (service = ( SELECT private.my_role() AS my_role)) OR ((( SELECT private.my_role() AS my_role) = 'etat_civil'::text) AND (type = 'État civil'::text))))",
       "command": "ALL",
@@ -9401,9 +9211,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "demandes",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9412,9 +9220,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "demandes",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9423,9 +9229,7 @@
     {
       "name": "demarches_staff",
       "check": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.commune_id = demarches.commune_id) AND (p.role = ANY (ARRAY['maire'::text, 'cabinet'::text, 'secretariat'::text])))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "demarches",
       "using": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.commune_id = demarches.commune_id) AND (p.role = ANY (ARRAY['maire'::text, 'cabinet'::text, 'secretariat'::text])))))",
       "command": "ALL",
@@ -9434,9 +9238,7 @@
     {
       "name": "bloque_anonymes_documents",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9445,9 +9247,7 @@
     {
       "name": "documents_ecriture",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)) AND ((confidentialite <> 'confidentiel'::text) OR (( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'secretariat'::text, 'super_admin'::text]))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)) AND ((confidentialite <> 'confidentiel'::text) OR (( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'secretariat'::text, 'super_admin'::text]))))",
       "command": "ALL",
@@ -9456,9 +9256,7 @@
     {
       "name": "documents_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": "(( SELECT private.can('{maire,adjoint,cabinet,secretariat,finances,rh,etat_civil,technique,agent}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)) AND ((confidentialite <> 'confidentiel'::text) OR (( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'secretariat'::text, 'super_admin'::text]))))",
       "command": "SELECT",
@@ -9467,9 +9265,7 @@
     {
       "name": "documents_org_del",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('archives'::text, 'supprimer'::text) AS org_droit) AND (confidentialite <> 'confidentiel'::text))",
       "command": "DELETE",
@@ -9478,9 +9274,7 @@
     {
       "name": "documents_org_ins",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('archives'::text, 'creer'::text) AS org_droit) AND (confidentialite <> 'confidentiel'::text))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": null,
       "command": "INSERT",
@@ -9489,9 +9283,7 @@
     {
       "name": "documents_org_select",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('archives'::text, 'consulter'::text) AS org_droit) AND (confidentialite <> 'confidentiel'::text))",
       "command": "SELECT",
@@ -9500,9 +9292,7 @@
     {
       "name": "documents_org_upd",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('archives'::text, 'modifier'::text) AS org_droit) AND (confidentialite <> 'confidentiel'::text))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('archives'::text, 'modifier'::text) AS org_droit) AND (confidentialite <> 'confidentiel'::text))",
       "command": "UPDATE",
@@ -9511,9 +9301,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9522,9 +9310,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9533,9 +9319,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -9544,9 +9328,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": null,
       "command": "INSERT",
@@ -9555,9 +9337,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -9566,9 +9346,7 @@
     {
       "name": "bloque_anonymes_documents_consultations",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents_consultations",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9577,9 +9355,7 @@
     {
       "name": "consult_ajout",
       "check": "((user_id = ( SELECT auth.uid() AS uid)) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents_consultations",
       "using": null,
       "command": "INSERT",
@@ -9588,9 +9364,7 @@
     {
       "name": "consult_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents_consultations",
       "using": "(( SELECT private.can('{maire,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -9599,9 +9373,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents_consultations",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9610,9 +9382,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "documents_consultations",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9621,9 +9391,7 @@
     {
       "name": "bloque_anonymes_dossiers",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "dossiers",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9632,9 +9400,7 @@
     {
       "name": "dossiers_gestion",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "dossiers",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -9643,9 +9409,7 @@
     {
       "name": "dossiers_service",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "dossiers",
       "using": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['finances'::text, 'rh'::text, 'etat_civil'::text, 'technique'::text])) AND (service = ( SELECT private.my_role() AS my_role)) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "SELECT",
@@ -9654,9 +9418,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "dossiers",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9665,9 +9427,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "dossiers",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9676,9 +9436,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "dossiers",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -9687,9 +9445,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "dossiers",
       "using": null,
       "command": "INSERT",
@@ -9698,9 +9454,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "dossiers",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -9709,9 +9463,7 @@
     {
       "name": "pf_lecture_factures",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "factures",
       "using": "( SELECT private.is_platform_admin() AS is_platform_admin)",
       "command": "SELECT",
@@ -9720,9 +9472,7 @@
     {
       "name": "bloque_anonymes_finances",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "finances",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9731,9 +9481,7 @@
     {
       "name": "finances_acces",
       "check": "(( SELECT private.can('{maire,finances}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "finances",
       "using": "(( SELECT private.can('{maire,finances}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -9742,9 +9490,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "finances",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9753,9 +9499,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "finances",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9764,10 +9508,7 @@
     {
       "name": "iau_deny",
       "check": "false",
-      "roles": [
-        "anon",
-        "authenticated"
-      ],
+      "roles": ["anon", "authenticated"],
       "table": "ia_usage",
       "using": "false",
       "command": "ALL",
@@ -9776,9 +9517,7 @@
     {
       "name": "bloque_anonymes_incidents",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "incidents",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9787,9 +9526,7 @@
     {
       "name": "inc_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "incidents",
       "using": "is_super_admin()",
       "command": "SELECT",
@@ -9798,9 +9535,7 @@
     {
       "name": "isolation_commune",
       "check": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "incidents",
       "using": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9809,9 +9544,7 @@
     {
       "name": "bloque_anonymes_indicateurs",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "indicateurs",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9820,9 +9553,7 @@
     {
       "name": "indicateurs_ecriture",
       "check": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "indicateurs",
       "using": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -9831,9 +9562,7 @@
     {
       "name": "indicateurs_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "indicateurs",
       "using": "(( SELECT private.can('{maire,adjoint,cabinet,secretariat,finances,rh,etat_civil,technique,agent}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -9842,9 +9571,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "indicateurs",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9853,9 +9580,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "indicateurs",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9864,9 +9589,7 @@
     {
       "name": "bloque_anonymes_instructions",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -9875,9 +9598,7 @@
     {
       "name": "instr_adjoint_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": "(adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
       "command": "SELECT",
@@ -9886,9 +9607,7 @@
     {
       "name": "instr_adjoint_maj",
       "check": "(adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": "(adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
       "command": "UPDATE",
@@ -9897,9 +9616,7 @@
     {
       "name": "instr_gestion",
       "check": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -9908,9 +9625,7 @@
     {
       "name": "instr_secretariat_ajout",
       "check": "((( SELECT private.my_role() AS my_role) = 'secretariat'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": null,
       "command": "INSERT",
@@ -9919,9 +9634,7 @@
     {
       "name": "instr_secretariat_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": "((( SELECT private.my_role() AS my_role) = 'secretariat'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "SELECT",
@@ -9930,9 +9643,7 @@
     {
       "name": "instr_secretariat_maj",
       "check": "((( SELECT private.my_role() AS my_role) = 'secretariat'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": "((( SELECT private.my_role() AS my_role) = 'secretariat'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "UPDATE",
@@ -9941,9 +9652,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -9952,9 +9661,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -9963,9 +9670,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -9974,9 +9679,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": null,
       "command": "INSERT",
@@ -9985,9 +9688,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "instructions",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -9996,9 +9697,7 @@
     {
       "name": "bloque_anonymes_journal_audit",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "journal_audit",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10007,9 +9706,7 @@
     {
       "name": "isolation_commune",
       "check": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "journal_audit",
       "using": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10018,9 +9715,7 @@
     {
       "name": "ja_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "journal_audit",
       "using": "is_super_admin()",
       "command": "SELECT",
@@ -10029,9 +9724,7 @@
     {
       "name": "bloque_anonymes_marches",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10040,9 +9733,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10051,9 +9742,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -10062,9 +9751,7 @@
     {
       "name": "marches_ecriture",
       "check": "(( SELECT private.can('{maire,finances}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": "(( SELECT private.can('{maire,finances}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -10073,9 +9760,7 @@
     {
       "name": "marches_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": "(( SELECT private.can('{maire,finances,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -10084,9 +9769,7 @@
     {
       "name": "marches_org_del",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('marches'::text, 'supprimer'::text) AS org_droit))",
       "command": "DELETE",
@@ -10095,9 +9778,7 @@
     {
       "name": "marches_org_ins",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('marches'::text, 'creer'::text) AS org_droit))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": null,
       "command": "INSERT",
@@ -10106,9 +9787,7 @@
     {
       "name": "marches_org_select",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('marches'::text, 'consulter'::text) AS org_droit))",
       "command": "SELECT",
@@ -10117,9 +9796,7 @@
     {
       "name": "marches_org_upd",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('marches'::text, 'modifier'::text) AS org_droit))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('marches'::text, 'modifier'::text) AS org_droit))",
       "command": "UPDATE",
@@ -10128,9 +9805,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -10139,9 +9814,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": null,
       "command": "INSERT",
@@ -10150,9 +9823,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "marches",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -10161,9 +9832,7 @@
     {
       "name": "bloque_anonymes_medias",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "medias",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10172,9 +9841,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "medias",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10183,9 +9850,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "medias",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -10194,9 +9859,7 @@
     {
       "name": "medias_acces",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "medias",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -10205,9 +9868,7 @@
     {
       "name": "bloque_anonymes_messages",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "messages",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10216,9 +9877,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "messages",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10227,9 +9886,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "messages",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -10238,9 +9895,7 @@
     {
       "name": "messages_envoi",
       "check": "((de = ( SELECT auth.uid() AS uid)) AND (commune_id = ( SELECT private.my_commune() AS my_commune)) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['adjoint'::text, 'maire'::text])) AND (((a IS NULL) AND (( SELECT private.my_role() AS my_role) = 'maire'::text)) OR ((a IS NOT NULL) AND ( SELECT private.dest_ok(messages.a) AS dest_ok))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "messages",
       "using": null,
       "command": "INSERT",
@@ -10249,9 +9904,7 @@
     {
       "name": "messages_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "messages",
       "using": "((de = ( SELECT auth.uid() AS uid)) OR (a = ( SELECT auth.uid() AS uid)) OR ((a IS NULL) AND (commune_id = ( SELECT private.my_commune() AS my_commune)) AND (( SELECT private.my_role() AS my_role) = ANY (ARRAY['adjoint'::text, 'maire'::text]))))",
       "command": "SELECT",
@@ -10260,9 +9913,7 @@
     {
       "name": "messages_lu",
       "check": "(a = ( SELECT auth.uid() AS uid))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "messages",
       "using": "(a = ( SELECT auth.uid() AS uid))",
       "command": "UPDATE",
@@ -10271,9 +9922,7 @@
     {
       "name": "bloque_anonymes_notifications",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "notifications",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10282,9 +9931,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "notifications",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10293,9 +9940,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "notifications",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -10304,9 +9949,7 @@
     {
       "name": "notif_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "notifications",
       "using": "(user_id = ( SELECT auth.uid() AS uid))",
       "command": "SELECT",
@@ -10315,9 +9958,7 @@
     {
       "name": "notif_maj",
       "check": "(user_id = ( SELECT auth.uid() AS uid))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "notifications",
       "using": "(user_id = ( SELECT auth.uid() AS uid))",
       "command": "UPDATE",
@@ -10326,9 +9967,7 @@
     {
       "name": "notif_sup",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "notifications",
       "using": "(user_id = ( SELECT auth.uid() AS uid))",
       "command": "DELETE",
@@ -10337,9 +9976,7 @@
     {
       "name": "bloque_anonymes_ops_historique",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "ops_historique",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10348,9 +9985,7 @@
     {
       "name": "hist_adjoint",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "ops_historique",
       "using": "(((table_name = 'instructions'::text) AND (EXISTS ( SELECT 1\n   FROM instructions i\n  WHERE (i.id = ops_historique.row_id)))) OR ((table_name = 'delegations'::text) AND (EXISTS ( SELECT 1\n   FROM delegations d\n  WHERE (d.id = ops_historique.row_id)))) OR ((table_name = 'rapports'::text) AND (EXISTS ( SELECT 1\n   FROM rapports x\n  WHERE (x.id = ops_historique.row_id)))))",
       "command": "SELECT",
@@ -10359,9 +9994,7 @@
     {
       "name": "hist_maire",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "ops_historique",
       "using": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -10370,9 +10003,7 @@
     {
       "name": "hist_secretariat",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "ops_historique",
       "using": "((( SELECT private.my_role() AS my_role) = 'secretariat'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)) AND (table_name = ANY (ARRAY['courrier'::text, 'actes'::text, 'dossiers'::text, 'instructions'::text, 'sessions_conseil'::text, 'deliberations'::text, 'documents'::text])))",
       "command": "SELECT",
@@ -10381,9 +10012,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "ops_historique",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10392,9 +10021,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "ops_historique",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -10403,9 +10030,7 @@
     {
       "name": "org_affectations_sel",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "org_affectations",
       "using": "(commune_id = ( SELECT org_commune() AS org_commune))",
       "command": "SELECT",
@@ -10414,9 +10039,7 @@
     {
       "name": "oaa_sel",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "org_agent_affectations",
       "using": "(commune_id = ( SELECT org_commune() AS org_commune))",
       "command": "SELECT",
@@ -10425,9 +10048,7 @@
     {
       "name": "org_delegations_droits_sel",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "org_delegations_droits",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ((de_user = ( SELECT auth.uid() AS uid)) OR (a_user = ( SELECT auth.uid() AS uid)) OR ( SELECT org_droit('org'::text, 'administrer'::text) AS org_droit)))",
       "command": "SELECT",
@@ -10436,9 +10057,7 @@
     {
       "name": "org_postes_sel",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "org_postes",
       "using": "(commune_id = ( SELECT org_commune() AS org_commune))",
       "command": "SELECT",
@@ -10447,9 +10066,7 @@
     {
       "name": "org_role_droits_sel",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "org_role_droits",
       "using": "(commune_id = ( SELECT org_commune() AS org_commune))",
       "command": "SELECT",
@@ -10458,9 +10075,7 @@
     {
       "name": "bloque_anonymes_org_roles",
       "check": "(COALESCE(((auth.jwt() ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "org_roles",
       "using": "(COALESCE(((auth.jwt() ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10469,9 +10084,7 @@
     {
       "name": "org_roles_sel",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "org_roles",
       "using": "(commune_id = ( SELECT org_commune() AS org_commune))",
       "command": "SELECT",
@@ -10480,9 +10093,7 @@
     {
       "name": "bloque_anonymes_paie_lignes",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paie_lignes",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10491,9 +10102,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paie_lignes",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10502,9 +10111,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paie_lignes",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -10513,9 +10120,7 @@
     {
       "name": "paie_lignes_org_select",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paie_lignes",
       "using": "((EXISTS ( SELECT 1\n   FROM paies p\n  WHERE ((p.id = paie_lignes.paie_id) AND (p.commune_id = ( SELECT org_commune() AS org_commune))))) AND ( SELECT org_droit('paie'::text, 'consulter'::text) AS org_droit))",
       "command": "SELECT",
@@ -10524,9 +10129,7 @@
     {
       "name": "plig_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paie_lignes",
       "using": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'rh'::text])) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "SELECT",
@@ -10535,9 +10138,7 @@
     {
       "name": "bloque_anonymes_paiements",
       "check": "(COALESCE(((auth.jwt() ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paiements",
       "using": "(COALESCE(((auth.jwt() ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10546,9 +10147,7 @@
     {
       "name": "pf_lecture_paiements",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paiements",
       "using": "( SELECT private.is_platform_admin() AS is_platform_admin)",
       "command": "SELECT",
@@ -10557,9 +10156,7 @@
     {
       "name": "bloque_anonymes_paies",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paies",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10568,9 +10165,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paies",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10579,9 +10174,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paies",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -10590,9 +10183,7 @@
     {
       "name": "paies_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paies",
       "using": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'rh'::text, 'finances'::text])) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "SELECT",
@@ -10601,9 +10192,7 @@
     {
       "name": "paies_org_select",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "paies",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('paie'::text, 'consulter'::text) AS org_droit))",
       "command": "SELECT",
@@ -10612,9 +10201,7 @@
     {
       "name": "bloque_anonymes_parametres_systeme",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "parametres_systeme",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10623,9 +10210,7 @@
     {
       "name": "isolation_commune",
       "check": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "parametres_systeme",
       "using": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10634,9 +10219,7 @@
     {
       "name": "ps_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "parametres_systeme",
       "using": "((COALESCE(( SELECT private.my_role() AS my_role), 'citoyen'::text) <> 'citoyen'::text) AND ((commune_id = (( SELECT private.my_commune() AS my_commune))::text) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -10645,9 +10228,7 @@
     {
       "name": "bloque_anonymes_patrimoine",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "patrimoine",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10656,9 +10237,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "patrimoine",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10667,9 +10246,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "patrimoine",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -10678,9 +10255,7 @@
     {
       "name": "patrimoine_ecriture",
       "check": "(( SELECT private.can('{maire,secretariat,technique}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "patrimoine",
       "using": "(( SELECT private.can('{maire,secretariat,technique}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -10689,9 +10264,7 @@
     {
       "name": "patrimoine_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "patrimoine",
       "using": "(( SELECT private.can('{maire,secretariat,technique,finances,adjoint}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -10700,9 +10273,7 @@
     {
       "name": "bloque_anonymes_permissions_roles",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "permissions_roles",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10711,9 +10282,7 @@
     {
       "name": "isolation_commune",
       "check": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "permissions_roles",
       "using": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10722,9 +10291,7 @@
     {
       "name": "pr_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "permissions_roles",
       "using": "((COALESCE(( SELECT private.my_role() AS my_role), 'citoyen'::text) <> 'citoyen'::text) AND ((commune_id = (( SELECT private.my_commune() AS my_commune))::text) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -10733,9 +10300,7 @@
     {
       "name": "bloque_anonymes_permissions_utilisateurs",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "permissions_utilisateurs",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10744,9 +10309,7 @@
     {
       "name": "isolation_commune",
       "check": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "permissions_utilisateurs",
       "using": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10755,9 +10318,7 @@
     {
       "name": "pu_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "permissions_utilisateurs",
       "using": "((user_id = ( SELECT auth.uid() AS uid)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text))",
       "command": "SELECT",
@@ -10766,9 +10327,7 @@
     {
       "name": "bloque_anonymes_personnel",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "personnel",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10777,9 +10336,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "personnel",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10788,9 +10345,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "personnel",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -10799,9 +10354,7 @@
     {
       "name": "personnel_gestion",
       "check": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'rh'::text])) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "personnel",
       "using": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'rh'::text])) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "ALL",
@@ -10810,9 +10363,7 @@
     {
       "name": "personnel_org_del",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "personnel",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('personnel'::text, 'supprimer'::text) AS org_droit))",
       "command": "DELETE",
@@ -10821,9 +10372,7 @@
     {
       "name": "personnel_org_ins",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('personnel'::text, 'creer'::text) AS org_droit))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "personnel",
       "using": null,
       "command": "INSERT",
@@ -10832,9 +10381,7 @@
     {
       "name": "personnel_org_select",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "personnel",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('personnel'::text, 'consulter'::text) AS org_droit))",
       "command": "SELECT",
@@ -10843,9 +10390,7 @@
     {
       "name": "personnel_org_upd",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('personnel'::text, 'modifier'::text) AS org_droit))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "personnel",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('personnel'::text, 'modifier'::text) AS org_droit))",
       "command": "UPDATE",
@@ -10854,9 +10399,7 @@
     {
       "name": "pf_lecture_plans",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "plans",
       "using": "( SELECT private.is_platform_admin() AS is_platform_admin)",
       "command": "SELECT",
@@ -10865,9 +10408,7 @@
     {
       "name": "pa_self",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "platform_admins",
       "using": "(user_id = ( SELECT auth.uid() AS uid))",
       "command": "SELECT",
@@ -10876,9 +10417,7 @@
     {
       "name": "pf_lecture_platform_admins",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "platform_admins",
       "using": "( SELECT private.is_platform_admin() AS is_platform_admin)",
       "command": "SELECT",
@@ -10887,9 +10426,7 @@
     {
       "name": "pf_lecture_platform_audit",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "platform_audit",
       "using": "( SELECT private.is_platform_admin() AS is_platform_admin)",
       "command": "SELECT",
@@ -10898,9 +10435,7 @@
     {
       "name": "bloque_anonymes_profiles",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "profiles",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10909,9 +10444,7 @@
     {
       "name": "isolation_commune",
       "check": "((id = ( SELECT auth.uid() AS uid)) OR (commune_id = ( SELECT private.my_commune() AS my_commune)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "profiles",
       "using": "((id = ( SELECT auth.uid() AS uid)) OR (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "ALL",
@@ -10920,9 +10453,7 @@
     {
       "name": "profiles_admin",
       "check": "(( SELECT private.my_role() AS my_role) = 'super_admin'::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "profiles",
       "using": "(( SELECT private.my_role() AS my_role) = 'super_admin'::text)",
       "command": "ALL",
@@ -10931,9 +10462,7 @@
     {
       "name": "profiles_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "profiles",
       "using": "((id = ( SELECT auth.uid() AS uid)) OR ((commune_id = ( SELECT private.my_commune() AS my_commune)) AND ( SELECT private.can(ARRAY['maire'::text, 'cabinet'::text]) AS can)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text))",
       "command": "SELECT",
@@ -10942,9 +10471,7 @@
     {
       "name": "bloque_anonymes_projets",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "projets",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -10953,9 +10480,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "projets",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -10964,9 +10489,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "projets",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -10975,9 +10498,7 @@
     {
       "name": "projets_adjoint_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "projets",
       "using": "(adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
       "command": "SELECT",
@@ -10986,9 +10507,7 @@
     {
       "name": "projets_adjoint_maj",
       "check": "(adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "projets",
       "using": "(adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
       "command": "UPDATE",
@@ -10997,9 +10516,7 @@
     {
       "name": "projets_gestion",
       "check": "(( SELECT private.can('{maire,technique,cabinet}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "projets",
       "using": "(( SELECT private.can('{maire,technique,cabinet}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -11008,9 +10525,7 @@
     {
       "name": "bloque_anonymes_publications",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "publications",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -11019,9 +10534,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "publications",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -11030,9 +10543,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "publications",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -11041,9 +10552,7 @@
     {
       "name": "publications_acces",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "publications",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -11052,9 +10561,7 @@
     {
       "name": "bloque_anonymes_rapports",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rapports",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -11063,9 +10570,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rapports",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -11074,9 +10579,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rapports",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -11085,9 +10588,7 @@
     {
       "name": "rapports_adjoint",
       "check": "(adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rapports",
       "using": "(adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
       "command": "ALL",
@@ -11096,9 +10597,7 @@
     {
       "name": "rapports_maire_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rapports",
       "using": "(( SELECT private.can('{maire}'::text[]) AS can) AND (statut = ANY (ARRAY['transmis'::text, 'lu'::text, 'archive'::text])) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -11107,9 +10606,7 @@
     {
       "name": "rapports_maire_maj",
       "check": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rapports",
       "using": "(( SELECT private.can('{maire}'::text[]) AS can) AND (statut = ANY (ARRAY['transmis'::text, 'lu'::text, 'archive'::text])) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "UPDATE",
@@ -11118,9 +10615,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rapports",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -11129,9 +10624,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rapports",
       "using": null,
       "command": "INSERT",
@@ -11140,9 +10633,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rapports",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -11151,9 +10642,7 @@
     {
       "name": "bloque_anonymes_rdv",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rdv",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -11162,9 +10651,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rdv",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -11173,9 +10660,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rdv",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -11184,9 +10669,7 @@
     {
       "name": "rdv_acces",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rdv",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -11195,9 +10678,7 @@
     {
       "name": "rdvq_staff_sel",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rdv_demandes",
       "using": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.commune_id = rdv_demandes.commune_id) AND (p.role = ANY (ARRAY['maire'::text, 'cabinet'::text, 'secretariat'::text])))))",
       "command": "SELECT",
@@ -11206,9 +10687,7 @@
     {
       "name": "rdvq_staff_upd",
       "check": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.commune_id = rdv_demandes.commune_id) AND (p.role = ANY (ARRAY['maire'::text, 'cabinet'::text, 'secretariat'::text])))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rdv_demandes",
       "using": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.commune_id = rdv_demandes.commune_id) AND (p.role = ANY (ARRAY['maire'::text, 'cabinet'::text, 'secretariat'::text])))))",
       "command": "UPDATE",
@@ -11217,9 +10696,7 @@
     {
       "name": "rdvp_staff_ins",
       "check": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.commune_id = rdv_planning.commune_id) AND (p.role = ANY (ARRAY['maire'::text, 'cabinet'::text, 'secretariat'::text])))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rdv_planning",
       "using": null,
       "command": "INSERT",
@@ -11228,9 +10705,7 @@
     {
       "name": "rdvp_staff_sel",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rdv_planning",
       "using": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.commune_id = rdv_planning.commune_id) AND (p.role = ANY (ARRAY['maire'::text, 'cabinet'::text, 'secretariat'::text])))))",
       "command": "SELECT",
@@ -11239,9 +10714,7 @@
     {
       "name": "rdvp_staff_upd",
       "check": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.commune_id = rdv_planning.commune_id) AND (p.role = ANY (ARRAY['maire'::text, 'cabinet'::text, 'secretariat'::text])))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "rdv_planning",
       "using": "(EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.commune_id = rdv_planning.commune_id) AND (p.role = ANY (ARRAY['maire'::text, 'cabinet'::text, 'secretariat'::text])))))",
       "command": "UPDATE",
@@ -11250,9 +10723,7 @@
     {
       "name": "bloque_anonymes_remunerations",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "remunerations",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -11261,9 +10732,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "remunerations",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -11272,9 +10741,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "remunerations",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -11283,9 +10750,7 @@
     {
       "name": "rem_gestion",
       "check": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'rh'::text])) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "remunerations",
       "using": "((( SELECT private.my_role() AS my_role) = ANY (ARRAY['maire'::text, 'rh'::text])) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "ALL",
@@ -11294,9 +10759,7 @@
     {
       "name": "remun_org_select",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "remunerations",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('remun'::text, 'consulter'::text) AS org_droit))",
       "command": "SELECT",
@@ -11305,9 +10768,7 @@
     {
       "name": "remunerations_org_del",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "remunerations",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('remun'::text, 'supprimer'::text) AS org_droit))",
       "command": "DELETE",
@@ -11316,9 +10777,7 @@
     {
       "name": "remunerations_org_ins",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('remun'::text, 'creer'::text) AS org_droit))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "remunerations",
       "using": null,
       "command": "INSERT",
@@ -11327,9 +10786,7 @@
     {
       "name": "remunerations_org_upd",
       "check": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('remun'::text, 'modifier'::text) AS org_droit))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "remunerations",
       "using": "((commune_id = ( SELECT org_commune() AS org_commune)) AND ( SELECT org_droit('remun'::text, 'modifier'::text) AS org_droit))",
       "command": "UPDATE",
@@ -11338,9 +10795,7 @@
     {
       "name": "isolation_reunion_participants",
       "check": "(EXISTS ( SELECT 1\n   FROM reunions r\n  WHERE ((r.id = reunion_participants.reunion_id) AND (r.commune_id = ( SELECT private.my_commune() AS my_commune)))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunion_participants",
       "using": "(EXISTS ( SELECT 1\n   FROM reunions r\n  WHERE ((r.id = reunion_participants.reunion_id) AND (r.commune_id = ( SELECT private.my_commune() AS my_commune)))))",
       "command": "ALL",
@@ -11349,9 +10804,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunion_participants",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -11360,9 +10813,7 @@
     {
       "name": "part_adjoint_ecriture",
       "check": "( SELECT private.est_responsable(reunion_participants.reunion_id) AS est_responsable)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunion_participants",
       "using": null,
       "command": "INSERT",
@@ -11371,9 +10822,7 @@
     {
       "name": "part_adjoint_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunion_participants",
       "using": "((adjoint_id = ( SELECT private.mon_adjoint() AS mon_adjoint)) OR ( SELECT private.est_responsable(reunion_participants.reunion_id) AS est_responsable))",
       "command": "SELECT",
@@ -11382,9 +10831,7 @@
     {
       "name": "part_adjoint_sup",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunion_participants",
       "using": "( SELECT private.est_responsable(reunion_participants.reunion_id) AS est_responsable)",
       "command": "DELETE",
@@ -11393,9 +10840,7 @@
     {
       "name": "part_gestion",
       "check": "(( SELECT private.can('{maire}'::text[]) AS can) AND ( SELECT private.reunion_ok(reunion_participants.reunion_id) AS reunion_ok))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunion_participants",
       "using": "(( SELECT private.can('{maire}'::text[]) AS can) AND ( SELECT private.reunion_ok(reunion_participants.reunion_id) AS reunion_ok))",
       "command": "ALL",
@@ -11404,9 +10849,7 @@
     {
       "name": "part_secretariat",
       "check": "((( SELECT private.my_role() AS my_role) = 'secretariat'::text) AND ( SELECT private.reunion_ok(reunion_participants.reunion_id) AS reunion_ok))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunion_participants",
       "using": "((( SELECT private.my_role() AS my_role) = 'secretariat'::text) AND ( SELECT private.reunion_ok(reunion_participants.reunion_id) AS reunion_ok))",
       "command": "ALL",
@@ -11415,9 +10858,7 @@
     {
       "name": "bloque_anonymes_reunions",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunions",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -11426,9 +10867,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunions",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -11437,9 +10876,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunions",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -11448,9 +10885,7 @@
     {
       "name": "reunions_adjoint_ecriture",
       "check": "((( SELECT private.my_role() AS my_role) = 'adjoint'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)) AND (responsable_id = ( SELECT private.mon_adjoint() AS mon_adjoint)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunions",
       "using": null,
       "command": "INSERT",
@@ -11459,9 +10894,7 @@
     {
       "name": "reunions_adjoint_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunions",
       "using": "((responsable_id = ( SELECT private.mon_adjoint() AS mon_adjoint)) OR ( SELECT private.est_participant(reunions.id) AS est_participant))",
       "command": "SELECT",
@@ -11470,9 +10903,7 @@
     {
       "name": "reunions_adjoint_maj",
       "check": "(responsable_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunions",
       "using": "(responsable_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
       "command": "UPDATE",
@@ -11481,9 +10912,7 @@
     {
       "name": "reunions_adjoint_sup",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunions",
       "using": "(responsable_id = ( SELECT private.mon_adjoint() AS mon_adjoint))",
       "command": "DELETE",
@@ -11492,9 +10921,7 @@
     {
       "name": "reunions_gestion",
       "check": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunions",
       "using": "(( SELECT private.can('{maire}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",
@@ -11503,9 +10930,7 @@
     {
       "name": "reunions_secretariat",
       "check": "((( SELECT private.my_role() AS my_role) = 'secretariat'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "reunions",
       "using": "((( SELECT private.my_role() AS my_role) = 'secretariat'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "ALL",
@@ -11514,9 +10939,7 @@
     {
       "name": "bloque_anonymes_sauvegardes",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sauvegardes",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -11525,9 +10948,7 @@
     {
       "name": "isolation_commune",
       "check": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sauvegardes",
       "using": "(commune_id = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -11536,9 +10957,7 @@
     {
       "name": "sv_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sauvegardes",
       "using": "is_super_admin()",
       "command": "SELECT",
@@ -11547,9 +10966,7 @@
     {
       "name": "bloque_anonymes_services",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "services",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -11558,9 +10975,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "services",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -11569,9 +10984,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "services",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -11580,9 +10993,7 @@
     {
       "name": "services_lecture",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "services",
       "using": "(( SELECT private.can('{maire,adjoint,cabinet,secretariat,finances,rh,etat_civil,technique,agent}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "SELECT",
@@ -11591,9 +11002,7 @@
     {
       "name": "isolation_session_presences",
       "check": "(EXISTS ( SELECT 1\n   FROM sessions_conseil s\n  WHERE ((s.id = session_presences.session_id) AND (s.commune_id = ( SELECT private.my_commune() AS my_commune)))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "session_presences",
       "using": "(EXISTS ( SELECT 1\n   FROM sessions_conseil s\n  WHERE ((s.id = session_presences.session_id) AND (s.commune_id = ( SELECT private.my_commune() AS my_commune)))))",
       "command": "ALL",
@@ -11602,9 +11011,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "session_presences",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -11613,9 +11020,7 @@
     {
       "name": "presences_gestion",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND (EXISTS ( SELECT 1\n   FROM sessions_conseil s\n  WHERE (s.id = session_presences.session_id))))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "session_presences",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND (EXISTS ( SELECT 1\n   FROM sessions_conseil s\n  WHERE (s.id = session_presences.session_id))))",
       "command": "ALL",
@@ -11624,9 +11029,7 @@
     {
       "name": "bloque_anonymes_sessions_conseil",
       "check": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sessions_conseil",
       "using": "(COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, false) = false)",
       "command": "ALL",
@@ -11635,9 +11038,7 @@
     {
       "name": "isolation_commune",
       "check": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sessions_conseil",
       "using": "((commune_id)::text = (( SELECT private.my_commune() AS my_commune))::text)",
       "command": "ALL",
@@ -11646,9 +11047,7 @@
     {
       "name": "maintenance_serveur",
       "check": "( SELECT private.hors_maintenance() AS hors_maintenance)",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sessions_conseil",
       "using": "( SELECT private.hors_maintenance() AS hors_maintenance)",
       "command": "ALL",
@@ -11657,9 +11056,7 @@
     {
       "name": "sa_no_delete",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sessions_conseil",
       "using": "(NOT is_super_admin())",
       "command": "DELETE",
@@ -11668,9 +11065,7 @@
     {
       "name": "sa_no_insert",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sessions_conseil",
       "using": null,
       "command": "INSERT",
@@ -11679,9 +11074,7 @@
     {
       "name": "sa_no_update",
       "check": "(NOT is_super_admin())",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sessions_conseil",
       "using": "(NOT is_super_admin())",
       "command": "UPDATE",
@@ -11690,9 +11083,7 @@
     {
       "name": "sessions_adjoint",
       "check": null,
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sessions_conseil",
       "using": "((( SELECT private.my_role() AS my_role) = 'adjoint'::text) AND (commune_id = ( SELECT private.my_commune() AS my_commune)))",
       "command": "SELECT",
@@ -11701,9 +11092,7 @@
     {
       "name": "sessions_gestion",
       "check": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
-      "roles": [
-        "authenticated"
-      ],
+      "roles": ["authenticated"],
       "table": "sessions_conseil",
       "using": "(( SELECT private.can('{maire,cabinet,secretariat}'::text[]) AS can) AND ((commune_id = ( SELECT private.my_commune() AS my_commune)) OR (( SELECT private.my_role() AS my_role) = 'super_admin'::text)))",
       "command": "ALL",

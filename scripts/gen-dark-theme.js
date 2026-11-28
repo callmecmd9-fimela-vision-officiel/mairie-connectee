@@ -24,9 +24,15 @@ function parse(v) {
   return null;
 }
 function toHsl({ r, g, b }) {
-  r /= 255; g /= 255; b /= 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
-  let h = 0, s = 0;
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const mx = Math.max(r, g, b),
+    mn = Math.min(r, g, b),
+    l = (mx + mn) / 2,
+    d = mx - mn;
+  let h = 0,
+    s = 0;
   if (d) {
     s = d / (1 - Math.abs(2 * l - 1));
     h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) * 60 : mx === g ? ((b - r) / d + 2) * 60 : ((r - g) / d + 4) * 60;
@@ -34,35 +40,50 @@ function toHsl({ r, g, b }) {
   return { h, s, l };
 }
 function fromHsl({ h, s, l }, a) {
-  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const c = (1 - Math.abs(2 * l - 1)) * s,
+    x = c * (1 - Math.abs(((h / 60) % 2) - 1)),
+    m = l - c / 2;
   const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
   const to = n => Math.round((n + m) * 255);
   if (a !== undefined && a < 1) return `rgba(${to(r)},${to(g)},${to(b)},${+a.toFixed(2)})`;
   return "#" + [r, g, b].map(n => to(n).toString(16).padStart(2, "0")).join("");
 }
 const NEUTRAL_HUE = 145; /* teinte verte discrète pour les gris/blancs */
-function surface(c) { /* fond clair -> fond sombre (les voiles translucides restent inchangés) */
+function surface(c) {
+  /* fond clair -> fond sombre (les voiles translucides restent inchangés) */
   const t = toHsl(c);
   if (t.l < 0.72 || c.a < 0.85) return null;
-  const s = t.s < 0.12 ? 0.14 : Math.min(0.42, t.s * 0.5), h = t.s < 0.12 ? NEUTRAL_HUE : t.h;
+  const s = t.s < 0.12 ? 0.14 : Math.min(0.42, t.s * 0.5),
+    h = t.s < 0.12 ? NEUTRAL_HUE : t.h;
   return fromHsl({ h, s, l: 0.1 + (1 - t.l) * 0.6 }, c.a);
 }
-function border(c) { /* liseré clair -> liseré sombre visible */
+function border(c) {
+  /* liseré clair -> liseré sombre visible */
   const t = toHsl(c);
   if (t.l < 0.7 || c.a < 0.85) return null;
-  const s = t.s < 0.12 ? 0.12 : Math.min(0.35, t.s * 0.45), h = t.s < 0.12 ? NEUTRAL_HUE : t.h;
+  const s = t.s < 0.12 ? 0.12 : Math.min(0.35, t.s * 0.45),
+    h = t.s < 0.12 ? NEUTRAL_HUE : t.h;
   return fromHsl({ h, s, l: 0.1 + (1 - t.l) * 0.6 + 0.12 }, c.a);
 }
-function text(c) { /* texte foncé -> texte clair ; texte moyen éclairci */
+function text(c) {
+  /* texte foncé -> texte clair ; texte moyen éclairci */
   const t = toHsl(c);
   if (t.l >= 0.62) return null;
-  const s = t.s < 0.12 ? 0.1 : Math.min(0.6, t.s), h = t.s < 0.12 ? NEUTRAL_HUE : t.h;
+  const s = t.s < 0.12 ? 0.1 : Math.min(0.6, t.s),
+    h = t.s < 0.12 ? NEUTRAL_HUE : t.h;
   const l = t.l < 0.4 ? 0.97 - t.l * 0.7 : Math.min(0.78, t.l + 0.24);
   return fromHsl({ h, s, l }, c.a);
 }
 
 /* variables de couleur de la feuille : jamais converties dans les fonds (valeurs redéfinies dans les variables) */
-const VAR_TEXT = { "var(--g)": "var(--gtx)", "var(--gd)": "var(--gtx)", "var(--ok)": "var(--okt)", "var(--red)": "var(--redt)", "var(--amb)": "var(--ambt)", "var(--g2)": "var(--gtx)" };
+const VAR_TEXT = {
+  "var(--g)": "var(--gtx)",
+  "var(--gd)": "var(--gtx)",
+  "var(--ok)": "var(--okt)",
+  "var(--red)": "var(--redt)",
+  "var(--amb)": "var(--ambt)",
+  "var(--g2)": "var(--gtx)"
+};
 const COLOR_RE = /#[0-9a-fA-F]{3,6}\b|rgba?\([^)]*\)|\bwhite\b/g;
 
 function mapValue(prop, value) {
@@ -91,39 +112,68 @@ function mapValue(prop, value) {
 }
 
 /* ---------- découpage CSS (sans dépendance) ---------- */
-function strip(css) { return css.replace(/\/\*[\s\S]*?\*\//g, ""); }
-function blocks(css) { /* [{sel, body}] au premier niveau */
+function strip(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, "");
+}
+function blocks(css) {
+  /* [{sel, body}] au premier niveau */
   const out = [];
   let i = 0;
   while (i < css.length) {
     const o = css.indexOf("{", i);
     if (o < 0) break;
-    let d = 1, j = o + 1;
-    while (j < css.length && d) { if (css[j] === "{") d++; else if (css[j] === "}") d--; j++; }
+    let d = 1,
+      j = o + 1;
+    while (j < css.length && d) {
+      if (css[j] === "{") d++;
+      else if (css[j] === "}") d--;
+      j++;
+    }
     out.push({ sel: css.slice(i, o).trim(), body: css.slice(o + 1, j - 1) });
     i = j;
   }
   return out;
 }
-function decls(body) { /* [[prop, value, important]] en respectant les parenthèses */
+function decls(body) {
+  /* [[prop, value, important]] en respectant les parenthèses */
   const out = [];
-  let cur = "", d = 0;
+  let cur = "",
+    d = 0;
   for (const ch of body) {
     if (ch === "(") d++;
     if (ch === ")") d--;
-    if (ch === ";" && !d) { out.push(cur); cur = ""; } else cur += ch;
+    if (ch === ";" && !d) {
+      out.push(cur);
+      cur = "";
+    } else cur += ch;
   }
   if (cur.trim()) out.push(cur);
-  return out.map(x => { const k = x.indexOf(":"); return k < 0 ? null : [x.slice(0, k).trim().toLowerCase(), x.slice(k + 1).trim()]; }).filter(Boolean);
+  return out
+    .map(x => {
+      const k = x.indexOf(":");
+      return k < 0 ? null : [x.slice(0, k).trim().toLowerCase(), x.slice(k + 1).trim()];
+    })
+    .filter(Boolean);
 }
 function ruleOut(sel, body) {
   if (/^@/.test(sel)) return "";
-  const sels = sel.split(",").map(x => x.trim()).filter(x => x && x !== ":root" && x !== "html");
-  const ds = [], list = decls(body);
+  const sels = sel
+    .split(",")
+    .map(x => x.trim())
+    .filter(x => x && x !== ":root" && x !== "html");
+  const ds = [],
+    list = decls(body);
   /* un texte posé sur un fond qui reste clair/vif (ex. bouton doré) garde sa couleur d'origine */
-  const bgKept = list.some(([p, v]) => /^background(-color)?$/.test(p) && !/^(none|transparent|inherit|var\(--bg\))/.test(v.trim()) && !mapValue(p, v.replace(/\s*!important\s*$/i, "")) && /#[0-9a-fA-F]{3,6}\b|rgba?\(/.test(v.replace(/color-mix\((?:[^()]|\([^()]*\))*\)/g, "")));
+  const bgKept = list.some(
+    ([p, v]) =>
+      /^background(-color)?$/.test(p) &&
+      !/^(none|transparent|inherit|var\(--bg\))/.test(v.trim()) &&
+      !mapValue(p, v.replace(/\s*!important\s*$/i, "")) &&
+      /#[0-9a-fA-F]{3,6}\b|rgba?\(/.test(v.replace(/color-mix\((?:[^()]|\([^()]*\))*\)/g, ""))
+  );
   for (const [prop, raw] of list) {
-    const imp = /!important\s*$/i.test(raw), val = raw.replace(/\s*!important\s*$/i, "");
+    const imp = /!important\s*$/i.test(raw),
+      val = raw.replace(/\s*!important\s*$/i, "");
     if (prop === "color" && bgKept && !/^#(fff|ffffff)$/i.test(val.trim())) continue;
     const nv = mapValue(prop, val);
     if (nv) ds.push(`${prop}:${nv}${imp ? "!important" : ""}`);
@@ -136,7 +186,9 @@ function convert(css) {
   for (const b of blocks(strip(css))) {
     if (/^@media/.test(b.sel)) {
       if (/print/.test(b.sel)) continue;
-      const inner = blocks(b.body).map(r => ruleOut(r.sel, r.body)).join("");
+      const inner = blocks(b.body)
+        .map(r => ruleOut(r.sel, r.body))
+        .join("");
       if (inner) out += b.sel + "{\n" + inner + "}\n";
     } else if (!/^@/.test(b.sel)) out += ruleOut(b.sel, b.body);
   }
@@ -212,8 +264,13 @@ if (process.argv.includes("--check")) {
   let bad = 0;
   for (const [f, c] of Object.entries(files)) {
     let cur = "";
-    try { cur = fs.readFileSync(path.join(ROOT, f), "utf8"); } catch (e) {}
-    if (cur !== c) { console.error("obsolète : " + f); bad++; }
+    try {
+      cur = fs.readFileSync(path.join(ROOT, f), "utf8");
+    } catch (e) {}
+    if (cur !== c) {
+      console.error("obsolète : " + f);
+      bad++;
+    }
   }
   process.exit(bad ? 1 : 0);
 }

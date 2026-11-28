@@ -2,13 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const migrationPath = path.join(
-  __dirname,
-  "..",
-  "supabase",
-  "migrations",
-  "20261119070000_security_null_mfa_guards.sql",
-);
+const migrationPath = path.join(__dirname, "..", "supabase", "migrations", "20261119070000_security_null_mfa_guards.sql");
 const sql = fs.readFileSync(migrationPath, "utf8");
 
 function functionBody(name) {

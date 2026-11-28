@@ -1,9 +1,18 @@
 // Contrôle avant déploiement : chaque ressource locale référencée par une page existe ET sera publiée (liste blanche .assetsignore).
-const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const assert = require("node:assert/strict"),
+  fs = require("node:fs"),
+  path = require("node:path");
 const R = path.join(__dirname, "..");
-const rules = fs.readFileSync(path.join(R, ".assetsignore"), "utf8").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+const rules = fs
+  .readFileSync(path.join(R, ".assetsignore"), "utf8")
+  .split(/\r?\n/)
+  .map(x => x.trim())
+  .filter(Boolean);
 const allow = rules.filter(r => r.startsWith("!/")).map(r => r.slice(2));
-const published = rel => allow.some(a => a.endsWith("/") ? rel.startsWith(a) : new RegExp("^" + a.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$").test(rel));
+const published = rel =>
+  allow.some(a =>
+    a.endsWith("/") ? rel.startsWith(a) : new RegExp("^" + a.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$").test(rel)
+  );
 let n = 0;
 for (const page of ["index.html", "mairie.html", "saas.html", "confidentialite.html", "verifier.html", "quittance.html", "suivi.html"]) {
   const html = fs.readFileSync(path.join(R, page), "utf8");

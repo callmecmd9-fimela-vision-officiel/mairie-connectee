@@ -5,19 +5,19 @@ const KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const H = {
   "Content-Type": "application/manifest+json; charset=utf-8",
   "Access-Control-Allow-Origin": "*",
-  "Cache-Control": "public, max-age=300",
+  "Cache-Control": "public, max-age=300"
 };
 const rpc = async (fn: string, slug: string) => {
   const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(fn === "commune_par_slug" ? { p_slug: slug } : { p_commune: slug }),
+    body: JSON.stringify(fn === "commune_par_slug" ? { p_slug: slug } : { p_commune: slug })
   });
   if (!r.ok) return null;
   const j = await r.json();
-  return Array.isArray(j) ? j[0] ?? null : null;
+  return Array.isArray(j) ? (j[0] ?? null) : null;
 };
-Deno.serve(async (req) => {
+Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: H });
   const u = new URL(req.url);
   const slug = (u.searchParams.get("c") ?? "").toLowerCase();
@@ -25,7 +25,9 @@ Deno.serve(async (req) => {
   try {
     const o = new URL(u.searchParams.get("o") ?? "");
     if (o.protocol === "https:") origin = o.origin;
-  } catch (_) { /* origine absente ou invalide */ }
+  } catch (_) {
+    /* origine absente ou invalide */
+  }
   if (!/^[a-z0-9-]{1,40}$/.test(slug) || !origin) return new Response("{}", { status: 400, headers: H });
   const c = await rpc("commune_par_slug", slug);
   if (!c) return new Response("{}", { status: 404, headers: H });
@@ -35,18 +37,20 @@ Deno.serve(async (req) => {
   let custom = false;
   try {
     custom = (await fetch(base + "icon-192.png", { method: "HEAD" })).ok;
-  } catch (_) { /* icônes par défaut */ }
+  } catch (_) {
+    /* icônes par défaut */
+  }
   const icons = custom
     ? [
-      { src: base + "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: base + "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: base + "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-    ]
+        { src: base + "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: base + "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: base + "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+      ]
     : [
-      { src: origin + "/icon-defaut-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: origin + "/icon-defaut-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: origin + "/icon-defaut-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-    ];
+        { src: origin + "/icon-defaut-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: origin + "/icon-defaut-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: origin + "/icon-defaut-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+      ];
   const nom = String(c.nom ?? "").replace(/^Commune de\s+/i, "");
   const m = {
     id: `/?c=${slug}`,
@@ -60,7 +64,7 @@ Deno.serve(async (req) => {
     orientation: "portrait",
     theme_color: col,
     background_color: "#F3F6F1",
-    icons,
+    icons
   };
   return new Response(JSON.stringify(m), { status: 200, headers: H });
 });

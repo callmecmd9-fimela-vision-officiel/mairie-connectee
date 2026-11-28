@@ -13,17 +13,17 @@
 
 ## Inventaire du schéma applicatif
 
-| Élément | Nombre vérifié |
-|---|---:|
-| Tables `public` | 67 |
-| Contraintes `public/private` | 419 |
-| Index `public/private` | 165 |
-| Policies RLS `public/private` | 305 |
-| Triggers non internes `public/private` | 72 |
-| Fonctions `public/private` | 158 |
-| Vues / vues matérialisées `public/private` | 0 |
-| Types enum `public/private` | 0 |
-| Migrations enregistrées | 81 |
+| Élément                                    | Nombre vérifié |
+| ------------------------------------------ | -------------: |
+| Tables `public`                            |             67 |
+| Contraintes `public/private`               |            419 |
+| Index `public/private`                     |            165 |
+| Policies RLS `public/private`              |            305 |
+| Triggers non internes `public/private`     |             72 |
+| Fonctions `public/private`                 |            158 |
+| Vues / vues matérialisées `public/private` |              0 |
+| Types enum `public/private`                |              0 |
+| Migrations enregistrées                    |             81 |
 
 Les chiffres de contraintes, index, policies, triggers et fonctions sont issus d'une requête de contrôle exécutée directement sur les catalogues PostgreSQL. Ils ne doivent pas être confondus avec des décomptes incluant les schémas gérés par Supabase (`auth`, `storage`, `realtime`, `extensions`, etc.).
 

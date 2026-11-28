@@ -26,11 +26,7 @@ export async function authorizeIaUser({ caller, admin, communeSlug }) {
     return { ok: false, status: 403, message: "Accès refusé" };
   }
 
-  const { data: commune, error: communeError } = await admin
-    .from("communes")
-    .select("id,nom,statut")
-    .eq("slug", communeSlug)
-    .maybeSingle();
+  const { data: commune, error: communeError } = await admin.from("communes").select("id,nom,statut").eq("slug", communeSlug).maybeSingle();
 
   if (communeError || !commune) {
     return { ok: false, status: 400, message: "Commune inconnue" };

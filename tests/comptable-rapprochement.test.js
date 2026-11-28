@@ -31,7 +31,11 @@ const AL = grab("AL"),
   RP = grab("RP");
 assert.ok(AL.includes("comptable"), "comptable autorisé à se connecter (AL)");
 assert.ok(RL.comptable && RLH.comptable, "libellés du rôle comptable");
-assert.deepStrictEqual([...RP.rapprochement].sort(), ["comptable", "finances", "maire"], "rapprochement : comptable, maire et finances (lecture)");
+assert.deepStrictEqual(
+  [...RP.rapprochement].sort(),
+  ["comptable", "finances", "maire"],
+  "rapprochement : comptable, maire et finances (lecture)"
+);
 /* le comptable n'a aucun droit de menu sur les demandes, le guichet, le budget, la paie ni les citoyens */
 const interdits = ["citoyens", "budget", "personnel", "paie", "civil", "params", "conseil", "territoire"];
 for (const k of interdits) assert.ok(!(RP[k] || []).includes("comptable"), "comptable exclu de RP." + k);

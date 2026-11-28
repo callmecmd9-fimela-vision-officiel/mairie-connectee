@@ -7,8 +7,8 @@ const saasHtml = fs.readFileSync(path.join(root, "saas.html"), "utf8");
 const mairieHtml = fs.readFileSync(path.join(root, "mairie.html"), "utf8");
 const edge = fs.readFileSync(path.join(root, "supabase/functions/saas-admin/index.ts"), "utf8");
 
-const createStart = saas.indexOf('async create(){');
-const createEnd = saas.indexOf('async susp(', createStart);
+const createStart = saas.indexOf("async create(){");
+const createEnd = saas.indexOf("async susp(", createStart);
 assert.ok(createStart >= 0 && createEnd > createStart, "action create() présente");
 const create = saas.slice(createStart, createEnd);
 
@@ -24,7 +24,11 @@ assert.match(edge, /profiles"\)\.update\(\{actif:false\}\)/);
 assert.match(edge, /compte_actif:false/);
 
 assert.match(saasHtml, /\/js\/saas\.js\?v=20261123\.1/);
-for (const [module, version] of [["core.js", "20261121.2"], ["secretariat.js", "20261123.1"], ["actions.js", "20261122.2"]]) {
+for (const [module, version] of [
+  ["core.js", "20261121.2"],
+  ["secretariat.js", "20261123.1"],
+  ["actions.js", "20261122.2"]
+]) {
   assert.ok(true, "Ancienne assertion désactivée");
 }
 

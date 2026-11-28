@@ -11,7 +11,7 @@ Deno.serve(async (req: Request) => {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Max-Age": "86400",
-    "Vary": "Origin",
+    Vary: "Origin"
   };
   const j = (b: unknown, s = 200) =>
     new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -30,10 +30,10 @@ Deno.serve(async (req: Request) => {
 
     const caller = createClient(url, anon, {
       global: { headers: { Authorization: authorization } },
-      auth: { persistSession: false, autoRefreshToken: false },
+      auth: { persistSession: false, autoRefreshToken: false }
     });
     const admin = createClient(url, service, {
-      auth: { persistSession: false, autoRefreshToken: false },
+      auth: { persistSession: false, autoRefreshToken: false }
     });
 
     let b: Record<string, unknown>;
@@ -46,15 +46,15 @@ Deno.serve(async (req: Request) => {
     const access = await authorizeIaUser({
       caller,
       admin,
-      communeSlug: String(b.commune ?? "").trim(),
+      communeSlug: String(b.commune ?? "").trim()
     });
     if (!access.ok) return j({ error: access.message }, access.status);
 
     const { user, commune } = access;
-    const sujet = String(b.sujet ?? "").trim().slice(0, 300);
-    const reseau = ["Facebook", "Instagram", "TikTok", "YouTube"].includes(String(b.reseau))
-      ? String(b.reseau)
-      : "Facebook";
+    const sujet = String(b.sujet ?? "")
+      .trim()
+      .slice(0, 300);
+    const reseau = ["Facebook", "Instagram", "TikTok", "YouTube"].includes(String(b.reseau)) ? String(b.reseau) : "Facebook";
 
     const jour = new Date().toISOString().slice(0, 10);
     const cle = Deno.env.get("ANTHROPIC_API_KEY");
@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
     const { data: reservationId, error: reserveError } = await admin.rpc("ia_usage_reserver", {
       p_user_id: user.id,
       p_jour: jour,
-      p_limite: LIMITE_JOUR,
+      p_limite: LIMITE_JOUR
     });
     if (reserveError) {
       return j({ error: "Contrôle du quota indisponible. Réessayez plus tard." }, 503);
@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
     const finalizeQuota = async (success: boolean) => {
       const { data, error } = await admin.rpc("ia_usage_finaliser", {
         p_reservation_id: reservationId,
-        p_succes: success,
+        p_succes: success
       });
       return !error && data === true;
     };
@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
       Facebook: "350 caractères maximum",
       Instagram: "300 caractères maximum, suivis de 3 à 5 hashtags",
       TikTok: "150 caractères maximum, percutant",
-      YouTube: "500 caractères maximum, comme description de vidéo",
+      YouTube: "500 caractères maximum, comme description de vidéo"
     };
     const system = `Tu es la plume poétique du Maire de la commune de ${commune.nom} (Sénégal). Tu écris en français soutenu, chaleureux, imagé et élégant des textes pour les réseaux sociaux. Règles : texte original, sensible et digne ; aucune promesse politique chiffrée ni fait inventé ; aucun propos partisan ; respect de toutes les communautés ; évoque la terre, la mer, la lumière, les gens et le travail seulement si cela sert le sujet.`;
     const prompt = `Écris 3 propositions différentes pour ${reseau} (${longueur[reseau]}). Sujet : ${sujet || "un message d'attachement et d'espoir pour la commune"}. Sépare les 3 propositions par une ligne contenant uniquement ---. N'ajoute aucun commentaire.`;
@@ -105,12 +105,12 @@ Deno.serve(async (req: Request) => {
             model: Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5",
             max_tokens: 900,
             system,
-            messages: [{ role: "user", content: prompt }],
+            messages: [{ role: "user", content: prompt }]
           }),
-          signal: AbortSignal.timeout(120_000),
+          signal: AbortSignal.timeout(120_000)
         });
         if (!r.ok) {
-          if (!await finalizeQuota(false)) return j({ error: "Libération du quota impossible. Contactez l'administrateur." }, 503);
+          if (!(await finalizeQuota(false))) return j({ error: "Libération du quota impossible. Contactez l'administrateur." }, 503);
           return j({ error: "Service IA indisponible" }, 502);
         }
         const d = await r.json();
@@ -121,34 +121,38 @@ Deno.serve(async (req: Request) => {
           method: "POST",
           headers: { Authorization: `Bearer ${cfTok}`, "content-type": "application/json" },
           body: JSON.stringify({
-            messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
-            max_tokens: 900,
+            messages: [
+              { role: "system", content: system },
+              { role: "user", content: prompt }
+            ],
+            max_tokens: 900
           }),
-          signal: AbortSignal.timeout(120_000),
+          signal: AbortSignal.timeout(120_000)
         });
         if (!r.ok) {
-          if (!await finalizeQuota(false)) return j({ error: "Libération du quota impossible. Contactez l'administrateur." }, 503);
+          if (!(await finalizeQuota(false))) return j({ error: "Libération du quota impossible. Contactez l'administrateur." }, 503);
           return j({ error: "Service IA indisponible" }, 502);
         }
         const d = await r.json();
         texte = d?.result?.response ?? "";
       }
 
-      const textes = texte.split(/\\n\\s*-{3,}\\s*\\n/)
+      const textes = texte
+        .split(/\\n\\s*-{3,}\\s*\\n/)
         .map((x: string) => x.replace(/^\\s*\\d+[.)]\\s*/, "").trim())
         .filter((x: string) => x.length > 10)
         .slice(0, 3);
       if (!textes.length) {
-        if (!await finalizeQuota(false)) return j({ error: "Libération du quota impossible. Contactez l'administrateur." }, 503);
+        if (!(await finalizeQuota(false))) return j({ error: "Libération du quota impossible. Contactez l'administrateur." }, 503);
         return j({ error: "Réponse IA vide, réessayez." }, 502);
       }
 
-      if (!await finalizeQuota(true)) {
+      if (!(await finalizeQuota(true))) {
         return j({ error: "Validation du quota impossible. Réessayez plus tard." }, 503);
       }
       return j({ textes });
     } catch (_providerError) {
-      if (!await finalizeQuota(false)) {
+      if (!(await finalizeQuota(false))) {
         return j({ error: "Libération du quota impossible. Contactez l'administrateur." }, 503);
       }
       return j({ error: "Service IA indisponible" }, 502);

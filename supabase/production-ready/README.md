@@ -1,6 +1,7 @@
 > **2026-11-22 — TOUTES CES MIGRATIONS (01 à 08) SONT DÉJÀ APPLIQUÉES EN PRODUCTION** (voir ../PRODUCTION_VERSION_MAP.md). Ce dossier est conservé pour l'historique ; ne rien rejouer.
 
 # Migrations de production — PRÊTES, NON APPLIQUÉES
+
 Ordre strict : 01 → 05. Chaque fichier est idempotent. Ne rien rejouer de `migrations/` (déjà en production).
 Dépendances : 05 exige 04. Les SMS restent inactifs par commune (`sms_parametres.actif=false`) ; le push ne s'active qu'avec les secrets VAPID.
 Application : `scripts/deploy/apply-migrations.sh` (refuse de s'exécuter sans `CONFIRM_PROD=oui`).
