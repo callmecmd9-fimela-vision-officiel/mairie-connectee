@@ -3,28 +3,28 @@ name: PostgreSQL concurrency integration
 on:
   pull_request:
     paths:
-      - "supabase/migrations/**"
-      - "supabase/production-ready/**"
-      - "supabase/proposed/**"
-      - "tests/postgres/**"
-      - "supabase/VERIFY_ALL.sql"
-      - "tests/browser/**"
-      - "js/**"
-      - "mairie.html"
-      - ".github/workflows/postgres-concurrency.yml"
+      - 'supabase/migrations/**'
+      - 'supabase/production-ready/**'
+      - 'supabase/proposed/**'
+      - 'tests/postgres/**'
+      - 'supabase/VERIFY_ALL.sql'
+      - 'tests/browser/**'
+      - 'js/**'
+      - 'mairie.html'
+      - '.github/workflows/postgres-concurrency.yml'
   push:
     branches:
       - chore/ci-regression-tests
     paths:
-      - "supabase/migrations/**"
-      - "supabase/production-ready/**"
-      - "supabase/proposed/**"
-      - "tests/postgres/**"
-      - "supabase/VERIFY_ALL.sql"
-      - "tests/browser/**"
-      - "js/**"
-      - "mairie.html"
-      - ".github/workflows/postgres-concurrency.yml"
+      - 'supabase/migrations/**'
+      - 'supabase/production-ready/**'
+      - 'supabase/proposed/**'
+      - 'tests/postgres/**'
+      - 'supabase/VERIFY_ALL.sql'
+      - 'tests/browser/**'
+      - 'js/**'
+      - 'mairie.html'
+      - '.github/workflows/postgres-concurrency.yml'
 
 permissions:
   contents: read

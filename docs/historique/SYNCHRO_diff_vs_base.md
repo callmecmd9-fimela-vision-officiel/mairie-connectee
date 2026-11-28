@@ -1,5 +1,4 @@
 # SYNCHRO — fusion de 16 patchs dans la BASE (MAJJ)
-
 - Fusionnés : 17 sources (16 zips + HEBERGEMENT.md) ; 54 fichiers nouveaux, 18 copiés (1 patch), 15 fusionnés (≥2 patchs).
 - Fusion 3 voies (`git merge-file`) : js/core.js propre. Conflits résolus à la main (les deux côtés gardés) :
   mairie.html (balises script : union ordonnée), js/citoyen.js (clés i18n wolof + acteur de la transparence),

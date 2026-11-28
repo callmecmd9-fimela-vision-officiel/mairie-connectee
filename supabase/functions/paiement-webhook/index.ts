@@ -14,7 +14,7 @@ const J = (b: unknown, s = 200) =>
 const log = (o: Record<string, unknown>) => console.log(JSON.stringify({ fn: "paiement-webhook", ...o }));
 const REFUS = () => J({ error: "Accès refusé" }, 401);
 
-Deno.serve(async req => {
+Deno.serve(async (req) => {
   if (req.method !== "POST") return J({ error: "Méthode refusée" }, 405);
 
   const provider = providerFrom(req.url, req.headers);
@@ -45,9 +45,7 @@ Deno.serve(async req => {
     return J({ error: "Événement invalide" }, 422);
   }
 
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
-    auth: { persistSession: false }
-  });
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
   // 1) Commune de la taxe (source de vérité : la base), recoupée avec l'identifiant éventuel du payload / de l'URL.
   const ref = await admin.rpc("resoudre_reference_taxe", { p_reference: ev.reference });
@@ -80,15 +78,10 @@ Deno.serve(async req => {
       rawBody,
       headers: req.headers,
       secret: param.api_secret || param.api_key || "",
-      tolerance: Number(Deno.env.get("WAVE_TIMESTAMP_TOLERANCE_SECONDS") || 0)
+      tolerance: Number(Deno.env.get("WAVE_TIMESTAMP_TOLERANCE_SECONDS") || 0),
     });
   } else {
-    authentique = await verifyOm({
-      rawBody,
-      headers: req.headers,
-      secret: param.api_key || "",
-      hmacSecret: param.api_secret || param.api_key || ""
-    });
+    authentique = await verifyOm({ rawBody, headers: req.headers, secret: param.api_key || "", hmacSecret: param.api_secret || param.api_key || "" });
   }
   if (!authentique) {
     log({ provider, mode: param.mode, etat: "authentification_refusee", commune: taxe.commune_id });
@@ -119,7 +112,7 @@ Deno.serve(async req => {
     p_reference_taxe: ev.reference,
     p_provider_tx_id: txId,
     p_provider: provider,
-    p_montant: montant
+    p_montant: montant,
   });
   if (r.error) {
     const permanent = ["P0002", "22023", "55000"].includes(r.error.code ?? "");

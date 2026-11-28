@@ -6,7 +6,7 @@ export const MAX_BODY = 65536;
 export const REF_RE = /^PAY-TAXE-[0-9]{4}-[0-9]{6}$/;
 export const TX_RE = /^[A-Za-z0-9._:-]{3,100}$/;
 
-const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 export async function hmacHex(secret, message) {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -15,18 +15,14 @@ export async function hmacHex(secret, message) {
 
 // Comparaison à temps constant, sans fuite de longueur : on compare les empreintes SHA-256.
 export async function safeEqual(a, b) {
-  const [x, y] = await Promise.all([
-    crypto.subtle.digest("SHA-256", enc.encode(String(a))),
-    crypto.subtle.digest("SHA-256", enc.encode(String(b)))
-  ]);
-  const u = new Uint8Array(x),
-    v = new Uint8Array(y);
+  const [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(String(a))), crypto.subtle.digest("SHA-256", enc.encode(String(b)))]);
+  const u = new Uint8Array(x), v = new Uint8Array(y);
   let d = 0;
   for (let i = 0; i < u.length; i++) d |= u[i] ^ v[i];
   return d === 0;
 }
 
-const bearer = h => {
+const bearer = (h) => {
   const m = /^Bearer\s+(.+)$/i.exec(h || "");
   return m ? m[1].trim() : "";
 };
@@ -44,8 +40,7 @@ export async function verifyWave({ rawBody, headers, secret, tolerance = 0, now 
     for (const kv of sig.split(",")) {
       const i = kv.indexOf("=");
       if (i < 1) continue;
-      const k = kv.slice(0, i).trim(),
-        v = kv.slice(i + 1).trim();
+      const k = kv.slice(0, i).trim(), v = kv.slice(i + 1).trim();
       if (k === "v1") v1s.push(v.toLowerCase());
       else parts[k] = v;
     }
@@ -64,10 +59,7 @@ export async function verifyWave({ rawBody, headers, secret, tolerance = 0, now 
    ou signature HMAC-SHA256 hex du corps brut (x-om-signature, préfixe « sha256= » toléré) avec hmacSecret (défaut : secret). */
 export async function verifyOm({ rawBody, headers, secret, hmacSecret }) {
   if (!secret) return false;
-  const sig = (headers.get("x-om-signature") || "")
-    .replace(/^sha256=/i, "")
-    .trim()
-    .toLowerCase();
+  const sig = (headers.get("x-om-signature") || "").replace(/^sha256=/i, "").trim().toLowerCase();
   if (sig) return safeEqual(sig, await hmacHex(hmacSecret || secret, rawBody));
   const tok = bearer(headers.get("authorization")) || headers.get("x-api-key") || headers.get("x-om-token") || "";
   return tok ? safeEqual(tok, secret) : false;
@@ -107,10 +99,7 @@ const WAVE_KO = new Set(["checkout.session.payment_failed", "checkout.payment_fa
 /* Normalise un événement fournisseur : { kind: "paid" | "failed" | "ignore" | "invalid", reference, txId|null, montant|null }. */
 export function parseEvent(provider, body) {
   if (!body || typeof body !== "object") return { kind: "invalid" };
-  let kind = "ignore",
-    reference,
-    txId,
-    amount;
+  let kind = "ignore", reference, txId, amount;
   if (provider === "wave") {
     const type = String(pick(body, ["type", "event_type"]) || "");
     const d = body.data && typeof body.data === "object" ? body.data : body;

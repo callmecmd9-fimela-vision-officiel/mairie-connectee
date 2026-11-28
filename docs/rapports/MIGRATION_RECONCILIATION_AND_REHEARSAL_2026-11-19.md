@@ -4,17 +4,17 @@
 
 Lecture seule du projet Supabase `fimela-vision-officiel` (PostgreSQL 17.11).
 
-| Contrôle                                                             |               Résultat |
-| -------------------------------------------------------------------- | ---------------------: |
-| Migrations enregistrées dans `supabase_migrations.schema_migrations` |                 **81** |
-| Première version enregistrée                                         |       `20261114184306` |
-| Dernière version enregistrée                                         |       `20261118230324` |
-| Entrées sans instructions SQL                                        |                  **0** |
-| Entrées avec instructions SQL                                        |                 **81** |
-| Total des instructions récupérées                                    | **298 702 caractères** |
-| Sources restaurées dans `supabase/migrations/`                       |                 **81** |
-| Sources comparées octet par octet à `statements[1]`                  |              **81/81** |
-| Candidats locaux non appliqués                                       |                  **2** |
+| Contrôle | Résultat |
+|---|---:|
+| Migrations enregistrées dans `supabase_migrations.schema_migrations` | **81** |
+| Première version enregistrée | `20261114184306` |
+| Dernière version enregistrée | `20261118230324` |
+| Entrées sans instructions SQL | **0** |
+| Entrées avec instructions SQL | **81** |
+| Total des instructions récupérées | **298 702 caractères** |
+| Sources restaurées dans `supabase/migrations/` | **81** |
+| Sources comparées octet par octet à `statements[1]` | **81/81** |
+| Candidats locaux non appliqués | **2** |
 
 Les 81 sources ont été récupérées depuis la colonne `statements[1]` de l'historique Supabase. Chaque fichier suit le format `<version>_<name>.sql`. Les contenus des 81 fichiers du dépôt ont été relus et comparés directement aux textes conservés dans la base : aucune divergence détectée.
 
@@ -51,14 +51,12 @@ La première migration `20261114184306_super_admin_socle.sql` modifie des objets
 ## 5. Plan de recette contrôlée — sans déploiement
 
 ### Phase A — préparer un environnement isolé
-
 1. Retrouver le schéma initial pré-migrations et documenter sa provenance.
 2. Obtenir un export vérifiable du schéma et des données de recette nécessaires ; anonymiser les données personnelles et secrets.
 3. Restaurer cet export dans une instance PostgreSQL/Supabase locale ou éphémère, sans branche payante.
 4. Vérifier la version PostgreSQL, les extensions, rôles, schémas `auth` et `storage`, fonctions auxiliaires et secrets de test.
 
 ### Phase B — rejouer et comparer
-
 1. Rejouer les 81 migrations dans l'ordre sur l'environnement isolé initialisé avec le véritable socle.
 2. Comparer le schéma obtenu avec le schéma de référence exporté : tables, colonnes, types, contraintes, index, vues, fonctions, triggers, politiques RLS, privilèges, buckets et politiques Storage.
 3. Vérifier que le manifeste local correspond aux 81 versions déjà enregistrées en production.
@@ -66,7 +64,6 @@ La première migration `20261114184306_super_admin_socle.sql` modifie des objets
 5. Exécuter les tests PostgreSQL de concurrence, gardes paie, MFA et liaison des adjoints, puis les tests JavaScript et Deno.
 
 ### Phase C — recette fonctionnelle et sécurité
-
 - Tester les parcours de connexion, enrôlement TOTP, challenge MFA et refus AAL1 pour super-admin.
 - Tester les RPC avec de vrais JWT de comptes de recette et des rôles/communes distincts.
 - Tester les politiques RLS et Storage avec des comptes citoyen, adjoint, maire, cabinet, secrétariat et plateforme.
@@ -74,9 +71,7 @@ La première migration `20261114184306_super_admin_socle.sql` modifie des objets
 - Vérifier les Edge Functions, leurs secrets, JWT, CORS, limites et procédure de retour à la version précédente.
 
 ### Phase D — décision de mise en production
-
 Préconditions cumulatives :
-
 - source du schéma initial retrouvée et rejeu intégral reproductible ;
 - comparaison de schéma sans écart inexpliqué ;
 - export de sauvegarde et restauration de contrôle réussis ;
@@ -94,6 +89,7 @@ Toute application en production, tout déploiement Edge Function et toute modifi
 - Aucun déploiement Supabase ou Cloudflare.
 - Aucune donnée, aucun secret et aucune configuration de production modifiés.
 - Aucun compute ou branche Supabase payant créé.
+
 
 ## 7. CI de la réconciliation
 
@@ -125,7 +121,6 @@ Aucun schéma n'a été reconstruit par déduction, aucun dump actuel n'a été 
 Archive analysée : `Fimela_Vision_Mairie_Connectee_complet_2026-11-19.zip`.
 
 ### Intégrité et inventaire
-
 - Archive ZIP lisible ; contrôle CRC de toutes les entrées réussi (aucun membre corrompu détecté).
 - 150 entrées, dont 140 fichiers.
 - Empreinte SHA-256 de l'archive reçue : `58ff814a11caa0a24511d2235e00406df28558b2ea401d37174c8f1ea5f79280`.
@@ -133,16 +128,13 @@ Archive analysée : `Fimela_Vision_Mairie_Connectee_complet_2026-11-19.zip`.
 - Les ZIP imbriqués ont été ouverts et inspectés récursivement, notamment `mairie-organisation-lots-A-E.zip`, `Saas_identite_prive_corrige.zip` et `Saas_identite_prive_audit_corrige_2026-11-18.zip`.
 
 ### Recherche du socle initial
-
 - Aucun fichier `schema.sql`, dump PostgreSQL, `pg_dump` ou sauvegarde de schéma pré-migrations n'a été trouvé dans l'arborescence.
 - Aucun des 28 contenus SQL distincts ne contient de création de `public.profiles` ou `public.indicateurs`.
 - Les créations de tables présentes portent sur des objets ajoutés ultérieurement (par exemple `demarches`, `rdv_demandes`, `rdv_planning`, tables RBAC et personnel) ; les autres scripts effectuent des altérations, politiques, fonctions ou tests d'isolation.
 - Les archives imbriquées répètent plusieurs lots SQL applicatifs ; elles ne fournissent pas le schéma initial antérieur à `20261114184306`.
 
 ### Conclusion
-
 L'archive reçue est intègre et a été inspectée, mais **elle ne contient pas le socle pré-migrations nécessaire au rejeu intégral**. Elle ne permet donc pas de lever le bloqueur identifié. Aucun schéma n'a été inféré à partir de l'état courant de production.
 
 ### Prochaine pièce probante attendue
-
 Un export SQL de schéma antérieur au 14 novembre 2026, ou une sauvegarde complète de la base antérieure à la migration `20261114184306`. Il faudra contrôler la date, la provenance et les définitions de `public.profiles` et `public.indicateurs` avant de l'utiliser.

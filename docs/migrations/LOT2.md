@@ -1,5 +1,4 @@
 # LOT 2 (D/E/F) — migrations 20261207 / 20261208 / 20261209
-
 - Appliqué en prod : 2026-11-27 (une transaction, COMMIT OK).
 - Versions : 20261207 budget_conseil · 20261208 marches_fiscalite · 20261209 urbanisme.
 - Verdict dry-run : GO 92/92 (B03 → SQLSTATE 23514 ; G07 → reset JWT maire dans dr_t).
