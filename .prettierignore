@@ -15,3 +15,7 @@ js/signalements.js
 js/notif-live.js
 js/recherche.js
 js/form-inline.js
+
+# Paie Sénégal (2026-11-28) : formatage Prettier à appliquer avec prettier@3.10.1 (non exécutable hors ligne), puis retirer ces deux lignes
+js/paie-calc.js
+js/paie-ui.js
