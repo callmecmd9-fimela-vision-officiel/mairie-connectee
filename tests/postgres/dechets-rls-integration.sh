@@ -11,6 +11,8 @@ begin
   if not exists (select 1 from pg_catalog.pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
 end
 $roles$;
+drop schema if exists public cascade; drop schema if exists private cascade; drop schema if exists auth cascade;
+create schema public;
 create schema if not exists private;
 create schema if not exists auth;
 grant usage on schema public, private, auth to anon, authenticated;
