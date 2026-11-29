@@ -10,7 +10,7 @@ const ok = (name, pass) => {
 };
 
 /* ---------- 1. Migration : lecture statique du SQL (commentaires retirés) ---------- */
-const MIG = "20261211000400_registre_foncier.sql";
+const MIG = "20261128123900_registre_foncier.sql";
 const sql = fs
   .readFileSync(path.join(R, "supabase", "migrations", MIG), "utf8")
   .replace(/\/\*[\s\S]*?\*\//g, "")

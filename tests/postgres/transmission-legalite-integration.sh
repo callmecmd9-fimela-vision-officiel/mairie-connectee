@@ -47,8 +47,8 @@ create function private.moi_super() returns void language sql as $$ select 1 $$;
 SQL
 
 # La migration est rejouée deux fois : elle doit être idempotente.
-psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261212000100_transmissions_legalite.sql
-psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261212000100_transmissions_legalite.sql
+psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261128124300_transmissions_legalite.sql
+psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261128124300_transmissions_legalite.sql
 
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 insert into public.communes(id, slug) values ('aaaaaaaa-0000-4000-8000-00000000000a', 'com-a'), ('bbbbbbbb-0000-4000-8000-00000000000b', 'com-b');

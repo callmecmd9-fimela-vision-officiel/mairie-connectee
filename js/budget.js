@@ -1,4 +1,4 @@
-/* Budget communal (espace mairie > Finances > Budgets) : tables budgets, budget_lignes, engagements (migration 20261202000100_lot9_budget.sql).
+/* Budget communal (espace mairie > Finances > Budgets) : tables budgets, budget_lignes, engagements (migration 20261128120200_lot9_budget.sql).
    Lot D (migration 20261207_budget_conseil.sql) : parcours dob -> brouillon -> vote -> approuve -> cloture ; le vote exige le Débat d'Orientation Budgétaire
    (date_dob + pv_dob_url) ; l'approbation exige la preuve de transmission à la tutelle (RPC budget_transmettre_tutelle / budget_decider_tutelle).
    Lot E (migration 20261208_marches_fiscalite.sql) : circuit des dépenses ordonnateur (Maire) / comptable public (finances, quittance du Trésor).

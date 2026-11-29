@@ -3,7 +3,7 @@
    + vue « Détail du marché » : informations de base, avenants (public.marches_avenants) et ordres de service (public.ordres_service),
    avec saisie d'un avenant / émission d'un ordre de service (maire, finances ; RLS identique côté base).
    Lot E (migration 20261208_marches_fiscalite.sql) : mode de passation = enum PostgreSQL (valeurs : RM.MODES_PASSATION), seuil_passation, ref_publication_appel, ref_attribution_appel.
-   Table public.marches (colonnes reference et type_marche ajoutées par la migration 20261202000200_lot10_marches.sql).
+   Table public.marches (colonnes reference et type_marche ajoutées par la migration 20261128120300_lot10_marches.sql).
    Module encapsulé : aucun identifiant global déclaré, car maire.js déclare déjà `const marches` (écran Finances > Marchés publics).
    Dépend de core.js, core-ui.js, adjoints.js (ev), maire.js (MST, MTC, MMODE, st2) : à charger après maire.js. */
 (() => {

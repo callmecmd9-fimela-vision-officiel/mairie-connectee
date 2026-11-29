@@ -62,7 +62,7 @@ const assert = require("node:assert/strict"),
   assert.match(sql, /skip locked/);
   assert.match(sql, /to service_role/);
   assert.ok(!/to authenticated;?\s*$/m.test(sql.split("revoke all on function")[1] || ""));
-  assert.ok(!fs.readdirSync(path.join(__dirname, "..", "supabase", "migrations")).some(x => /sms/i.test(x)));
+  assert.ok(fs.readdirSync(path.join(__dirname,"..","supabase","migrations")).some(x=>/_sms_outbox\.sql$/.test(x)),"sms_outbox appliquée en production (20261121130621) : fichier présent dans migrations/");
   const edge = fs.readFileSync(path.join(__dirname, "..", "supabase", "functions", "sms-dispatch", "index.ts"), "utf8");
   assert.ok(edge.indexOf("503") < edge.indexOf("403"));
   console.log("OK   SMS : numéros, modèles, segments, quota, reprise, adaptateurs (fail-closed), SQL proposé");

@@ -5,8 +5,8 @@ set -euo pipefail
 export PGSSLMODE=disable
 export PGOPTIONS="-c client_min_messages=warning"
 cd "$(dirname "$0")/../.."
-MIG=${MIG:-supabase/migrations/20261211000600_comptable_rapprochement_caisse.sql}
-ENC=supabase/migrations/20261202001800_p1_rpc_encaisser_demande.sql
+MIG=${MIG:-supabase/migrations/20261128124100_comptable_rapprochement_caisse.sql}
+ENC=supabase/migrations/20261128121900_p1_rpc_encaisser_demande.sql
 
 psql -X -q -At -v ON_ERROR_STOP=1 <<'SQL'
 do $roles$

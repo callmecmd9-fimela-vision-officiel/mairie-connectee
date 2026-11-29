@@ -304,7 +304,7 @@ const tick = () => new Promise(r => setTimeout(r, 70));
   ok("Déconnexion : taxes effacées de l'écran", t.S().taxes.length === 0 && !/Patente/.test(t.H()));
 
   // SQL : migration RPC par téléphone
-  const sql = fs.readFileSync(path.join(ROOT, "supabase", "migrations", "20261204000100_lot18_citoyen_rpc_par_tel.sql"), "utf8");
+  const sql = fs.readFileSync(path.join(ROOT, "supabase", "migrations", "20261128122600_lot18_citoyen_rpc_par_tel.sql"), "utf8");
   const fn = n => sql.slice(sql.indexOf("function public." + n));
   for (const n of ["mes_roles_imposition_par_tel", "mes_demandes_par_tel"]) {
     const b = fn(n).slice(0, fn(n).indexOf("end $$;"));

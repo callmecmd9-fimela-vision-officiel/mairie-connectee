@@ -23,7 +23,7 @@ assert.equal(G.get("inconnu"), null);
 assert.equal(G.fimela.localites.length, 16);
 assert.equal(G.djirnda.localites.length, 7);
 assert.equal(G.joal.localites.length, 16);
-const sql = read("supabase/migrations/20261202000000_communes_geo.sql");
+const sql = read("supabase/migrations/20261128120100_communes_geo.sql");
 for (const col of ["latitude", "longitude", "zoom_defaut", "bbox", "geojson_perimetre"])
   assert.match(sql, new RegExp("add column if not exists " + col));
 for (const [slug, c] of Object.entries(G))

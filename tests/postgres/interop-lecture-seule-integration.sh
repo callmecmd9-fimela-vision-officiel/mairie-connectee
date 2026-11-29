@@ -82,7 +82,7 @@ create table public.actes_etat_civil(id uuid primary key default gen_random_uuid
   annee_acte integer not null, date_evenement date not null, lieu_evenement text, nom text not null, prenom text not null, sexe text, date_naissance date, lieu_naissance text, profession text,
   pere_nom text, mere_nom text, conjoint_nom text, conjoint_prenom text, conjoint_date_naissance date, conjoint_pere_nom text, conjoint_mere_nom text, officier_etat_civil text, observations text);
 SQL
-if psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261206000100_export_lgec.sql 2>"$ERR"; then echo "ERREUR : export_lgec appliquée sans ses prérequis" >&2; exit 1; fi
+if psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261128122800_export_lgec_registre_ec.sql 2>"$ERR"; then echo "ERREUR : export_lgec appliquée sans ses prérequis" >&2; exit 1; fi
 grep -q "prérequis absents" "$ERR" || { echo "ERREUR : message de prérequis attendu, obtenu :"; cat "$ERR"; exit 1; }
 psql -X -v ON_ERROR_STOP=1 -At -c "select to_regprocedure('public.export_registre_ec(integer,text)') is null" | grep -qx t
 

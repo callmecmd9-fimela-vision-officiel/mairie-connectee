@@ -33,8 +33,8 @@ insert into public.communes values ('11111111-1111-4111-8111-111111111111'), ('2
 SQL
 
 # La migration est rejouée deux fois : elle doit être idempotente.
-psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261211000300_cimetieres_concessions.sql
-psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261211000300_cimetieres_concessions.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261128123800_cimetieres_concessions.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261128123800_cimetieres_concessions.sql
 
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 -- Données de la commune B (insérées en superutilisateur).

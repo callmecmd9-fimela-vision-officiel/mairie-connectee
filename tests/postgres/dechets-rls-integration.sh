@@ -42,8 +42,8 @@ insert into public.signalements_citoyens(id, commune_id, categorie) values
 SQL
 
 # Rejouée deux fois : idempotence.
-psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261212000200_collecte_dechets.sql
-psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261212000200_collecte_dechets.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261128124400_collecte_dechets.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261128124400_collecte_dechets.sql
 
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 insert into public.points_collecte(id, commune_id, nom, type) values ('b0000000-0000-4000-8000-00000000000b', '22222222-2222-4222-8222-222222222222', 'Point B', 'bac');

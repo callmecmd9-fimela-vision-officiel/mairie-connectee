@@ -11,7 +11,7 @@ const ok = (n, c) => {
   console.log(c ? "OK  " : "FAIL", n);
   if (!c) f++;
 };
-const MIG = "20261215000100_marches_droits_de_place.sql";
+const MIG = "20261128124700_marches_droits_de_place.sql";
 const sql = rd("supabase/migrations/" + MIG),
   code = sql.replace(/--.*$/gm, ""),
   js = rd("js/marches-communaux.js");
@@ -297,7 +297,7 @@ function mk(pr) {
 
   /* ---- paiement citoyen existant : le droit est un rôle d'imposition lu par les RPC citoyennes inchangées ---- */
   const cit = rd("js/citoyen.js"),
-    mig16 = rd("supabase/migrations/20261203000400_lot16_citoyen_taxes.sql");
+    mig16 = rd("supabase/migrations/20261128122400_lot16_citoyen_taxes.sql");
   ok(
     "circuit citoyen existant réutilisé tel quel (Mes taxes -> mes_roles_imposition -> initier_paiement_taxe)",
     /mes_roles_imposition/.test(cit) &&
@@ -312,8 +312,8 @@ function mk(pr) {
       "--name-only",
       "--",
       "js/citoyen.js",
-      "supabase/migrations/20261203000400_lot16_citoyen_taxes.sql",
-      "supabase/migrations/20261203000500_lot17_paiement_mobile.sql"
+      "supabase/migrations/20261128122400_lot16_citoyen_taxes.sql",
+      "supabase/migrations/20261128122500_lot17_paiement_mobile.sql"
     ],
     { cwd: R, encoding: "utf8" }
   );

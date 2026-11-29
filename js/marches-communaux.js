@@ -3,7 +3,7 @@
    Distinct des marchés PUBLICS (marches.js, « Marchés en cours »).
    AUCUNE NOUVELLE CAISSE : un droit de place est un rôle d'imposition ordinaire (RPC generer_droit_place -> generer_role_imposition, taxe de type « marche »).
    Le citoyen occupant le paie par « Mes taxes » (circuit existant) ; la mairie peut aussi l'encaisser au guichet (Finances > Fiscalité locale).
-   Droits identiques côté base (RLS / RPC, migration 20261215000100_marches_droits_de_place.sql) :
+   Droits identiques côté base (RLS / RPC, migration 20261128124700_marches_droits_de_place.sql) :
    lecture maire / agent / finances ; marchés et emplacements : maire / agent ; émission et annulation d'un droit : finances.
    Données chargées à l'ouverture de l'écran (aucun effet au login tant que la migration n'est pas appliquée).
    Aucune donnée personnelle dans une URL ni dans la console. Module encapsulé. Dépend de core.js, core-ui.js, maire.js (st2) : à charger après maire.js. */
@@ -72,7 +72,7 @@
         er = R.find(r => r.error);
       if (er) {
         errL = manquant(er.error)
-          ? "Module non disponible : migration 20261215000100_marches_droits_de_place.sql non appliquée."
+          ? "Module non disponible : migration 20261128124700_marches_droits_de_place.sql non appliquée."
           : "Chargement impossible : " + er.error.message;
         etat = "err";
         return;

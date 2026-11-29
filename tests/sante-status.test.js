@@ -14,7 +14,7 @@ const ok = (n, c) => {
   if (!c) f++;
 };
 const R = path.join(__dirname, ".."),
-  sql = fs.readFileSync(path.join(R, "supabase/migrations/20261211000700_sante_publique.sql"), "utf8"),
+  sql = fs.readFileSync(path.join(R, "supabase/migrations/20261128124200_sante_publique.sql"), "utf8"),
   html = fs.readFileSync(path.join(R, "status.html"), "utf8"),
   src = fs.readFileSync(path.join(R, "js/status.js"), "utf8"),
   code = sql

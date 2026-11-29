@@ -10,7 +10,7 @@ const R = p => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 const core = R("js/core.js"),
   maire = R("js/maire.js"),
   sa = R("js/superadmin.js"),
-  sql = R("supabase/migrations/20261204000200_photo_profil_utilisateur.sql");
+  sql = R("supabase/migrations/20261128122700_photo_profil_utilisateur.sql");
 ok("admin : plus de photo_maire commune dans le hero", /mph\(false\)/.test(sa) && !/ph = url\("photo_maire"\)/.test(sa));
 ok("maire : photo perso puis repli photo_maire", /mph\(true\)/.test(maire));
 ok("autres rôles : repli photo_maire réservé au maire", /mph\(S\.pr == "maire"\)/.test(core) && /const mph = fb =>/.test(core));

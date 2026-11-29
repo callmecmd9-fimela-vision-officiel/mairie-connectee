@@ -39,8 +39,8 @@ grant select on public.demandes, public.citoyens, public.citoyen_notifications t
 SQL
 
 # La migration est rejouée deux fois : elle doit être idempotente.
-psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261211000100_conformite_donnees_personnelles.sql
-psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261211000100_conformite_donnees_personnelles.sql
+psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261128123600_conformite_donnees_personnelles.sql
+psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261128123600_conformite_donnees_personnelles.sql
 
 psql -X -v ON_ERROR_STOP=1 <<'SQL'
 insert into public.communes(id, slug) values ('aaaaaaaa-0000-4000-8000-00000000000a', 'com-a'), ('bbbbbbbb-0000-4000-8000-00000000000b', 'com-b');

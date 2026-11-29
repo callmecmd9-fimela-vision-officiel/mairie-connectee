@@ -2,7 +2,7 @@
    alerte d'expiration (concession expirée = signalée en tête d'écran ; « bientôt » = fin dans les 90 jours), ajout / modification des
    cimetières et des concessions, résiliation (jamais de suppression d'une concession : traçabilité).
    Écriture : maire, secrétariat (RLS identique côté base) ; lecture : + adjoint, technique.
-   Tables public.cimetieres et public.concessions (migration 20261211000300_cimetieres_concessions.sql), chargées par load() (E0 / LG).
+   Tables public.cimetieres et public.concessions (migration 20261128123800_cimetieres_concessions.sql), chargées par load() (E0 / LG).
    État « expirée » DÉRIVÉ de date_fin (statut active / renouvelee et date_fin < aujourd'hui), jamais stocké.
    Aucun lien avec le registre d'état civil (suspendu) : « n° d'acte » = texte libre.
    Données personnelles (titulaire) : affichées à l'écran seulement ; jamais dans une URL, un message de confirmation ou la console.

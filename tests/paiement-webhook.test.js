@@ -223,7 +223,7 @@ const fn = path.join(root, "supabase", "functions", "paiement-webhook");
   assert.doesNotMatch(idx, /(sk_|whsec_|wave_sn_)[A-Za-z0-9]{8,}/, "aucun secret en dur");
 
   // --- Migration lot 17
-  const sql = fs.readFileSync(path.join(root, "supabase", "migrations", "20261203000500_lot17_paiement_mobile.sql"), "utf8");
+  const sql = fs.readFileSync(path.join(root, "supabase", "migrations", "20261128122500_lot17_paiement_mobile.sql"), "utf8");
   assert.match(
     sql,
     /create table if not exists public\.parametres_paiement_communes\([\s\S]*?commune_id[\s\S]*?fournisseur[\s\S]*?api_key_encrypted[\s\S]*?api_secret_encrypted[\s\S]*?mode text[\s\S]*?actif boolean/

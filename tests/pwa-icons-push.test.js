@@ -56,7 +56,7 @@ assert.ok(
   !/grant execute[^;]*push_abonnements[^;]*authenticated/.test(sql.replace(/revoke[^;]*;/g, "")),
   "push_abonnements jamais accessible aux utilisateurs"
 );
-assert.ok(!fs.readdirSync(path.join(R, "supabase/migrations")).some(f => /push/i.test(f)), "migration push non appliquée");
+assert.ok(fs.readdirSync(path.join(R, "supabase/migrations")).some(f => /_push_notifications\.sql$/.test(f)), "push_notifications appliquée en production (20261121130610) : fichier présent dans migrations/");
 console.log("OK   icônes par défaut, publication, manifest, push (SW, client, Edge, SQL proposé)");
 
 // --- rendu réel (facultatif)

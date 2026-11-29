@@ -161,7 +161,7 @@ const fn = path.join(root, "supabase", "functions", "ussd");
   // --- Configuration et SQL
   const config = fs.readFileSync(path.join(root, "supabase", "config.toml"), "utf8");
   assert.match(config, /\[functions\.ussd\]\s+verify_jwt = false/);
-  const sql = fs.readFileSync(path.join(root, "supabase", "migrations", "20261214000100_ussd_limite_debit.sql"), "utf8");
+  const sql = fs.readFileSync(path.join(root, "supabase", "migrations", "20261128124600_ussd_limite_debit.sql"), "utf8");
   assert.match(sql, /alter table public\.ussd_limite_debit enable row level security/);
   assert.match(sql, /revoke all on public\.ussd_limite_debit from public, anon, authenticated/);
   assert.doesNotMatch(sql, /create policy/i, "aucune politique : aucun accès client");
@@ -176,7 +176,7 @@ const fn = path.join(root, "supabase", "functions", "ussd");
   );
   assert.doesNotMatch(sql, /telephone|msisdn\s+text/i, "aucun numéro de téléphone stocké");
   const map2 = fs.readFileSync(path.join(root, "supabase", "PRODUCTION_VERSION_MAP.md"), "utf8");
-  assert.match(map2, /20261214000100_ussd_limite_debit\.sql/);
+  assert.match(map2, /20261128124600_ussd_limite_debit\.sql/);
 
   console.log(
     "OK   USSD : menu, secret de passerelle, limite de débit, 160 caractères, journaux sans donnée personnelle, SQL réservé à service_role"

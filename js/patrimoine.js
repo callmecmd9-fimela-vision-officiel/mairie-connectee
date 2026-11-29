@@ -3,7 +3,7 @@
    Écriture : maire, secretariat, technique (RLS identique côté base). Entretiens jamais supprimés (traçabilité) : statut « annulé » possible en base.
    Suppression d'un bien refusée par la clé étrangère s'il a des entretiens (message dédié).
    Géolocalisation (latitude / longitude) : colonnes ajoutées par la migration 20261202001300 ; envoyées uniquement si renseignées.
-   Table public.patrimoine_biens (migration 20261202000400_lot12_patrimoine.sql), chargée par load() comme budget.js (E0 / LG).
+   Table public.patrimoine_biens (migration 20261128120500_lot12_patrimoine.sql), chargée par load() comme budget.js (E0 / LG).
    Distinct de l'écran « Patrimoine » de maire.js (table public.patrimoine), qui n'est pas modifié.
    Module encapsulé : aucun identifiant global déclaré, car maire.js déclare déjà `const patrimoine`.
    Dépend de core.js, core-ui.js, adjoints.js (fdd), maire.js (st2) : à charger après maire.js. */

@@ -9,7 +9,7 @@ const ok = (n, c) => {
   console.log(c ? "OK  " : "FAIL", n);
   if (!c) f++;
 };
-const sql = lire("supabase/migrations/20261212000100_transmissions_legalite.sql"),
+const sql = lire("supabase/migrations/20261128124300_transmissions_legalite.sql"),
   js = lire("js/transmission.js");
 
 /* ---- migration ---- */
@@ -86,8 +86,8 @@ ok("aucune donnée personnelle journalisée (pas de RAISE NOTICE / console)", !/
 /* ---- enregistrement du lot ---- */
 ok(
   "déclarée dans pendingFiles et PRODUCTION_VERSION_MAP",
-  lire("tests/migration-history-integrity.test.js").includes("20261212000100_transmissions_legalite.sql") &&
-    lire("supabase/PRODUCTION_VERSION_MAP.md").includes("20261212000100_transmissions_legalite.sql")
+  lire("tests/migration-history-integrity.test.js").includes("20261128124300_transmissions_legalite.sql") &&
+    lire("supabase/PRODUCTION_VERSION_MAP.md").includes("20261128124300_transmissions_legalite.sql")
 );
 ok(
   "script chargé dans mairie.html après secretariat.js",

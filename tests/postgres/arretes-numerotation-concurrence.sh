@@ -43,8 +43,8 @@ insert into public.profiles values
   ('a0000000-0000-4000-8000-00000000000b', 'c0000000-0000-4000-8000-00000000000b', 'maire');
 SQL
 
-"${psql[@]}" -f supabase/migrations/20261211000500_registre_arretes.sql
-"${psql[@]}" -f supabase/migrations/20261211000500_registre_arretes.sql # idempotence
+"${psql[@]}" -f supabase/migrations/20261128124000_registre_arretes.sql
+"${psql[@]}" -f supabase/migrations/20261128124000_registre_arretes.sql # idempotence
 
 A='c0000000-0000-4000-8000-00000000000a'; B='c0000000-0000-4000-8000-00000000000b'
 MA='a0000000-0000-4000-8000-00000000000a'; MB='a0000000-0000-4000-8000-00000000000b'; SEC='a0000000-0000-4000-8000-0000000000a1'

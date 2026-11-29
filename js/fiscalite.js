@@ -1,5 +1,5 @@
 /* Fiscalité locale et domaine public (espace mairie > Finances > Fiscalité locale ; entrée dédiée pour le secrétariat).
-   Tables et RPC : migration 20261203000200_lot15_fiscalite_locale.sql. Droits identiques côté base (RLS / RPC) :
+   Tables et RPC : migration 20261128122200_lot15_fiscalite_locale.sql. Droits identiques côté base (RLS / RPC) :
    contribuables : maire, secretariat ; taxes : maire, finances ; générer / encaisser : finances.
    Lot E (migration 20261208_marches_fiscalite.sql) : NINEA unique par commune (contribuables.ninea) ; recettes encaissées -> statut du versement au Trésor et référence
    de quittance du Trésor (paiements_taxes.statut_tresor / ref_quittance_tresor, RPC enregistrer_quittance_tresor : service des finances = côté comptable public).

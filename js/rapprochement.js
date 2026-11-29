@@ -1,5 +1,5 @@
 /* Rapprochement de caisse (espace mairie > Finances) — séparation ordonnateur / comptable.
-   Migration 20261211000600_comptable_rapprochement_caisse.sql. Le comptable saisit le montant versé et valide ; le maire et les finances lisent.
+   Migration 20261128124100_comptable_rapprochement_caisse.sql. Le comptable saisit le montant versé et valide ; le maire et les finances lisent.
    Le total attendu et l'écart sont calculés par le serveur (trigger + colonne générée) : l'interface ne les envoie jamais.
    Affichage seulement : RLS, droits colonne, triggers et RPC valider_rapprochement_caisse restent l'autorité. */
 E0.rapprochements_caisse = [];

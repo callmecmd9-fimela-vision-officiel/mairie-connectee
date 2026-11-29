@@ -15,8 +15,8 @@ const ok = (n, fn) => {
     console.log("FAIL", n, "-", e.message.split("\n")[0]);
   }
 };
-const fin = rd("supabase/migrations/20261213000100_export_finances_locales.sql"),
-  lgec = rd("supabase/migrations/20261206000100_export_lgec.sql");
+const fin = rd("supabase/migrations/20261128124500_export_finances_locales.sql"),
+  lgec = rd("supabase/migrations/20261128122800_export_lgec_registre_ec.sql");
 const sansCommentaires = s => s.replace(/--[^\n]*/g, "");
 const finSql = sansCommentaires(fin),
   lgecSql = sansCommentaires(lgec);
@@ -24,7 +24,7 @@ const finSql = sansCommentaires(fin),
 ok("migrations déclarées (pendingFiles) et dans PRODUCTION_VERSION_MAP", () => {
   const h = rd("tests/migration-history-integrity.test.js"),
     m = rd("supabase/PRODUCTION_VERSION_MAP.md");
-  ["20261206000100_export_lgec.sql", "20261213000100_export_finances_locales.sql"].forEach(x => {
+  ["20261128122800_export_lgec_registre_ec.sql", "20261128124500_export_finances_locales.sql"].forEach(x => {
     assert.ok(h.includes("'" + x + "'"), "pendingFiles : " + x);
     assert.ok(m.includes(x), "PRODUCTION_VERSION_MAP : " + x);
   });

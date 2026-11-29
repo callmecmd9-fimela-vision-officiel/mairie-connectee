@@ -8,7 +8,7 @@ const lire = f => fs.readFileSync(path.join(root, f), "utf8");
 const core = lire("js/core.js"),
   rc = lire("js/rapprochement.js"),
   html = lire("mairie.html"),
-  sql = lire("supabase/migrations/20261211000600_comptable_rapprochement_caisse.sql");
+  sql = lire("supabase/migrations/20261128124100_comptable_rapprochement_caisse.sql");
 const grab = n => {
   const i = core.indexOf("const " + n + " = ");
   let d = 0,
@@ -70,7 +70,7 @@ for (const [re, m] of [
 assert.ok(/regexp_replace\(v_def/.test(sql), "retrait de la branche comptable de encaisser_demande");
 const hist = lire("tests/migration-history-integrity.test.js"),
   map = lire("supabase/PRODUCTION_VERSION_MAP.md");
-assert.ok(hist.includes("'20261211000600_comptable_rapprochement_caisse.sql'"), "migration déclarée dans pendingFiles");
-assert.ok(map.includes("20261211000600_comptable_rapprochement_caisse.sql"), "migration listée dans PRODUCTION_VERSION_MAP.md");
+assert.ok(hist.includes("'20261128124100_comptable_rapprochement_caisse.sql'"), "migration déclarée dans pendingFiles");
+assert.ok(map.includes("20261128124100_comptable_rapprochement_caisse.sql"), "migration listée dans PRODUCTION_VERSION_MAP.md");
 assert.ok(lire(".github/workflows/postgres-concurrency.yml").includes("comptable-rapprochement-integration.sh"), "test SQL branché en CI");
 console.log("PASS comptable-rapprochement");

@@ -13,8 +13,8 @@ create table public.communes (id uuid primary key, slug text, statut text);
 create table public.demarches (id uuid primary key default gen_random_uuid(), commune_id uuid not null references public.communes(id), type text, titre text, description text, pieces text, conditions text, delai text, autorite text, famille text, service text, frais text, retrait text, modele text, statut text not null default 'actif', actif boolean default true);
 insert into public.communes values ('c0000000-0000-4000-8000-00000000000a', 'fimela', 'actif');
 SQL
-"${psql[@]}" -f supabase/migrations/20261211000200_demarches_renvoi_esenegal.sql
-"${psql[@]}" -f supabase/migrations/20261211000200_demarches_renvoi_esenegal.sql 2>/dev/null # idempotence
+"${psql[@]}" -f supabase/migrations/20261128123700_demarches_renvoi_esenegal.sql
+"${psql[@]}" -f supabase/migrations/20261128123700_demarches_renvoi_esenegal.sql 2>/dev/null # idempotence
 C='c0000000-0000-4000-8000-00000000000a'
 ins() { "${psql[@]}" -c "insert into public.demarches(commune_id,titre,relevee_etat,lien_externe) values ('$C','t',$1,$2)" 2>/dev/null; }
 ins false null

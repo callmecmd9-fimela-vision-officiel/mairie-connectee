@@ -7,7 +7,7 @@ const core = rd("js/core.js"),
   mh = rd("mairie.html"),
   mj = rd("js/maire.js"),
   vf = rd("js/verifier.js"),
-  sql = rd("supabase/migrations/20261211000500_registre_arretes.sql");
+  sql = rd("supabase/migrations/20261128124000_registre_arretes.sql");
 assert.match(core, /arretes: \["maire", "cabinet", "secretariat"\]/);
 assert.equal((core.match(/\["arretes", "Registre des arr/g) || []).length, 2, "menu Administration (Maire) et Secrétariat");
 assert.match(mh, /qr-local\.js[^]*arretes\.js/, "qr-local chargé avant arretes.js");

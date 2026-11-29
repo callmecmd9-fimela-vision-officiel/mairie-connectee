@@ -4,7 +4,7 @@
    Une affectation exige une délibération adoptée de la commune : le formulaire ne propose que celles-là et la base refuse le reste (trigger).
    Les affectations ne sont jamais supprimées (traçabilité) : on les termine ou on les annule. Une seule affectation active par parcelle.
    Réutilise public.patrimoine_biens (parcelles.bien_id) et public.deliberations (affectations_foncieres.delib_id), déjà chargées par
-   patrimoine.js et deliberations.js : aucune table dupliquée. Tables : migration 20261211000400_registre_foncier.sql.
+   patrimoine.js et deliberations.js : aucune table dupliquée. Tables : migration 20261128123900_registre_foncier.sql.
    Hors périmètre : permis de construire (urbanisme.js), circuit des demandes citoyennes.
    Aucune donnée personnelle (bénéficiaire) dans une URL, un message d'erreur ou la console.
    Module encapsulé : seul registre_foncier() est exposée (window.registre_foncier), appelée par l'onglet de core.js.

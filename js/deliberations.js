@@ -1,7 +1,7 @@
 /* Suivi du Conseil municipal (espace mairie > Conseil municipal > Suivi des sessions) :
    sessions du Conseil et délibérations associées (date, objet, statut de transmission), avec création rapide
    d'une session ou d'une délibération (maire, secrétariat).
-   Tables public.sessions_conseil et public.deliberations (colonnes de traçabilité : migration 20261202000300_lot11_gouvernance.sql).
+   Tables public.sessions_conseil et public.deliberations (colonnes de traçabilité : migration 20261128120400_lot11_gouvernance.sql).
    Données déjà chargées par core.js : D().se (sessions) et D().del (délibérations).
    Vote des conseillers (vue détail d'une délibération) : table public.votes_deliberations (un vote par conseiller et par délibération,
    vote possible uniquement au statut « projet » : garde-fou en base) ; résultats rafraîchis en temps réel (Realtime + relevé périodique).

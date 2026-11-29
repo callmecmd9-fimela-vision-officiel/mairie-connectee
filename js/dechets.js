@@ -2,7 +2,7 @@
    tournées (planification, annulation) et rattachement d'un signalement citoyen (dépôt sauvage) à un point de collecte.
    L'agent voit SES tournées et en met à jour le statut (planifiée → en cours → terminée) ; le serveur verrouille colonnes et transitions.
    Écriture : maire, secrétariat, technique (RLS identique côté base) ; lecture : + adjoint ; agent : points et ses tournées.
-   Tables public.points_collecte, public.tournees, public.signalements_points (migration 20261212000200_collecte_dechets.sql) ;
+   Tables public.points_collecte, public.tournees, public.signalements_points (migration 20261128124400_collecte_dechets.sql) ;
    signalements_citoyens est seulement lue (aucune modification du circuit des demandes ni des signalements).
    Carte : mapbox3d (js/carte3d.js), comme les autres cartes de l'espace mairie (Leaflet n'est plus référencé par mairie.html : test carte3d-mairie).
    Hors périmètre : tarification, taxes.

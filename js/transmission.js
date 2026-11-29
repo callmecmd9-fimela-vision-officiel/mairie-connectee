@@ -1,5 +1,5 @@
 /* Transmission des délibérations au représentant de l'État (espace mairie > Conseil municipal > onglet « Transmission »).
-   Table public.transmissions_legalite (migration 20261212000100_transmissions_legalite.sql) : maire et secrétariat uniquement.
+   Table public.transmissions_legalite (migration 20261128124300_transmissions_legalite.sql) : maire et secrétariat uniquement.
    Une délibération n'est « exécutoire » qu'avec un accusé de réception (AR) enregistré : la base refuse le contraire (contrainte + garde-fou).
    Délai d'alerte : parametres_systeme, clé « transmission_legalite_delai_jours » (entier). AUCUNE valeur par défaut : à faire valider par un juriste.
    Périmètre : délibérations ; le budget et les arrêtés sont hors périmètre. Journal : trigger d'audit de la table (private.audit).

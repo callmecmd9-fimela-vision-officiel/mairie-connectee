@@ -2,8 +2,8 @@
    onglets par domaine (Éducation, Santé, Environnement, Urbanisme, Développement) avec, pour chacun,
    les infrastructures communales et les actions en cours, + ajout / modification / suppression d'une infrastructure ou d'une action (maire, secrétariat),
    vue « Détail » (géolocalisation, ligne budgétaire liée) ; lien facultatif avec public.budget_lignes (lignes de dépense) et latitude / longitude des infrastructures
-   (colonnes ajoutées par la migration 20261202001400_p1_services_geo.sql : envoyées seulement si renseignées, le front reste compatible sans elle).
-   Tables public.territoire_infrastructures et public.territoire_actions (migration 20261202000500_lot13_services_territoriaux.sql),
+   (colonnes ajoutées par la migration 20261128121500_p1_services_geo.sql : envoyées seulement si renseignées, le front reste compatible sans elle).
+   Tables public.territoire_infrastructures et public.territoire_actions (migration 20261128120600_lot13_services_territoriaux.sql),
    chargées par load() comme patrimoine.js (E0 / LG).
    Module encapsulé : seul services_territoire() est exposée (window.services_territoire), aucun autre identifiant global.
    Dépend de core.js, core-ui.js (pn, rw, tabs, frm, sel, inp, emp, kp), adjoints.js (fdd), maire.js (st2) : à charger après maire.js. */
