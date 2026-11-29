@@ -85,7 +85,7 @@ const H = require('./harness'); const { uid } = H;
   check('SA sans AAL2 : accès refusé (pas de menu de gestion)', !/Gestion des utilisateurs/.test(t) && !/Administrateurs municipaux/.test(t)); await sa1.context().close();
 
   /* ===== ADMIN MAIRIE A ===== */
-  const a3 = await open(3); t = await a3.txt();
+  const a3 = await open(3, 'aal2'); t = await a3.txt();
   check('Admin A : accueil de la commune A', /MAIRIE DE COMMUNE A/i.test(t) && /Administrateur municipal/.test(t));
   check('Admin A : aucun accès plateforme (pas de menu Super Admin)', await a3.evaluate(() => S.sa === false && S.pr === 'admin_mairie') && !/Gestion des utilisateurs|Sauvegardes|Maintenance/.test(t));
   check('Admin A : menu = Administration uniquement', await a3.evaluate(() => espV().map(x => x.n).join() === 'Administration'));
@@ -111,7 +111,7 @@ const H = require('./harness'); const { uid } = H;
   check('Admin A : aucune erreur JavaScript', a3.errs.length === 0, a3.errs.join(';')); await a3.context().close();
 
   /* ===== ADMIN MAIRIE B : isolation inverse ===== */
-  const b4 = await open(4); await b4.getByRole('button', { name: /Administration/ }).first().click(); await b4.waitForTimeout(700); t = await b4.txt();
+  const b4 = await open(4, 'aal2'); await b4.getByRole('button', { name: /Administration/ }).first().click(); await b4.waitForTimeout(700); t = await b4.txt();
   check('Admin B : commune B, organigramme B seulement', /MAIRIE DE COMMUNE B/i.test(t) && /Poste secrétariat B/.test(t) && !/Poste secrétariat A/.test(t));
   const g = await b4.evaluate(async () => ({ a: (await sb.rpc('org_gest', { p_slug: 'commune-a' })).error?.message, c: (await sb.from('communes').select('id')).data.length }));
   check('Admin B : org_gest(commune-a) refusé, une seule commune visible', /refus/i.test(g.a || '') && g.c === 1, JSON.stringify(g)); await b4.context().close();

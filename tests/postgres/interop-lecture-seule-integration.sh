@@ -95,7 +95,7 @@ grant select on public.actes_etat_civil to authenticated; grant update (nom) on 
 SQL
 
 # 2. Rejeu : les deux migrations doivent être idempotentes.
-for f in 20261206000100_export_lgec 20261213000100_export_finances_locales; do
+for f in 20261128122800_export_lgec_registre_ec 20261128124500_export_finances_locales; do
   psql -X -v ON_ERROR_STOP=1 -q -f "supabase/migrations/$f.sql"
   psql -X -v ON_ERROR_STOP=1 -q -f "supabase/migrations/$f.sql"
 done
