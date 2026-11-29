@@ -57,7 +57,7 @@ const H = require('./harness'); const { uid } = H;
   check('SA : DB u6 actif / statut actif', p6.actif === true && p6.statut_admin === 'actif');
 
   // admin activé : accès limité à SA commune
-  u6 = await open(6); t = await u6.txt();
+  u6 = await open(6, 'aal2'); t = await u6.txt();
   check('Admin activé : accès à l’espace de la commune A', /MAIRIE DE COMMUNE A/i.test(t));
   check('Admin activé : menu limité à Accueil + Administration', await u6.evaluate(() => espV().length === 1 && espV()[0].n === 'Administration') && !/Finances|Espace du Maire|Conseil municipal|Pilotage/.test(t));
   check('Admin activé : une seule commune visible (isolation)', await u6.evaluate(() => S.cs.length === 1 && S.cs[0].slug === 'commune-a'));
