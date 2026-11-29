@@ -13,9 +13,7 @@ const ok = (n, c) => {
   console.log(c ? "OK  " : "FAIL", n);
   if (!c) f++;
 };
-const src = fs
-  .readFileSync(path.join(__dirname, "..", "js", "citoyen.js"), "utf8")
-  .replace(/const SMS_ON\s*=\s*true;/, "const SMS_ON=false;");
+const src = fs.readFileSync(path.join(__dirname, "..", "js", "citoyen.js"), "utf8").replace(/const SMS_ON\s*=\s*true;/, "const SMS_ON=false;");
 
 async function boot({ user = true, consentError = false } = {}) {
   const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', {
@@ -92,11 +90,11 @@ const deposes = t => t.rpcs.filter(x => x[0] == "creer_demande").length;
   fill(t);
   await t.click('[data-a="send"]');
   ok("refus : aucun dépôt (creer_demande non appelée)", deposes(t) == 0);
-  ok("refus : aucun consentement « accordé » enregistré", !t.rpcs.some(x => x[0] == "enregistrer_consentement" && x[1].p_accorde === true));
   ok(
-    "refus : refus tracé pour un compte connecté (accorde=false)",
-    t.rpcs.some(x => x[0] == "enregistrer_consentement" && x[1].p_accorde === false)
+    "refus : aucun consentement « accordé » enregistré",
+    !t.rpcs.some(x => x[0] == "enregistrer_consentement" && x[1].p_accorde === true)
   );
+  ok("refus : refus tracé pour un compte connecté (accorde=false)", t.rpcs.some(x => x[0] == "enregistrer_consentement" && x[1].p_accorde === false));
   ok("refus : message explicite affiché", /vous devez accepter l’utilisation de vos données/.test(t.txt()));
   ok("refus : la case reste décochée après réaffichage", t.$("#fcons") && t.$("#fcons").checked === false);
 
@@ -109,10 +107,7 @@ const deposes = t => t.rpcs.filter(x => x[0] == "creer_demande").length;
     cd = names.indexOf("creer_demande");
   ok("acceptation : consentement enregistré puis demande créée", cd > -1 && ci > -1 && ci < cd);
   const c = t.rpcs[ci][1];
-  ok(
-    "acceptation : commune (slug), finalité, version, accorde=true",
-    c.p_commune == "fimela" && c.p_finalite == "depot_demande" && /^\d{4}-\d{2}-\d{2}$/.test(c.p_version) && c.p_accorde === true
-  );
+  ok("acceptation : commune (slug), finalité, version, accorde=true", c.p_commune == "fimela" && c.p_finalite == "depot_demande" && /^\d{4}-\d{2}-\d{2}$/.test(c.p_version) && c.p_accorde === true);
 
   // Sans compte : le refus ne crée même pas de session anonyme.
   t = await boot({ user: false });
@@ -131,10 +126,7 @@ const deposes = t => t.rpcs.filter(x => x[0] == "creer_demande").length;
   t.$("#fcons").checked = true;
   fill(t);
   await t.click('[data-a="send"]');
-  ok(
-    "consentement non enregistré : demande non créée, message clair",
-    deposes(t) == 0 && /consentement n’a pas pu être enregistré/.test(t.txt())
-  );
+  ok("consentement non enregistré : demande non créée, message clair", deposes(t) == 0 && /consentement n’a pas pu être enregistré/.test(t.txt()));
 
   console.log(f ? "ECHECS: " + f : "TOUS OK");
   process.exit(f ? 1 : 0);

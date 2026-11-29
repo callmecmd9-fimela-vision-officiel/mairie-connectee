@@ -6,7 +6,7 @@
 // URL à déclarer chez le fournisseur : https://<projet>.supabase.co/functions/v1/paiement-webhook?provider=wave | orange_money
 // Secret unique de la fonction : PAIEMENT_ENC_KEY (clé maîtresse de déchiffrement ; absente => 503). SUPABASE_URL et
 // SUPABASE_SERVICE_ROLE_KEY sont fournis par Supabase. Les clés des communes ne sont jamais dans l'environnement.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { MAX_BODY, communeFromPayload, parseEvent, providerFrom, sandboxTx, verifyOm, verifySandbox, verifyWave } from "./lib.mjs";
 
 const J = (b: unknown, s = 200) =>

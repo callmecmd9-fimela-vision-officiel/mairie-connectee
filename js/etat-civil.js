@@ -471,12 +471,122 @@ const registre = () => {
     `<div class="tabs">${[
       ["reg", "Registre"],
       ["new", EC.edit ? "Modification" : "Nouvel acte"],
-      ["cop", "Copies demandées" + (n ? " (" + n + ")" : "")]
+      ["cop", "Copies demandées" + (n ? " (" + n + ")" : "")],
+      ["suv", "Suivi" + (ES.alertes.length ? " (" + ES.alertes.length + ")" : "")]
     ]
       .map(x => `<button class="tb2${t == x[0] ? " on" : ""}" data-m="ectab" data-v="${x[0]}">${ecE(x[1])}</button>`)
-      .join("")}</div>` + (t == "new" ? ecForm() : t == "cop" ? ecCopies() : ecList())
+      .join("")}</div>` + (t == "new" ? ecForm() : t == "cop" ? ecCopies() : t == "suv" ? ecSuivi() : ecList())
   );
 };
+/* ---------- Suivi (P8) : centres d’état civil, second exemplaire, alertes. Migration 20261128141000_p8_etat_civil_suivi.sql.
+   Chargé à la demande (aucune clé LG) : un serveur sans la migration n’affiche aucune erreur ailleurs. Affichage seulement : les RPC restent l’autorité. */
+const ES = { st: "idle", err: "", centres: [], suivi: [], params: null, alertes: [] },
+  ESA = {
+    declaration_tardive: "Déclaration tardive",
+    declaration_non_renseignee: "Déclaration non renseignée",
+    second_exemplaire_manquant: "Second exemplaire non déposé"
+  },
+  esCan = (...r) => !S.sa && r.includes(S.pr),
+  esErr = e => {
+    const c = e && e.code,
+      m = (e && e.message) || "";
+    if (c === "PGRST202" || c === "42883" || c === "42P01" || c === "PGRST205")
+      return "Le suivi (centres, second exemplaire, alertes) n’est pas encore disponible sur le serveur (migration P8 à appliquer).";
+    if (c === "P0001") return "Fonctionnalité suspendue : le registre local est géré par le système national.";
+    if (c === "28000" || c === "PGRST301") return "Session expirée : reconnectez-vous puis réessayez.";
+    return m || "Erreur réseau.";
+  },
+  esLoad = async () => {
+    ES.st = "loading";
+    ES.err = "";
+    try {
+      const R = await Promise.all([
+          sb.from("centres_etat_civil").select("*").order("code"),
+          sb
+            .from("actes_ec_suivi")
+            .select("*")
+            .order("annee_acte", { ascending: false })
+            .order("numero_acte", { ascending: true })
+            .limit(500),
+          sb.from("ec_parametres").select("*").maybeSingle(),
+          sb.rpc("ec_alertes")
+        ]),
+        er = R.find(x => x.error);
+      if (er) throw er.error;
+      ES.centres = R[0].data || [];
+      ES.suivi = R[1].data || [];
+      ES.params = R[2].data || null;
+      ES.alertes = R[3].data || [];
+    } catch (e) {
+      ES.err = esErr(e);
+    }
+    ES.st = "done";
+    if (!S.sa && EC.tab == "suv") render();
+  },
+  esDl = x => (x ? x + " j" : "désactivé"),
+  ecSuivi = () => {
+    if (ES.cid !== S.cid) Object.assign(ES, { cid: S.cid, st: "idle", err: "", centres: [], suivi: [], params: null, alertes: [] });
+    if (ES.st == "idle") esLoad();
+    const P = ES.params || {},
+      cA = ES.centres.filter(c => c.actif),
+      gC = esCan("maire", "adjoint"),
+      gR = esCan("maire", "adjoint", "etat_civil"),
+      gD = esCan("maire", "adjoint", "etat_civil", "secretariat");
+    return (
+      (ES.err ? `<div class="al" role="alert">${ecE(ES.err)}</div>` : "") +
+      (ES.st == "loading" ? `<p class="mut">Chargement du suivi…</p>` : "") +
+      pn(
+        "Alertes",
+        "coins",
+        `<p class="mut" data-sty="font-size:13px">Délais réglés par la commune (aucune valeur n’est imposée) : naissance ${ecE(esDl(P.delai_declaration_naissance_jours))} · décès ${ecE(esDl(P.delai_declaration_deces_jours))} · second exemplaire ${ecE(esDl(P.delai_second_exemplaire_jours))}.</p>` +
+          (ES.alertes
+            .map(a =>
+              rw(
+                `<b>${ecE(ECT[a.type_acte] || a.type_acte)} n° ${ecE(a.numero_acte)} / ${ecE(a.annee_acte)}</b><div class="mut">${ecE(ESA[a.genre] || a.genre)} : ${ecE(a.ecart_jours)} j (délai ${ecE(a.delai_jours)} j)${a.mode_inscription == "jugement_suppletif" ? " · jugement supplétif" : ""}</div>`,
+                st2(ESA[a.genre] || a.genre, "or")
+              )
+            )
+            .join("") || emp("Aucune alerte (ou aucun délai réglé).")),
+        esCan("maire") ? `<button class="bo" data-m="ecsvpar">Régler les délais d’alerte</button>` : ""
+      ) +
+      pn(
+        "Centres d’état civil",
+        "coins",
+        ES.centres
+          .map(c =>
+            rw(
+              `<b>${ecE(c.code)}</b> · ${ecE(c.nom)}<div class="mut">${ecE(c.adresse || "")}</div>`,
+              `<span class="ec-act">${c.principal ? st2("Principal", "ok") : ""}${c.actif ? "" : st2("Inactif", "")}${
+                gC && !c.principal && c.actif ? `<button class="bo" data-m="ecsvprin" data-id="${ecE(c.id)}">Rendre principal</button>` : ""
+              }${gC && !c.principal ? `<button class="bo" data-m="ecsvact" data-id="${ecE(c.id)}">${c.actif ? "Désactiver" : "Réactiver"}</button>` : ""}</span>`
+            )
+          )
+          .join("") || emp("Aucun centre défini : les actes ne sont rattachés à aucun centre."),
+        gC ? `<button class="bt" data-m="ecsvctr">Nouveau centre</button>` : ""
+      ) +
+      pn(
+        "Actes : centre et second exemplaire",
+        "coins",
+        ES.suivi
+          .slice(0, 100)
+          .map(a =>
+            rw(
+              `<b>${ecE(ECT[a.type_acte] || a.type_acte)} n° ${ecE(a.numero_acte)} / ${ecE(a.annee_acte)}</b><div class="mut">Centre : ${ecE(a.centre_code ? a.centre_code + " · " + a.centre_nom : "non rattaché")} · Second exemplaire : ${ecE(a.second_depose_le ? ecD(a.second_depose_le) + " → " + a.second_destinataire : "non déposé")}</div>`,
+              `<span class="ec-act">${gR && cA.length ? `<button class="bo" data-m="ecsvrat" data-id="${ecE(a.acte_id)}">Centre</button>` : ""}${
+                gD
+                  ? `<button class="bo" data-m="ecsvdep" data-id="${ecE(a.acte_id)}">${a.second_depose_le ? "Corriger le dépôt" : "Enregistrer le dépôt"}</button>`
+                  : ""
+              }</span>`
+            )
+          )
+          .join("") || emp("Aucun acte."),
+        `<button class="bo" data-m="ecsvreload">Actualiser</button>`
+      ) +
+      emp(
+        "Rattacher un acte à un centre ou enregistrer le dépôt du second exemplaire ne modifie pas l’acte : chaque opération est conservée (historique, auteur, date) et ne peut ni être modifiée ni supprimée."
+      )
+    );
+  };
 /* ---------- Document imprimable ---------- */
 const ecRows = (a, ms) => {
   const r = [["N° de l’acte", a.numero_acte + " / " + a.annee_acte]];
@@ -877,4 +987,99 @@ window.addEventListener("offline-queue", e => {
   const el = $("#ec_pend");
   if (el) el.textContent = ecPendTxt();
   if (was > 0 && EC.pend.pending == 0 && EC.tab == "reg" && !S.sa && S.cid) load(["actes_ec", "ec_mentions"]).then(() => render());
+});
+document.addEventListener("click", async e => {
+  const t = e.target && e.target.closest && e.target.closest("[data-m^=ecsv]");
+  if (!t || S.sa) return;
+  const m = t.dataset.m;
+  if (!/^ecsv(reload|par|ctr|prin|act|rat|dep)$/.test(m)) return;
+  S.err = "";
+  try {
+    const ask = (q, d) => {
+        const v = prompt(q, d == null ? "" : String(d));
+        return v === null ? null : String(v).trim();
+      },
+      jours = (q, d) => {
+        const v = ask(q + " (jours, 1 à 3650 ; vide = alerte désactivée) :", d || "");
+        if (v === null) return undefined;
+        if (v === "") return null;
+        if (!/^\d{1,4}$/.test(v) || +v < 1 || +v > 3650) throw new Error("Délai invalide (1 à 3650 jours).");
+        return +v;
+      },
+      rpc = async (f, a, ok) => {
+        const r = await sb.rpc(f, a);
+        if (r.error) throw r.error;
+        await esLoad();
+        S.err = ok(r.data);
+      },
+      P = ES.params || {},
+      c = ES.centres.find(x => x.id == t.dataset.id),
+      a = ES.suivi.find(x => x.acte_id == t.dataset.id);
+    if (m == "ecsvreload") await esLoad();
+    else if (m == "ecsvpar") {
+      if (!esCan("maire")) return;
+      const n = jours("Délai de déclaration d’une naissance", P.delai_declaration_naissance_jours);
+      if (n === undefined) return;
+      const d = jours("Délai de déclaration d’un décès", P.delai_declaration_deces_jours);
+      if (d === undefined) return;
+      const x = jours("Délai de dépôt du second exemplaire (après signature)", P.delai_second_exemplaire_jours);
+      if (x === undefined) return;
+      await rpc("ec_parametres_definir", { p_naissance: n, p_deces: d, p_second: x }, () => "Délais d’alerte enregistrés.");
+    } else if (m == "ecsvctr") {
+      if (!esCan("maire", "adjoint")) return;
+      const code = ask("Code du centre (2 à 20 caractères : lettres, chiffres, _ -) :", "");
+      if (!code) return;
+      const nom = ask("Nom du centre :", "");
+      if (!nom) return;
+      const adr = ask("Adresse (facultatif) :", "");
+      if (adr === null) return;
+      await rpc(
+        "centre_ec_definir",
+        { p_code: code, p_nom: nom, p_adresse: adr || null, p_principal: false, p_actif: true },
+        () => "Centre enregistré (le premier centre d’une commune devient le centre principal)."
+      );
+    } else if (m == "ecsvprin" || m == "ecsvact") {
+      if (!c || !esCan("maire", "adjoint")) return;
+      const prin = m == "ecsvprin";
+      if (!confirm(prin ? "Désigner " + c.code + " comme centre principal ?" : (c.actif ? "Désactiver " : "Réactiver ") + c.code + " ?"))
+        return;
+      await rpc(
+        "centre_ec_definir",
+        { p_code: c.code, p_nom: c.nom, p_adresse: c.adresse || null, p_principal: prin, p_actif: prin ? true : !c.actif },
+        () => "Centre mis à jour."
+      );
+    } else if (m == "ecsvrat") {
+      if (!a || !esCan("maire", "adjoint", "etat_civil")) return;
+      const A = ES.centres.filter(x => x.actif),
+        v = ask("Code du centre (" + A.map(x => x.code).join(", ") + ") :", a.centre_code || "");
+      if (!v) return;
+      const ce = A.find(x => x.code == v.toUpperCase());
+      if (!ce) throw new Error("Centre inconnu ou inactif.");
+      await rpc("ec_rattacher_actes", { p_actes: [a.acte_id], p_centre: ce.id, p_motif: null }, n =>
+        n > 0 ? "Acte rattaché au centre " + ce.code + "." : "Cet acte est déjà rattaché à ce centre."
+      );
+    } else if (m == "ecsvdep") {
+      if (!a || !esCan("maire", "adjoint", "etat_civil", "secretariat")) return;
+      const d = ask("Date de dépôt du second exemplaire (AAAA-MM-JJ) :", a.second_depose_le || ecToday());
+      if (d === null) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error("Date invalide (format AAAA-MM-JJ).");
+      if (d > ecToday()) throw new Error("La date de dépôt ne peut pas être dans le futur.");
+      const dest = ask("Destinataire du dépôt (ex. tribunal, greffe) :", a.second_destinataire || "");
+      if (!dest || dest.length < 2) throw new Error("Destinataire obligatoire (2 caractères minimum).");
+      let mo = null;
+      if (a.second_nb_enregistrements > 0) {
+        mo = ask("Motif de la correction (obligatoire) :", "");
+        if (!mo || mo.length < 3) throw new Error("Motif obligatoire pour corriger un dépôt déjà enregistré.");
+      }
+      await rpc(
+        "ec_second_exemplaire",
+        { p_acte: a.acte_id, p_depose_le: d, p_destinataire: dest, p_motif: mo },
+        () => "Dépôt du second exemplaire enregistré."
+      );
+    }
+  } catch (x) {
+    S.err = esErr(x);
+  }
+  render();
+  window.scrollTo(0, 0);
 });

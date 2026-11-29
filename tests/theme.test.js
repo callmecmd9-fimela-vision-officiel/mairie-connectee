@@ -24,11 +24,7 @@ for (const [html, light, dark] of [
   ["mairie.html", "/css/mairie.css", "/css/mairie-dark.css"],
   ["saas.html", "/css/saas.css", "/css/saas-dark.css"]
 ]) {
-  const s = read(html),
-    i = s.indexOf("/js/theme.js"),
-    a = s.indexOf(light),
-    b = s.indexOf(dark),
-    c = s.indexOf("/css/theme.css");
+  const s = read(html), i = s.indexOf("/js/theme.js"), a = s.indexOf(light), b = s.indexOf(dark), c = s.indexOf("/css/theme.css");
   assert.ok(i > 0 && a > 0 && b > 0 && c > 0, `${html} : thème incomplet`);
   assert.ok(i < a, `${html} : theme.js doit précéder les feuilles (pas de flash)`);
   assert.ok(b > a && c > b, `${html} : feuille sombre après la feuille claire`);
@@ -38,46 +34,14 @@ assert.ok(read("saas.html").indexOf("/css/mairie-dark.css") > 0, "saas.html char
 
 // 3) Comportement du module (DOM minimal)
 function run(stored, systemDark) {
-  const store = stored ? { "mc-theme": stored } : {},
-    attrs = {},
-    nodes = {};
-  const mk = tag => ({
-    tag,
-    children: [],
-    attrs: {},
-    setAttribute(k, v) {
-      this.attrs[k] = v;
-    },
-    appendChild(c) {
-      this.children.push(c);
-      return c;
-    },
-    addEventListener(t, f) {
-      this.on = f;
-    },
-    set textContent(v) {
-      this.children = [];
-    }
-  });
+  const store = stored ? { "mc-theme": stored } : {}, attrs = {}, nodes = {};
+  const mk = tag => ({ tag, children: [], attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.children.push(c); return c; }, addEventListener(t, f) { this.on = f; }, set textContent(v) { this.children = []; } });
   const document = {
-    readyState: "complete",
-    body: mk("body"),
-    documentElement: { setAttribute: (k, v) => (attrs[k] = v), getAttribute: k => attrs[k] },
-    getElementById: id => nodes[id] || null,
-    createElement: t => mk(t),
-    createElementNS: (n, t) => mk(t),
-    addEventListener() {}
+    readyState: "complete", body: mk("body"), documentElement: { setAttribute: (k, v) => (attrs[k] = v), getAttribute: k => attrs[k] },
+    getElementById: id => nodes[id] || null, createElement: t => mk(t), createElementNS: (n, t) => mk(t), addEventListener() {}
   };
-  document.body.appendChild = c => {
-    if (c.id) nodes[c.id] = c;
-    return c;
-  };
-  const sb = {
-    document,
-    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => (store[k] = v) },
-    matchMedia: () => ({ matches: !!systemDark, addEventListener() {} }),
-    addEventListener() {}
-  };
+  document.body.appendChild = c => { if (c.id) nodes[c.id] = c; return c; };
+  const sb = { document, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => (store[k] = v) }, matchMedia: () => ({ matches: !!systemDark, addEventListener() {} }), addEventListener() {} };
   sb.window = sb;
   vm.createContext(sb);
   vm.runInContext(read("js/theme.js"), sb);
@@ -103,11 +67,7 @@ assert.doesNotMatch(read("js/theme.js"), /innerHTML|outerHTML|insertAdjacentHTML
 
 // 5) Lisibilité : le sombre ne laisse aucun fond clair codé en dur dans les feuilles générées
 for (const f of ["css/citoyen-dark.css", "css/mairie-dark.css", "css/saas-dark.css"]) {
-  const blancs = read(f)
-    .split("\n")
-    .filter(
-      l => /background:(#fff|#ffffff|white)[;}]/i.test(l) && !l.includes(".a3.y .ar") && !l.includes(".sx-sw input::after")
-    ); /* flèche blanche sur la carte jaune et bouton du commutateur : voulus */
+  const blancs = read(f).split("\n").filter(l => /background:(#fff|#ffffff|white)[;}]/i.test(l) && !l.includes(".a3.y .ar") && !l.includes(".sx-sw input::after")); /* flèche blanche sur la carte jaune et bouton du commutateur : voulus */
   assert.deepEqual(blancs, [], `${f} : fond blanc résiduel`);
 }
 console.log("OK   thème clair/sombre (feuilles à jour, câblage, bascule, mémorisation, CSP)");

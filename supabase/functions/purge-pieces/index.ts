@@ -1,5 +1,5 @@
 // Purge hebdomadaire des pièces jointes orphelines (> 24 h, absentes de demandes.pieces). Auth : secret partagé (vault) vérifié par la RPC.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const J = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 Deno.serve(async (req) => {
   if (req.method !== "POST") return J({ error: "Méthode refusée" }, 405);

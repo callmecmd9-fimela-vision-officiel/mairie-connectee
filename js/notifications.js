@@ -7,7 +7,7 @@ const WAHA_API_URL = "http://localhost:3000/api/sendText";
 const NOTIF_CONFIG = {
   fournisseur: "waha" /* "waha" | "meta" */,
   indicatifPays: "221" /* ajouté aux numéros locaux (ex. 77 123 45 67) */,
-  proposerAuChangementDeStatut: true /* demande confirmation d'avertir le citoyen après un changement de statut */,
+  proposerAuChangementDeStatut: false /* P7 : désactivé tant que WAHA (http://localhost:3000) est bloqué par la CSP ; remettre true avec WAHA_API_URL autorisé dans _headers (test local) ou un fournisseur serveur */,
   waha: { session: "default", apiKey: "", delaiMs: 10000 },
   meta: { version: "v20.0", phoneNumberId: "" } /* le jeton d'accès Meta ne doit JAMAIS figurer ici */
 };
@@ -49,7 +49,13 @@ async function envoyerMessageWaha(telephone, message) {
     if (!r.ok) throw new Error("WAHA a répondu HTTP " + r.status + ".");
     return await r.json().catch(() => ({}));
   } catch (e) {
-    throw new Error(e && e.name == "AbortError" ? "WAHA ne répond pas (délai dépassé)." : e.message || "WAHA injoignable.");
+    throw new Error(
+      e && e.name == "AbortError"
+        ? "WAHA ne répond pas (délai dépassé)."
+        : e && e.name == "TypeError"
+          ? "WAHA injoignable ou bloqué par la politique de sécurité (CSP) : l'adresse http://localhost:3000 n'est plus autorisée dans _headers."
+          : e.message || "WAHA injoignable."
+    );
   } finally {
     clearTimeout(tm);
   }

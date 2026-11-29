@@ -132,3 +132,15 @@ Historique réaligné en lecture/écriture sur supabase_migrations uniquement (a
 | 20261215000100 | 20261128124700 | marches_droits_de_place |
 | 20261216000100 | 20261128124800 | securite_revoke_fonctions_internes |
 | 20261216000200 | 20261128124900 | securite_comptes_desactives |
+
+## Lots P3 à P8 (appliqués le 2026-11-29, voir docs/APPLICATION_MIGRATIONS_2026-11-29.md)
+
+| Fichier du dépôt | Version en production | État |
+|---|---|---|
+| 20261128130000_p3_onboarding_communes_base.sql | 20261128130000 | **appliquée le 2026-11-29** (fiche + 2 paramètres pour 4 communes) |
+| 20261128130100_p3_onboarding_communes_catalogue.sql | 20261128130100 | **appliquée le 2026-11-29** (16 démarches inactives par commune ; Fimela inchangée) |
+| 20261128131000_p4_regie_recettes.sql | 20261128131000 | **appliquée le 2026-11-29** (régie ; garde inactive tant que `regie_obligatoire` n'est pas activée) |
+| 20261128132000_p5_durcissement_grants.sql | 20261128132000 | **appliquée le 2026-11-29** (privilèges par défaut + limiteur de débit ; 22 RPC `anon` inchangées) |
+| proposed/20261128132100_p5_limitation_debit_signalement.sql | — | **PROPOSÉE, non appliquée volontairement** (P5b : décision requise sur la clé du limiteur si l'en-tête IP est absent) ; reste dans proposed/ |
+| 20261128140000_p7_declencheurs_sms_push.sql | 20261128140000 | **appliquée le 2026-11-29** (cron sms-dispatch + trigger push, inertes : aucun secret Vault) |
+| 20261128141000_p8_etat_civil_suivi.sql | 20261128141000 | **appliquée le 2026-11-29** (4 tables en RLS, alertes désactivées) |

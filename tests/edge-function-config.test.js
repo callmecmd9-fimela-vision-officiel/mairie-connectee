@@ -15,14 +15,15 @@ const expected = {
   "sms-dispatch": false,
   "manifest-commune": false,
   "paiement-webhook": false,
-  ussd: false
+  ussd: false,
 };
 
 for (const [slug, verifyJwt] of Object.entries(expected)) {
   const block = config.match(new RegExp(`\\[functions\\.${slug}\\]\\s+verify_jwt = (true|false)`));
   assert.ok(block, `configuration absente : ${slug}`);
   assert.equal(block[1] === "true", verifyJwt, `verify_jwt incorrect : ${slug}`);
-  assert.ok(fs.existsSync(path.join(root, "supabase", "functions", slug, "index.ts")), `source Edge Function absente : ${slug}`);
+  assert.ok(fs.existsSync(path.join(root, "supabase", "functions", slug, "index.ts")),
+    `source Edge Function absente : ${slug}`);
 }
 
 const iaSource = fs.readFileSync(path.join(root, "supabase", "functions", "ia-texte", "index.ts"), "utf8");

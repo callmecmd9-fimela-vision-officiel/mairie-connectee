@@ -34,18 +34,9 @@ const fn = path.join(root, "supabase", "functions", "ussd");
   assert.equal(lib.normalizeNum("20260001234"), null, "11 chiffres : refusé");
 
   // --- Requête de la passerelle
-  const form = new URLSearchParams({
-    sessionId: "ATUid_1",
-    serviceCode: "*123#",
-    phoneNumber: "+221 77 123 45 67",
-    text: "1*2026000123"
-  }).toString();
+  const form = new URLSearchParams({ sessionId: "ATUid_1", serviceCode: "*123#", phoneNumber: "+221 77 123 45 67", text: "1*2026000123" }).toString();
   const q = lib.parseRequest("application/x-www-form-urlencoded", form);
-  assert.deepEqual(
-    q,
-    { msisdn: "221771234567", sessionId: "ATUid_1", text: "1*2026000123", serviceCode: "*123#" },
-    "formulaire (Africa's Talking)"
-  );
+  assert.deepEqual(q, { msisdn: "221771234567", sessionId: "ATUid_1", text: "1*2026000123", serviceCode: "*123#" }, "formulaire (Africa's Talking)");
   const qj = lib.parseRequest("application/json", JSON.stringify({ session_id: "s1", msisdn: "771234567", input: "", shortcode: "*123#" }));
   assert.equal(qj.msisdn, "771234567");
   assert.equal(qj.text, "", "premier appel : texte vide");
@@ -54,29 +45,17 @@ const fn = path.join(root, "supabase", "functions", "ussd");
   assert.equal(lib.parseRequest("application/x-www-form-urlencoded", "phoneNumber=771234567&text=1"), null, "sessionId absent");
   assert.equal(lib.parseRequest("application/json", "{pas du json"), null, "JSON invalide");
   assert.equal(lib.parseRequest("application/json", "[]"), null, "JSON non objet");
-  assert.equal(
-    lib.parseRequest("application/x-www-form-urlencoded", `phoneNumber=771234567&sessionId=a&text=${"1*".repeat(150)}`),
-    null,
-    "texte trop long"
-  );
+  assert.equal(lib.parseRequest("application/x-www-form-urlencoded", `phoneNumber=771234567&sessionId=a&text=${"1*".repeat(150)}`), null, "texte trop long");
 
   // --- Secret partagé de la passerelle (fermé par défaut)
   const url = "https://x.supabase.co/functions/v1/ussd";
   assert.equal(await lib.verifySecret({ headers: H({ "x-ussd-secret": SECRET }), url, secret: SECRET }), true, "en-tête x-ussd-secret");
   assert.equal(await lib.verifySecret({ headers: H({ authorization: "Bearer " + SECRET }), url, secret: SECRET }), true, "Bearer");
   assert.equal(await lib.verifySecret({ headers: H({}), url: url + "?secret=" + SECRET, secret: SECRET }), true, "paramètre d'URL");
-  assert.equal(
-    await lib.verifySecret({ headers: H({ "x-ussd-secret": "faux-faux-faux-faux" }), url, secret: SECRET }),
-    false,
-    "mauvais secret"
-  );
+  assert.equal(await lib.verifySecret({ headers: H({ "x-ussd-secret": "faux-faux-faux-faux" }), url, secret: SECRET }), false, "mauvais secret");
   assert.equal(await lib.verifySecret({ headers: H({}), url, secret: SECRET }), false, "sans secret");
   assert.equal(await lib.verifySecret({ headers: H({ "x-ussd-secret": "" }), url, secret: "" }), false, "secret serveur absent : fermé");
-  assert.equal(
-    await lib.verifySecret({ headers: H({ "x-ussd-secret": "court" }), url, secret: "court" }),
-    false,
-    "secret serveur trop court : fermé"
-  );
+  assert.equal(await lib.verifySecret({ headers: H({ "x-ussd-secret": "court" }), url, secret: "court" }), false, "secret serveur trop court : fermé");
 
   // --- Limitation de débit : clé = HMAC du MSISDN (9 derniers chiffres), jamais le numéro
   const k1 = await lib.rateKey(SECRET, "221771234567");
@@ -99,21 +78,10 @@ const fn = path.join(root, "supabase", "functions", "ussd");
     assert.match(out, /^END [\x20-\x7E\n]+$/, "ASCII");
     assert.ok(out.includes("FIM-2026-000123"));
   }
-  assert.match(
-    lib.formatSuivi(rows[0]),
-    /En attente de paiement\. A payer: 12500 FCFA au guichet\. Presence requise en mairie\. Maj 27\/11\/2026\./
-  );
+  assert.match(lib.formatSuivi(rows[0]), /En attente de paiement\. A payer: 12500 FCFA au guichet\. Presence requise en mairie\. Maj 27\/11\/2026\./);
   assert.match(lib.formatSuivi(rows[3]), /En cours de traitement/, "statut inconnu : repli neutre");
-  const infos = lib.formatInfos({
-    nom: "Mairie de Fimela",
-    tel: "+221 33 949 00 00",
-    horaires: "Lundi au vendredi : 8h – 17h, samedi : fermé"
-  });
-  assert.match(
-    infos,
-    /^Mairie de Fimela\. Tel: \+221 33 949 00 00\. Horaires: Lundi au vendredi : 8h - 17h, samedi : ferme$/,
-    "accents et tirets repliés"
-  );
+  const infos = lib.formatInfos({ nom: "Mairie de Fimela", tel: "+221 33 949 00 00", horaires: "Lundi au vendredi : 8h – 17h, samedi : fermé" });
+  assert.match(infos, /^Mairie de Fimela\. Tel: \+221 33 949 00 00\. Horaires: Lundi au vendredi : 8h - 17h, samedi : ferme$/, "accents et tirets repliés");
   const long = lib.formatInfos({ nom: "Mairie de Fimela", tel: "33 949 00 00", horaires: "Lundi au vendredi 8h-17h. ".repeat(20) });
   assert.ok(long.length <= 156 && long.endsWith("..."), "horaires longs raccourcis");
   assert.equal(lib.formatInfos({ nom: "Mairie de Fimela" }), "Mairie de Fimela.", "ni tel ni horaires");
@@ -141,11 +109,7 @@ const fn = path.join(root, "supabase", "functions", "ussd");
   assert.ok(code.indexOf("verifySecret") < code.indexOf("req.text()"), "authentification avant lecture du corps");
   assert.ok(code.indexOf("ussd_limite") < code.indexOf('rpc("suivi_public"'), "limite de débit avant la consultation");
   assert.match(code, /echec_limite[\s\S]{0,120}indisponible/, "limite fermée en cas d'erreur");
-  assert.match(
-    code,
-    /rpc\("suivi_public", \{ p_num: d\.num, p_tel: q\.msisdn \}, anon/,
-    "suivi_public existante, avec le MSISDN, rôle anon"
-  );
+  assert.match(code, /rpc\("suivi_public", \{ p_num: d\.num, p_tel: q\.msisdn \}, anon/, "suivi_public existante, avec le MSISDN, rôle anon");
   assert.match(code, /status: 405|405\)/, "POST uniquement");
   assert.doesNotMatch(code, /createClient|esm\.sh/, "aucune dépendance distante");
   const logs = [...code.matchAll(/\blog\(\{([^}]*)\}\)/g)].map(m => m[1]);
@@ -169,18 +133,12 @@ const fn = path.join(root, "supabase", "functions", "ussd");
   assert.match(sql, /grant execute on function public\.ussd_info_mairie\(text\) to service_role/);
   assert.doesNotMatch(sql, /grant execute[^;]*to[^;]*\b(anon|authenticated|public)\b/i, "RPC USSD réservées à service_role");
   assert.match(sql, /security definer set search_path = ''/g);
-  assert.doesNotMatch(
-    sql,
-    /suivi_public/i.test(sql) ? /create (or replace )?function public\.suivi_public/i : /$^/,
-    "suivi_public n'est pas redéfinie"
-  );
+  assert.doesNotMatch(sql, /suivi_public/i.test(sql) ? /create (or replace )?function public\.suivi_public/i : /$^/, "suivi_public n'est pas redéfinie");
   assert.doesNotMatch(sql, /telephone|msisdn\s+text/i, "aucun numéro de téléphone stocké");
   const map2 = fs.readFileSync(path.join(root, "supabase", "PRODUCTION_VERSION_MAP.md"), "utf8");
   assert.match(map2, /20261128124600_ussd_limite_debit\.sql/);
 
-  console.log(
-    "OK   USSD : menu, secret de passerelle, limite de débit, 160 caractères, journaux sans donnée personnelle, SQL réservé à service_role"
-  );
+  console.log("OK   USSD : menu, secret de passerelle, limite de débit, 160 caractères, journaux sans donnée personnelle, SQL réservé à service_role");
 })().catch(e => {
   console.error(e);
   process.exit(1);

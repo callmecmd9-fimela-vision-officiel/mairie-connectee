@@ -72,7 +72,7 @@ SQL
 # Isolation par commune : boucle réelle de 20261115211717 (lignes 1 à 9), appliquée à toutes les tables ayant commune_id.
 sed -n 1,9p "$M/20261115211717_saas_p1_isolation_tenants.sql" | SQL
 # Migrations réelles, appliquées deux fois (idempotence).
-for f in 20261203000300_fix_rls_demandes_citoyen 20261210000100_interrupteur_fonctionnalites 20261210000200_demandes_presence_requise; do
+for f in 20261128122300_fix_rls_demandes_citoyen 20261128123300_interrupteur_fonctionnalites 20261128123400_demandes_presence_requise; do
   SQL -f "$M/$f.sql" -f "$M/$f.sql"
 done
 # Droits : anon sans accès direct aux tables ; les RPC publiques gardent EXECUTE par défaut (PUBLIC).

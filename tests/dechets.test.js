@@ -1,66 +1,20 @@
 // Module Collecte des déchets : rattachement signalement → point, statut de tournée par l'agent, droits d'affichage. node tests/dechets.test.js
-const assert = require("node:assert/strict"),
-  vm = require("node:vm"),
-  fs = require("node:fs"),
-  path = require("node:path");
+const assert = require("node:assert/strict"), vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
 const R = path.join(__dirname, "..");
-const chain = () =>
-  new Proxy(function () {}, { get: (t, p) => (p === "then" ? res => res({ data: [], error: null }) : chain()), apply: () => chain() });
-const el = () =>
-  new Proxy(
-    { innerHTML: "", value: "", dataset: {}, style: {}, classList: { add() {}, remove() {} }, addEventListener() {} },
-    { get: (t, p) => (p in t ? t[p] : () => el()) }
-  );
+const chain = () => new Proxy(function () {}, { get: (t, p) => (p === "then" ? res => res({ data: [], error: null }) : chain()), apply: () => chain() });
+const el = () => new Proxy({ innerHTML: "", value: "", dataset: {}, style: {}, classList: { add() {}, remove() {} }, addEventListener() {} }, { get: (t, p) => (p in t ? t[p] : () => el()) });
 const handlers = [];
-const s = {
-  console,
-  setTimeout: () => 0,
-  setInterval: () => 0,
-  clearTimeout() {},
-  localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-  sessionStorage: { getItem: () => null, setItem() {} },
-  navigator: { onLine: true },
-  matchMedia: () => ({ matches: false }),
-  performance: { now: () => 0 },
-  location: { search: "", pathname: "/", origin: "https://x", reload() {} },
-  history: { replaceState() {} },
-  confirm: () => true,
-  scrollTo() {},
-  print() {},
-  crypto: { randomUUID: () => "u", getRandomValues: a => a }
-};
-s.document = {
-  querySelector: () => ({ value: "p1", innerHTML: "" }),
-  getElementById: () => el(),
-  createElement: () => el(),
-  addEventListener: (n, f) => n == "click" && handlers.push(f),
-  body: el(),
-  hidden: false,
-  documentElement: el()
-};
+const s = { console, setTimeout: () => 0, setInterval: () => 0, clearTimeout() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, sessionStorage: { getItem: () => null, setItem() {} },
+  navigator: { onLine: true }, matchMedia: () => ({ matches: false }), performance: { now: () => 0 }, location: { search: "", pathname: "/", origin: "https://x", reload() {} },
+  history: { replaceState() {} }, confirm: () => true, scrollTo() {}, print() {}, crypto: { randomUUID: () => "u", getRandomValues: a => a } };
+s.document = { querySelector: () => ({ value: "p1", innerHTML: "" }), getElementById: () => el(), createElement: () => el(), addEventListener: (n, f) => n == "click" && handlers.push(f), body: el(), hidden: false, documentElement: el() };
 const calls = [];
-const q = (t, k) => {
-  const x = { eq: () => x, select: async () => (calls.push([k, t, x.o]), { data: [{ id: "x" }], error: null }) };
-  return x;
-};
-const mockSb = {
-  from: t => ({
-    insert: async o => (calls.push(["insert", t, o]), { error: null }),
-    update: o => Object.assign(q(t, "update"), { o }),
-    delete: () => q(t, "delete")
-  })
-};
+const q = (t, k) => { const x = { eq: () => x, select: async () => (calls.push([k, t, x.o]), { data: [{ id: "x" }], error: null }) }; return x; };
+const mockSb = { from: t => ({ insert: async o => (calls.push(["insert", t, o]), { error: null }), update: o => Object.assign(q(t, "update"), { o }), delete: () => q(t, "delete") }) };
 s.supabase = { createClient: () => mockSb };
-s.window = s;
-s.self = s;
-s.addEventListener = () => {};
-s.removeEventListener = () => {};
-s.Promise = Promise;
-s.Date = Date;
-s.Math = Math;
+s.window = s; s.self = s; s.addEventListener = () => {}; s.removeEventListener = () => {}; s.Promise = Promise; s.Date = Date; s.Math = Math;
 const c = vm.createContext(s);
-for (const f of ["core", "core-ui", "regles-municipales", "adjoints", "secretariat", "superadmin", "maire", "dechets"])
-  vm.runInContext(fs.readFileSync(path.join(R, "js", f + ".js"), "utf8"), c, { filename: f });
+for (const f of ["core", "core-ui", "regles-municipales", "adjoints", "secretariat", "superadmin", "maire", "dechets"]) vm.runInContext(fs.readFileSync(path.join(R, "js", f + ".js"), "utf8"), c, { filename: f });
 
 const jour = new Date().toISOString().slice(0, 10);
 const setup = (role, uid) =>
@@ -118,7 +72,4 @@ const clic = async (m, dataset = {}) => {
   assert.ok(vm.runInContext('S.pr="agent";can("dechets")', c));
   assert.ok(vm.runInContext('S.pr="finances";!can("dechets")', c));
   console.log("OK déchets : rattachement signalement → point, statut de tournée par l'agent, droits");
-})().catch(e => {
-  console.error(e);
-  process.exit(1);
-});
+})().catch(e => { console.error(e); process.exit(1); });

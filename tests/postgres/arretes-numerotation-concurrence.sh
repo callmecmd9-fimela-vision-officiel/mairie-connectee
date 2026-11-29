@@ -12,6 +12,9 @@ do $r$ begin
   if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
 end $r$;
+drop schema if exists public cascade; drop schema if exists private cascade; drop schema if exists auth cascade;
+create schema public;
+grant usage on schema public to public;
 create schema if not exists auth;
 create schema if not exists private;
 grant usage on schema auth, private to anon, authenticated;
