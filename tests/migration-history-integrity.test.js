@@ -61,6 +61,8 @@ const pendingFiles = [
   '20261128132000_p5_durcissement_grants.sql',
   '20261128140000_p7_declencheurs_sms_push.sql',
   '20261128141000_p8_etat_civil_suivi.sql',
+  '20261128132100_p5_limitation_debit_signalement.sql',
+  '20261129181505_signalements_photos_policy_via_fonction.sql',
   // LOTS 9 à 13 (2026-12-02) : appliquées en production (objets vérifiés) et enregistrées dans l'historique Supabase sous ces mêmes versions.
   '20261128120200_lot9_budget.sql',
   '20261128120300_lot10_marches.sql',
