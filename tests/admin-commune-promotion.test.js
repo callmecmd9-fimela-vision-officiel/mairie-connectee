@@ -2,9 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const sql = fs
-  .readFileSync(path.join(__dirname, "..", "supabase/migrations/20261123120000_admin_mairie_actif_vers_admin_commune.sql"), "utf8")
-  .replace(/--.*$/gm, "");
+const sql = fs.readFileSync(path.join(__dirname, "..", "supabase/migrations/20261123120000_admin_mairie_actif_vers_admin_commune.sql"), "utf8").replace(/--.*$/gm, "");
 assert.match(sql, /new\.role::text = 'admin_mairie' and coalesce\(new\.actif, false\) and new\.commune_id is not null/);
 assert.match(sql, /new\.role := 'super_admin'/);
 assert.match(sql, /set search_path = ''/);

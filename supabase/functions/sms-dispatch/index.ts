@@ -1,6 +1,6 @@
 // Envoi des SMS en file d'attente (sms_outbox). Appel : planificateur (pg_cron/pg_net ou Scheduled Trigger) avec en-tête x-sms-secret.
 // Secrets : SMS_DISPATCH_SECRET, SMS_PROVIDER (dryrun | http-json | …), + SMS_HTTP_URL/SMS_HTTP_AUTH/SMS_SENDER_ID pour http-json. Sans fournisseur : 503, aucun envoi.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { makeProvider, normalizePhone, canSend, retryDelayMs, shouldGiveUp } from "./lib.mjs";
 const J = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const eq = (a: string, b: string) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };

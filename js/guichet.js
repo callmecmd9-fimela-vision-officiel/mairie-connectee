@@ -1,5 +1,7 @@
 /* Guichet (espace mairie > Administration) : Dépôt au guichet, Caisse (espèces), Retrait du document.
    Circuit unifié des demandes (loi 2008-12, décret 2023-2161). Écritures : INSERT demandes (dépôt) + RPC encaisser_demande / retirer_demande.
+   Régie de recettes (P4, migration proposed/20261128131000_p4_regie_recettes.sql) : si l'agent est régisseur actif (D().regie_enc, chargé par rapprochement.js),
+   l'encaissement passe par la RPC encaisser_especes (reçu RE-AAAA-NNNNNN, plafond d'encaisse) et il peut déclarer un versement au comptable. Sinon : circuit inchangé.
    Prérequis SQL : 20261202001600 (num_suivi), 001700 (statuts), 001800 (encaissement), 001900 (retrait). Les demandes viennent de D().dem_pay (paiements-demandes.js). */
 (function () {
   const GR = { dep: ["secretariat", "agent"], cai: ["finances"], ret: ["secretariat", "agent", "finances"] },
@@ -44,6 +46,7 @@
     G = { tab: "", ok: "", err: "", recu: null, qurl: "", ret: null, busy: false, f: {}, rf: {} },
     gF = n => (+n || 0).toLocaleString("fr-FR") + " FCFA",
     gTabs = () => (S.sa ? [] : GT.filter(t => GR[t[0]].includes(S.pr))),
+    gMoi = () => (D().regie_enc || []).find(x => x.agent_id == S.uid && x.actif) || null,
     gV = id => {
       const e = $("#" + id);
       return e ? String(e.value || "").trim() : "";
@@ -91,16 +94,30 @@
 
   /* ---------- Caisse ---------- */
   const gCai = () => {
-    const L = (D().dem_pay || []).filter(x => x.statut == "a_payer");
-    return pn(
-      "Demandes à encaisser",
-      "coins",
-      L.map(x =>
-        rw(
-          `<b>${esc(x.num_suivi || x.numero)}</b> · ${esc(gF(x.montant_du || x.montant))}<div class="mut">${esc(x.objet || x.type || "Demande")} · ${esc(x.nom || "")}</div>`,
-          gBtn("enc", "Encaisser espèces", ` data-id="${esc(x.id)}"`)
-        )
-      ).join("") || emp("Aucune demande en attente de paiement.")
+    const L = (D().dem_pay || []).filter(x => x.statut == "a_payer"),
+      g = gMoi(),
+      reg = g
+        ? pn(
+            "Régie de recettes",
+            "coins",
+            rw(
+              `<b>Encaisse détenue : ${esc(gF(g.encaisse_detenue))} / ${esc(gF(g.plafond_encaisse))}</b><div class="mut">${esc(g.nb_recus_detenus)} reçu(s) espèces non encore confirmés par le comptable · à déclarer : ${esc(gF(g.a_declarer))}</div>`,
+              +g.a_declarer > 0 ? gBtn("vers", "Verser au comptable") : ""
+            ) + emp("Au-delà du plafond, l’encaissement est bloqué jusqu’à confirmation d’un versement par le comptable.")
+          )
+        : "";
+    return (
+      reg +
+      pn(
+        "Demandes à encaisser",
+        "coins",
+        L.map(x =>
+          rw(
+            `<b>${esc(x.num_suivi || x.numero)}</b> · ${esc(gF(x.montant_du || x.montant))}<div class="mut">${esc(x.objet || x.type || "Demande")} · ${esc(x.nom || "")}</div>`,
+            gBtn("enc", "Encaisser espèces", ` data-id="${esc(x.id)}"`)
+          )
+        ).join("") || emp("Aucune demande en attente de paiement.")
+      )
     );
   };
 
@@ -249,10 +266,14 @@
         .trim();
     if (!v) return;
     if (!/^[0-9]+$/.test(v) || +v <= 0) throw new Error("Montant invalide : saisissez un entier positif en FCFA.");
-    const ref = "REC-" + gYmd() + "-" + gId().slice(0, 8),
-      r = await sb.rpc("encaisser_demande", { p_id: x.id, p_montant: +v, p_source: "guichet", p_ref_recu: ref });
+    const reg = !!gMoi(),
+      ref = "REC-" + gYmd() + "-" + gId().slice(0, 8),
+      r = reg
+        ? await sb.rpc("encaisser_especes", { p_demande: x.id, p_montant: +v })
+        : await sb.rpc("encaisser_demande", { p_id: x.id, p_montant: +v, p_source: "guichet", p_ref_recu: ref });
     if (r.error) throw new Error(gErr(r.error, "Encaissement"));
-    const num = String(r.data || "");
+    const num = String((reg ? r.data && r.data.num_quittance : r.data) || ""),
+      recu = reg && r.data ? String(r.data.num_recu || "") : "";
     /* quittance.html résout la référence de paiement (reference_paiement), pas le numéro séquentiel */
     let pref = "";
     try {
@@ -267,12 +288,31 @@
     G.ok =
       "Encaissement enregistré : " +
       gF(+v) +
-      ". Quittance n° " +
+      ". " +
+      (recu ? "Reçu espèces n° " + recu + ". " : "") +
+      "Quittance n° " +
       num +
       (pref ? "." : ". Référence d’impression introuvable : consultez la quittance depuis les recettes.");
     G.qurl = pref ? "/quittance.html?ref=" + encodeURIComponent(pref) : "";
-    await gDone(["dem_pay", "paiements_taxes"]);
+    await gDone(["dem_pay", "paiements_taxes", "regie_enc"]);
     if (G.qurl) setTimeout(() => location.assign(G.qurl), 1500);
+  };
+  const gVers = async () => {
+    const g = gMoi();
+    if (!g || !(+g.a_declarer > 0)) return;
+    if (!confirm("Déclarer le versement de " + gF(g.a_declarer) + " en espèces au comptable ? Le comptable devra le confirmer.")) return;
+    const r = await sb.rpc("regie_declarer_versement");
+    if (r.error) throw new Error(gErr(r.error, "Versement"));
+    const d = r.data || {};
+    G.ok =
+      "Versement déclaré : bordereau " +
+      (d.num_bordereau || "") +
+      " · " +
+      gF(d.montant) +
+      " (" +
+      (d.nb_recus || 0) +
+      " reçu(s)). Remettez les espèces au comptable avec ce bordereau.";
+    await gDone(["regie_enc"]);
   };
   const gFind = async () => {
     const n = gV("gr_num").toUpperCase();
@@ -328,7 +368,7 @@
     const t = e.target && e.target.closest && e.target.closest("[data-gm]");
     if (!t || S.sa || !gTabs().length || G.busy) return;
     const m = t.dataset.gm,
-      allowed = { tab: 1, save: "dep", new: "dep", print: "dep", enc: "cai", find: "ret", do: "ret" }[m];
+      allowed = { tab: 1, save: "dep", new: "dep", print: "dep", enc: "cai", vers: "cai", find: "ret", do: "ret" }[m];
     if (!allowed || (allowed !== 1 && !GR[allowed].includes(S.pr))) return;
     G.err = "";
     try {
@@ -353,6 +393,10 @@
         G.ok = "";
         G.qurl = "";
         await gEnc(t.dataset.id);
+      } else if (m == "vers") {
+        G.ok = "";
+        G.qurl = "";
+        await gVers();
       } else if (m == "find") {
         G.ok = "";
         await gFind();

@@ -3,9 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.join(__dirname, "..");
-const migration = fs
-  .readFileSync(path.join(root, "supabase/migrations/20261119090000_ia_usage_atomic_reservations.sql"), "utf8")
-  .toLowerCase();
+const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261119090000_ia_usage_atomic_reservations.sql"), "utf8").toLowerCase();
 const handler = fs.readFileSync(path.join(root, "supabase/functions/ia-texte/index.ts"), "utf8");
 
 function body(name) {
@@ -35,10 +33,7 @@ assert.match(finalize, /greatest\(n\s*-\s*1,\s*0\)/);
 assert.match(finalize, /delete\s+from\s+private\.ia_usage_reservations/);
 
 assert.match(migration, /enable\s+row\s+level\s+security/);
-assert.match(
-  migration,
-  /revoke\s+all\s+on\s+table\s+private\.ia_usage_reservations\s+from\s+public,\s*anon,\s*authenticated,\s*service_role/
-);
+assert.match(migration, /revoke\s+all\s+on\s+table\s+private\.ia_usage_reservations\s+from\s+public,\s*anon,\s*authenticated,\s*service_role/);
 assert.match(migration, /revoke\s+all\s+on\s+function\s+public\.ia_usage_reserver[\s\S]*?from\s+public,\s*anon,\s*authenticated/);
 assert.match(migration, /grant\s+execute\s+on\s+function\s+public\.ia_usage_reserver[\s\S]*?to\s+service_role/);
 assert.match(migration.trimEnd(), /commit;$/);

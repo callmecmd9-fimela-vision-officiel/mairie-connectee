@@ -15,8 +15,7 @@ const P = sandbox.MdpPolicy;
 assert.equal(P.MAX_JOURS, 30);
 assert.equal(P.ALERTE_JOURS, 7);
 
-const DAY = 86400000,
-  t0 = Date.parse("2026-11-01T08:00:00Z");
+const DAY = 86400000, t0 = Date.parse("2026-11-01T08:00:00Z");
 const at = d => P.statut("2026-11-01T08:00:00Z", t0 + d * DAY);
 assert.deepEqual({ ...at(0) }, { jours_ecoules: 0, jours_restants: 30, expire: false, alerte: false });
 assert.equal(at(22).alerte, false, "pas d'alerte avant J-7");
@@ -38,8 +37,7 @@ assert.equal(P.validerMdp("Motdepasse2026", "Motdepasse2026"), "");
 assert.match(P.traduire("New password should be different from the old password."), /différent de l’ancien/);
 
 // 3) Migration : état tenu par la base, jamais de mot de passe lisible, droits fermés
-const sqlBrut = read("supabase/migrations/20261123090000_politique_mot_de_passe_30_jours.sql"),
-  sql = sqlBrut.replace(/--.*$/gm, "");
+const sqlBrut = read("supabase/migrations/20261123090000_politique_mot_de_passe_30_jours.sql"), sql = sqlBrut.replace(/--.*$/gm, "");
 assert.match(sql, /create trigger mdp_trace_changement[\s\S]*after update of encrypted_password on auth\.users/i);
 assert.match(sql, /old\.encrypted_password is distinct from new\.encrypted_password/i);
 assert.match(sql, /enable row level security/i);
@@ -53,14 +51,9 @@ assert.equal((sql.match(/set search_path = ''/g) || []).length, securityDefiners
 assert.doesNotMatch(sql, /encrypted_password\s*,|select[^;]*encrypted_password/i, "le hash n'est jamais lu ni exposé");
 
 // 4) Câblage : chargé après le client Supabase sur les deux espaces authentifiés, jamais sur le portail citoyen
-const mairie = read("mairie.html"),
-  saas = read("saas.html");
-for (const [name, html, client] of [
-  ["mairie.html", mairie, "/js/core.js"],
-  ["saas.html", saas, "/js/saas.js"]
-]) {
-  const i = html.indexOf("/js/mdp-policy.js"),
-    j = html.indexOf(client);
+const mairie = read("mairie.html"), saas = read("saas.html");
+for (const [name, html, client] of [["mairie.html", mairie, "/js/core.js"], ["saas.html", saas, "/js/saas.js"]]) {
+  const i = html.indexOf("/js/mdp-policy.js"), j = html.indexOf(client);
   assert.ok(i > 0 && j > 0 && i > j, `${name} : mdp-policy.js doit être chargé après ${client}`);
 }
 assert.doesNotMatch(read("index.html"), /mdp-policy/);

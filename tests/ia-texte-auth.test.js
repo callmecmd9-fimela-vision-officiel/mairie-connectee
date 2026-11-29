@@ -4,48 +4,36 @@ const assert = require("node:assert/strict");
   const { authorizeIaUser } = await import("../supabase/functions/ia-texte/authz.mjs");
   let failures = 0;
   const test = async (name, fn) => {
-    try {
-      await fn();
-      console.log("OK  ", name);
-    } catch (error) {
-      failures++;
-      console.error("FAIL", name, error);
-    }
+    try { await fn(); console.log("OK  ", name); }
+    catch (error) { failures++; console.error("FAIL", name, error); }
   };
 
-  function setup({
-    user = { id: "u1", is_anonymous: false },
-    authError = null,
+  function setup({ user = { id: "u1", is_anonymous: false }, authError = null,
     profile = { role: "maire", commune_id: "c1", actif: true },
-    commune = { id: "c1", nom: "Fimela", statut: "actif" },
-    gate = false,
-    gateError = null
-  } = {}) {
+    commune = { id: "c1", nom: "Fimela", statut: "actif" }, gate = false, gateError = null } = {}) {
     const queries = [];
     const rpcCalls = [];
     const caller = {
       auth: { getUser: async () => ({ data: { user }, error: authError }) },
-      rpc: async name => {
+      rpc: async (name) => {
         rpcCalls.push(name);
         return { data: gate, error: gateError };
-      }
+      },
     };
     const admin = {
       from(table) {
         const q = {
-          select() {
-            return q;
-          },
-          eq() {
-            return q;
-          },
+          select() { return q; },
+          eq() { return q; },
           async maybeSingle() {
             queries.push(table);
-            return table === "profiles" ? { data: profile, error: null } : { data: commune, error: null };
-          }
+            return table === "profiles"
+              ? { data: profile, error: null }
+              : { data: commune, error: null };
+          },
         };
         return q;
-      }
+      },
     };
     return { caller, admin, queries, rpcCalls };
   }
@@ -95,7 +83,7 @@ const assert = require("node:assert/strict");
     const x = setup({
       profile: { role: "super_admin", commune_id: null, actif: true },
       gate: true,
-      gateError: new Error("RPC refusée")
+      gateError: new Error("RPC refusée"),
     });
     const r = await authorizeIaUser({ ...x, communeSlug: "fimela" });
     assert.equal(r.ok, false);
@@ -107,7 +95,7 @@ const assert = require("node:assert/strict");
     const x = setup({
       profile: { role: "super_admin", commune_id: null, actif: true },
       gate: true,
-      commune: { id: "c2", nom: "Commune cible", statut: "actif" }
+      commune: { id: "c2", nom: "Commune cible", statut: "actif" },
     });
     const r = await authorizeIaUser({ ...x, communeSlug: "commune-cible" });
     assert.equal(r.ok, true);
@@ -136,7 +124,7 @@ const assert = require("node:assert/strict");
     const x = setup({
       profile: { role: "super_admin", commune_id: null, actif: true },
       gate: true,
-      commune: { id: "c2", nom: "Commune suspendue", statut: "suspendu" }
+      commune: { id: "c2", nom: "Commune suspendue", statut: "suspendu" },
     });
     const r = await authorizeIaUser({ ...x, communeSlug: "commune-suspendue" });
     assert.equal(r.ok, false);

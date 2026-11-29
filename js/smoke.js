@@ -31,7 +31,7 @@ ok('sw.js syntaxe',()=>{new vm.Script(fs.readFileSync(path.join(R,'sw.js'),'utf8
 setTimeout(()=>{},0);
 ok('sw: réseau puis cache hors-ligne',()=>{const ls={},store={};let online=true;
  const sc={location:{origin:'https://x'},URL,Response:{error:()=>'ERR'},caches:{keys:async()=>[],delete:async()=>1,open:async()=>({put:async(r,c)=>{store[r.url]=c}}),match:async r=>store[r.url||r]},
- fetch:async r=>{if(!online)throw 0;return{ok:true,type:'basic',clone:()=>'CLONE',url:r.url}},skipWaiting(){},clients:{claim(){}},addEventListener:(n,f)=>ls[n]=f};
+ fetch:async r=>{if(!online)throw 0;return{ok:true,type:'basic',clone:()=>'CLONE',url:r.url}},skipWaiting(){},setTimeout,clearTimeout,Headers,clients:{claim(){}},addEventListener:(n,f)=>ls[n]=f};
  sc.self=sc;vm.runInNewContext(fs.readFileSync(path.join(R,'sw.js'),'utf8'),sc);let out;const ev=(url,m='GET',mode='no-cors')=>{out=undefined;ls.fetch({request:{url,method:m,mode},respondWith:p=>out=p});return out};
  return ev('https://x/js/core.js').then(()=>{online=false;return ev('https://x/js/core.js')}).then(r=>{if(r!=='CLONE')throw new Error('cache KO '+r);return ev('https://x/zz','GET','navigate')}).then(r=>{if(r!=='ERR'&&r!==undefined)throw new Error('nav '+r);if(ev('https://aiqegpijisspankpkwfj.supabase.co/rest','GET')!==undefined)throw new Error('cross-origin intercepté');if(ev('https://x/api','POST')!==undefined)throw new Error('POST intercepté');0})});
 setTimeout(()=>{console.log(fail?'ECHECS: '+fail:'TOUS OK');process.exit(fail?1:0)},300);

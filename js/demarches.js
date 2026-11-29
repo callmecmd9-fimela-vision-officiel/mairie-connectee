@@ -271,7 +271,7 @@ const lienc = () => {
   if (!window.qrcode && !LC.t) {
     LC.t = 1;
     const s = document.createElement("script");
-    s.src = "/js/qr.js";
+    s.src = "/js/qr.js?v=d8ce08e279";
     s.onload = () => render();
     s.onerror = () => {
       LC.e = 1;
