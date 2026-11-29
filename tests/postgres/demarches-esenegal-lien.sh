@@ -9,6 +9,9 @@ do $r$ begin
   if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
 end $r$;
+drop schema if exists public cascade; drop schema if exists private cascade; drop schema if exists auth cascade;
+create schema public;
+grant usage on schema public to public;
 create table public.communes (id uuid primary key, slug text, statut text);
 create table public.demarches (id uuid primary key default gen_random_uuid(), commune_id uuid not null references public.communes(id), type text, titre text, description text, pieces text, conditions text, delai text, autorite text, famille text, service text, frais text, retrait text, modele text, statut text not null default 'actif', actif boolean default true);
 insert into public.communes values ('c0000000-0000-4000-8000-00000000000a', 'fimela', 'actif');
