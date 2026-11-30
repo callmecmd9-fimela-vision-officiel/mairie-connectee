@@ -1,6 +1,6 @@
 name: Sauvegarde chiffrée de la base (Supabase Free)
 
-# La formule Free ne fournit pas de sauvegarde exploitable : ce workflow en produit une, chiffrée, chaque semaine.
+# La formule Free ne fournit pas de sauvegarde exploitable : ce workflow en produit une, chiffrée, chaque nuit.
 # Lecture seule sur la base (pg_dump). Secrets à créer dans GitHub (Settings > Secrets and variables > Actions) :
 #   SUPABASE_DB_URL     chaîne de connexion « Session pooler » (Supabase > Connect), rôle en lecture suffisante
 #   BACKUP_PASSPHRASE   phrase secrète longue ; sans elle la sauvegarde est illisible — la conserver ailleurs (gestionnaire de mots de passe)
@@ -8,13 +8,15 @@ name: Sauvegarde chiffrée de la base (Supabase Free)
 #   SUPABASE_SERVICE_ROLE_KEY    clé service_role (lecture des objets Storage via l'API REST ; ne jamais l'exposer côté navigateur)
 # Les fichiers du Storage (tous les buckets, y compris privés) sont sauvegardés via l'API REST (curl), sans identifiants S3,
 # puis archivés et chiffrés comme le dump SQL. Voir docs/SAUVEGARDE.md (restauration).
+# En cas d'échec, un ticket « ALERTE » est ouvert automatiquement (GitHub envoie un e-mail) ; il est fermé au prochain succès.
 on:
   schedule:
-    - cron: '17 3 * * 0'
+    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   dump:
@@ -111,3 +113,39 @@ jobs:
             fimela-*.sha256
           retention-days: 30
           if-no-files-found: error
+      - name: Alerte en cas d'échec (ticket GitHub)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          titre="ALERTE : sauvegarde nocturne en échec"
+          gh label create alerte-prod --color B60205 --description "Alerte automatique de production" --force || true
+          printf '%s\n' \
+            "La sauvegarde chiffrée n'a pas abouti ($(date -u '+%d/%m/%Y %H:%M') UTC)." \
+            "" \
+            "Journal de l'exécution : ${RUN_URL}" \
+            "" \
+            "À faire : ouvrir le journal, corriger la cause, puis relancer (Actions > Sauvegarde chiffrée > Run workflow)." \
+            "Causes fréquentes : mot de passe de base changé (SUPABASE_DB_URL), projet Supabase en pause, secret supprimé." \
+            > corps.md
+          n=$(gh issue list --state open --label alerte-prod --search "\"${titre}\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file corps.md
+          else
+            gh issue create --title "$titre" --label alerte-prod --body-file corps.md
+          fi
+      - name: Rétablissement (fermer le ticket d'alerte)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          titre="ALERTE : sauvegarde nocturne en échec"
+          n=$(gh issue list --state open --label alerte-prod --search "\"${titre}\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue close "$n" --comment "Sauvegarde rétablie ($(date -u '+%d/%m/%Y %H:%M') UTC)."
+          fi
