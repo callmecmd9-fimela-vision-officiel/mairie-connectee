@@ -292,6 +292,27 @@ const lst = () => {
     `<div class="sa-ac" data-sty="justify-content:center;margin-top:10px">${tg("Précédent", "", "pg", 'data-n="-1"')}<span class="mut">Page ${S.pg + 1} / ${np} · ${L.length} résultat(s)</span>${tg("Suivant", "", "pg", 'data-n="1"')}</div>`
   );
 };
+const PU_PHRASE = "SUPPRIMER LES DONNEES DE TEST";
+const purgePanel = () => {
+  const titre = "Préproduction : purge des données de test",
+    ff = (S.ff || []).find(f => f.code == "purge_donnees_test"),
+    p = S.pu,
+    intro = `<p class="mut">Supprime les données de fonctionnement de toutes les mairies : demandes, paiements, signalements, rendez-vous, courriers, conseil, état civil, journaux d’audit, fichiers déposés et comptes citoyens de test. Les compteurs et numéros repartent de 1. <b>Conservé :</b> mairies, abonnements, comptes administrateurs et agents, organigramme, démarches, tarifs et paramètres. <b>Irréversible : faites une sauvegarde avant.</b></p>`;
+  if (!ff) return pn(titre, intro + `<p class="mut">Fonction non installée sur cette base : la migration de la purge n’a pas encore été appliquée.</p>`);
+  if (ff.suspendue)
+    return pn(titre, intro + `<p class="mut">Verrouillée. Pour la débloquer, activez « Purge des données de test » dans « Fonctionnalités nationales » ci-dessus, puis enregistrez. Suspendez-la de nouveau avant l’ouverture au public.</p>`);
+  if (!p)
+    return pn(titre, intro + `<div class="sa-ac"><button class="bt" data-a="pu_apercu">Simuler la purge (rien n’est supprimé)</button></div>`);
+  const d = p.d || {},
+    lignes = (d.tables || []).filter(t => t.lignes > 0),
+    fich = (d.fichiers || []).reduce((n, f) => n + (+f.fichiers || 0), 0);
+  return pn(
+    "Purge : confirmation",
+    `<p><b>${+d.total || 0}</b> ligne(s) dans ${lignes.length} table(s), <b>${fich}</b> fichier(s) et <b>${+d.citoyens || 0}</b> compte(s) citoyen(s) seront supprimés définitivement.</p>` +
+      (lignes.length ? `<ul class="mut">${lignes.map(t => `<li>${esc(t.table)} : ${+t.lignes}</li>`).join("")}</ul>` : "") +
+      `<div class="fr">${inp("pu_ph", "Saisissez « " + PU_PHRASE + " » pour confirmer", p.ph || "", "text", 'autocomplete="off"')}${inp("pu_pw", "Votre mot de passe", "", "password", 'autocomplete="current-password"')}</div><div class="sa-ac">${tg("Annuler", "", "pu_non")}<button class="bt" data-sty="background:#B91C1C" data-a="pu_ok">Supprimer définitivement</button></div>`
+  );
+};
 const V = {
   dash: () => {
     const s = S.d,
@@ -549,7 +570,8 @@ const V = {
             ).join("") +
             `<div class="sa-ac"><button class="bt" data-a="msave">Enregistrer les modules</button></div><p class="mut">Un module désactivé disparaît de l’espace mairie pour tous ses utilisateurs.</p>`
           : em("Choisissez une mairie."))
-    ),
+    ) +
+    purgePanel(),
   audit: () =>
     pn(
       "Journal d’audit plateforme (100 derniers)",
@@ -628,6 +650,7 @@ const A = {
     S.d = {};
     S.m = [];
     S.au = [];
+    S.pu = null;
     S.err = "";
   },
   async go(t) {
@@ -717,6 +740,23 @@ const A = {
     S.dlp = null;
     await loadAll();
     S.ok = m.nom + " supprimée définitivement.";
+  },
+  async pu_apercu() {
+    S.pu = { d: await edge({ action: "purge_apercu" }), ph: "" };
+  },
+  async pu_non() {
+    S.pu = null;
+  },
+  async pu_ok() {
+    const ph = g("pu_ph"),
+      pw = ($("#pu_pw") || {}).value || "";
+    S.pu.ph = ph;
+    if (ph !== PU_PHRASE) throw new Error("Saisissez exactement la phrase de confirmation.");
+    if (!pw) throw new Error("Saisissez votre mot de passe.");
+    const r = await edge({ action: "purge_executer", confirmation: ph, mot_de_passe: pw });
+    S.pu = null;
+    await loadAll();
+    S.ok = "Purge terminée : " + (+r.total || 0) + " ligne(s), " + (r.fichiers || []).reduce((n, f) => n + (+f.supprimes || 0), 0) + " fichier(s) et " + (+r.comptes_supprimes || 0) + " compte(s) citoyen(s) supprimés." + (+r.comptes_echecs ? " " + r.comptes_echecs + " compte(s) à supprimer manuellement." : "");
   },
   async edm(t) {
     S.em = t.dataset.id;

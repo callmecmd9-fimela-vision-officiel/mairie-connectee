@@ -84,6 +84,8 @@ jobs:
         run: bash tests/postgres/demarches-esenegal-lien.sh
       - name: PostgreSQL 17 — comptable, rapprochement de caisse (gardes)
         run: bash tests/postgres/comptable-rapprochement-integration.sh
+      - name: PostgreSQL 17 — purge des données de test (droits, verrou, gardes, compteurs, mot de passe)
+        run: bash tests/postgres/purge-donnees-test-integration.sh
 
   browser-ui:
     name: Navigateur (Playwright) — Super Admin et Admin mairie
