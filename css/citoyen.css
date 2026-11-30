@@ -260,3 +260,10 @@ label{display:block;font:700 13px 'Nunito Sans',system-ui,sans-serif;color:var(-
 .lgs{display:flex;gap:4px;flex:0 0 auto}.lgs button{min-height:44px;padding:0 10px;font-size:14px}
 @media(max-width:480px){.lgs button{padding:0 8px;font-size:13px}}
 a.bo{display:inline-flex;align-items:center;text-decoration:none}
+
+/* ---- En-tête mobile : langues et Mon espace passent dans le menu déroulant ---- */
+@media(max-width:999px){.hdr>.lgs,.hdr>.tm{display:none}}
+.mnx{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 6px 4px}
+.mnx .lgs{display:flex;gap:8px}
+.mnx .mtm{min-height:46px;padding:0 18px;border-radius:99px;box-shadow:0 3px 10px rgba(11,79,42,.25)}
+@media(min-width:1000px){.mnx{display:none}}
