@@ -1025,7 +1025,7 @@ const NAVL = [
 ];
 const navb = c => NAVL.map(n => `<button class="${c}" data-a="goto" data-t="${n[0]}">${n[1]}</button>`).join("") + `<button class="${c}" data-a="mtx">Mes Taxes</button>`;
 const head = () =>
-  `<header class="tp" id="top"><a class="sk" href="#mc">${tr("u_aller_au_contenu")}</a><div class="in hdr">${logo()}<div class="hn"><b class="tn"><small>${tr("x_commune_de")}</small> ${esc(cnm())}</b><i class="ts">${esc(S.info.slogan || tr("v_votre_mairie_a_votre"))}</i></div><nav class="nv" aria-label="${tr("u_menu_principal")}">${navb("nl")}</nav>${langSel()}<button class="bt tm" data-a="esp">${btl()}</button><button class="mb" data-a="mnu" aria-label="${tr("u_menu")}" aria-expanded="${S.menu ? "true" : "false"}" aria-controls="mnav">${ic(S.menu ? "x" : "menu", 26)}</button></div>${S.menu ? `<nav id="mnav" class="mnv" aria-label="${tr("u_menu_principal")}">${navb("ml")}</nav>` : ""}</header>`;
+  `<header class="tp" id="top"><a class="sk" href="#mc">${tr("u_aller_au_contenu")}</a><div class="in hdr">${logo()}<div class="hn"><b class="tn"><small>${tr("x_commune_de")}</small> ${esc(cnm())}</b><i class="ts">${esc(S.info.slogan || tr("v_votre_mairie_a_votre"))}</i></div><nav class="nv" aria-label="${tr("u_menu_principal")}">${navb("nl")}</nav>${langSel()}<button class="bt tm" data-a="esp">${btl()}</button><button class="mb" data-a="mnu" aria-label="${tr("u_menu")}" aria-expanded="${S.menu ? "true" : "false"}" aria-controls="mnav">${ic(S.menu ? "x" : "menu", 26)}</button></div>${S.menu ? `<nav id="mnav" class="mnv" aria-label="${tr("u_menu_principal")}">${navb("ml")}<div class="mnx">${langSel()}<button class="bt mtm" data-a="esp">${btl()}</button></div></nav>` : ""}</header>`;
 const bnP = () => {
   const u = bnUrl();
   return u
