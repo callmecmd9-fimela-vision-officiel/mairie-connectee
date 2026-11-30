@@ -3,6 +3,24 @@ const ORIGIN=Deno.env.get("ALLOWED_ORIGIN")??"",SITE=Deno.env.get("SITE_URL")??O
 const cors={"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"authorization, content-type, apikey, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
 const J=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 const clean=(v:unknown,max=200)=>String(v??"").trim().slice(0,max);
+// Purge des données de test (préproduction) : phrase à saisir et fichiers déposés à vider (miroir de public.purger_donnees_test).
+const PURGE_PHRASE="SUPPRIMER LES DONNEES DE TEST",PURGE_BUCKETS=["pieces","signalements-photos","documents-delivres","archives"];
+// deno-lint-ignore no-explicit-any
+async function viderBucket(admin:any,bucket:string,prefix=""):Promise<number>{
+ let n=0;
+ for(let i=0;i<200;i++){
+  const {data,error}=await admin.storage.from(bucket).list(prefix,{limit:100});
+  if(error||!data||!data.length)break;
+  // deno-lint-ignore no-explicit-any
+  const fichiers=data.filter((x:any)=>x.id).map((x:any)=>prefix?prefix+"/"+x.name:x.name);
+  // deno-lint-ignore no-explicit-any
+  const dossiers=data.filter((x:any)=>!x.id).map((x:any)=>x.name);
+  for(const d of dossiers)n+=await viderBucket(admin,bucket,prefix?prefix+"/"+d:d);
+  if(fichiers.length){const r=await admin.storage.from(bucket).remove(fichiers);if(r.error)break;n+=fichiers.length}
+  if(!fichiers.length&&!dossiers.length)break;
+ }
+ return n;
+}
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
  if(!ORIGIN||req.headers.get("origin")!==ORIGIN)return J({error:"Origine refusée ou ALLOWED_ORIGIN non configuré"},403);
@@ -52,6 +70,25 @@ Deno.serve(async(req)=>{
    await admin.rpc("_revoquer_sessions",{p_user:String(commune.admin_principal)});
    await admin.from("platform_audit").insert({admin_id:authData.user.id,action:"admin_mdp_reset_requested",commune_id:communeId});
    return J({ok:true,reset_email_sent:true});
+  }
+  if(b.action==="purge_apercu"){
+   // Simulation : aucune suppression. Réservé aux administrateurs plateforme (AAL2) et à l'interrupteur « purge_donnees_test ».
+   const r=await admin.rpc("purger_donnees_test",{p_admin:authData.user.id,p_execute:false});
+   if(r.error)return J({error:r.error.message},r.error.code==="42501"?403:400);
+   return J({...r.data,citoyens:(r.data?.citoyens??[]).length});
+  }
+  if(b.action==="purge_executer"){
+   // Phrase exacte + mot de passe vérifié côté serveur (5 essais / 15 min) avant toute suppression.
+   if(clean(b.confirmation,60)!==PURGE_PHRASE)return J({error:"Phrase de confirmation incorrecte"},400);
+   const mdp=String(b.mot_de_passe??"").slice(0,200);if(!mdp)return J({error:"Mot de passe obligatoire"},400);
+   const v=await admin.rpc("purge_verifier_mdp",{p_admin:authData.user.id,p_mdp:mdp});
+   if(v.error)return J({error:v.error.message},v.error.code==="54000"?429:403);
+   if(v.data!==true){await admin.from("platform_audit").insert({admin_id:authData.user.id,email:authData.user.email??null,action:"purge_mdp_refuse"});return J({error:"Mot de passe incorrect"},403)}
+   const p=await admin.rpc("purger_donnees_test",{p_admin:authData.user.id,p_execute:true});
+   if(p.error)return J({error:p.error.message},p.error.code==="42501"?403:400);
+   const fichiers=[];for(const bucket of PURGE_BUCKETS)fichiers.push({bucket,supprimes:await viderBucket(admin,bucket)});
+   let comptes=0,echecs=0;for(const id of (p.data?.citoyens??[])){const d=await admin.auth.admin.deleteUser(String(id));if(d.error)echecs++;else comptes++}
+   return J({ok:true,total:p.data?.total??0,tables:(p.data?.tables??[]).length,fichiers,comptes_supprimes:comptes,comptes_echecs:echecs});
   }
   return J({error:"Action inconnue"},400);
  }catch(e){return J({error:e instanceof Error?e.message:"Erreur serveur"},500)}
