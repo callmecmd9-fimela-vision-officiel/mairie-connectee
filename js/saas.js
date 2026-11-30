@@ -26,7 +26,9 @@ const AL = {
   facture_annuler: "Facture annulée",
   paiement: "Paiement enregistré",
   relances: "Impayés mis à jour",
-  modules_maj: "Modules modifiés"
+  modules_maj: "Modules modifiés",
+  paiement_en_ligne_on: "Paiement en ligne activé",
+  paiement_en_ligne_off: "Paiement en ligne désactivé"
 };
 const NAV = [
     ["dash", "Tableau de bord", "dash", "Tableau", "Vue d’ensemble de la plateforme"],
@@ -212,6 +214,11 @@ async function loadAll() {
   } catch (e) {
     S.ff = [];
   }
+  try {
+    S.pc = (await rpc("saas_paiements_communes")) || [];
+  } catch (e) {
+    S.pc = null;
+  }
   S.d = a;
   S.m = b;
   S.pl = c.data || [];
@@ -322,6 +329,33 @@ const purgePanel = () => {
     `<p><b>${+d.total || 0}</b> ligne(s) dans ${lignes.length} table(s), <b>${fich}</b> fichier(s) et <b>${+d.citoyens || 0}</b> compte(s) citoyen(s) seront supprimés définitivement.</p>` +
       (lignes.length ? `<ul class="mut">${lignes.map(t => `<li>${esc(t.table)} : ${+t.lignes}</li>`).join("")}</ul>` : "") +
       `<div class="fr">${inp("pu_ph", "Saisissez « " + PU_PHRASE + " » pour confirmer", p.ph || "", "text", 'autocomplete="off"')}${inp("pu_pw", "Votre mot de passe", "", "password", 'autocomplete="current-password"')}</div><div class="sa-ac">${tg("Annuler", "", "pu_non")}<button class="bt" data-sty="background:#B91C1C" data-a="pu_ok">Supprimer définitivement</button></div>`
+  );
+};
+const paiementPanel = () => {
+  const titre = "Paiement en ligne par mairie",
+    intro = `<p class="mut">Le paiement en ligne est facultatif : une mairie qui ne l’utilise pas reste sur « Payer au guichet ». Seul l’état actif/inactif se change ici ; les clés et le mode (test ou production) se configurent côté serveur (docs/PAIEMENT_MOBILE.md).</p>`;
+  if (S.pc === null)
+    return pn(
+      titre,
+      intro + `<p class="mut">Fonction non installée sur cette base : la migration de l’interrupteur n’a pas encore été appliquée.</p>`
+    );
+  if (!(S.pc || []).length) return pn(titre, intro + em("Aucune mairie."));
+  return pn(
+    titre,
+    intro +
+      S.pc
+        .map((x, i) =>
+          !x.fournisseur
+            ? rw(
+                `<b>${esc(x.commune_nom)}</b> <span class="mut">/${esc(x.commune_slug)}</span><div class="sub">Aucun paiement en ligne configuré (guichet uniquement).</div>`,
+                tg("Non utilisé", "")
+              )
+            : rw(
+                `<b>${esc(x.commune_nom)}</b> <span class="mut">/${esc(x.commune_slug)}</span><div class="sub">${x.fournisseur == "wave" ? "Wave" : x.fournisseur == "orange_money" ? "Orange Money" : esc(x.fournisseur)} · ${x.mode == "production" ? "Production (vrais paiements)" : "Mode test (paiements simulés)"}</div>`,
+                `<div class="ra">${tg(x.actif ? "Actif" : "Désactivé", x.actif ? "ok" : "rd")}<div class="sa-ac">${tg(x.actif ? "Désactiver" : "Activer", x.actif ? "rd" : "ok", "pc_toggle", `data-i="${i}"`)}</div></div>`
+              )
+        )
+        .join("")
   );
 };
 const V = {
@@ -582,6 +616,7 @@ const V = {
             `<div class="sa-ac"><button class="bt" data-a="msave">Enregistrer les modules</button></div><p class="mut">Un module désactivé disparaît de l’espace mairie pour tous ses utilisateurs.</p>`
           : em("Choisissez une mairie."))
     ) +
+    paiementPanel() +
     purgePanel(),
   audit: () =>
     pn(
@@ -943,6 +978,20 @@ const A = {
     await rpc("saas_modules_set", { p_commune: S.mc, p_modules: o });
     S.mm = o;
     S.ok = "Modules enregistrés.";
+  },
+  async pc_toggle(t) {
+    const x = (S.pc || [])[+t.dataset.i];
+    if (!x) throw new Error("Configuration introuvable.");
+    const on = !x.actif;
+    const msg = on
+      ? x.mode == "production"
+        ? "Activer le paiement EN PRODUCTION pour " + x.commune_nom + " ? De vrais paiements seront acceptés."
+        : "Activer le paiement en mode test pour " + x.commune_nom + " ?"
+      : "Désactiver le paiement en ligne pour " + x.commune_nom + " ? Les citoyens ne pourront plus payer qu’au guichet.";
+    if (!confirm(msg)) return;
+    await rpc("saas_paiement_set", { p_commune: x.commune_id, p_fournisseur: x.fournisseur, p_actif: on });
+    await loadAll();
+    S.ok = "Paiement en ligne " + (on ? "activé" : "désactivé") + " pour " + x.commune_nom + ".";
   },
   async dir() {
     S.sd = -S.sd;
