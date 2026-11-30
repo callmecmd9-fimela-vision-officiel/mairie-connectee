@@ -1,0 +1,82 @@
+name: Surveillance de santé (production)
+
+# Interroge toutes les heures la fonction publique sante() (voir status.html et js/status.js).
+# Si l'application ne répond pas après 3 essais, un ticket « ALERTE » est ouvert (GitHub envoie un e-mail) ;
+# il est fermé automatiquement au premier retour à la normale.
+# Secrets (Settings > Secrets and variables > Actions) :
+#   SUPABASE_URL        https://<ref>.supabase.co (déjà créé pour la sauvegarde)
+#   SUPABASE_ANON_KEY   clé publique « publishable » (anon) du projet : Supabase > Settings > API Keys
+# Effet secondaire utile : une requête régulière évite la mise en pause d'un projet gratuit inactif.
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: sante-surveillance
+  cancel-in-progress: false
+
+jobs:
+  sante:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Vérifier les secrets
+        run: |
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
+            echo "::error::Secrets SUPABASE_URL et SUPABASE_ANON_KEY requis (voir docs/SAUVEGARDE.md, section Surveillance)"; exit 1
+          fi
+      - name: Interroger sante() (3 essais)
+        id: sante
+        run: |
+          set -uo pipefail
+          ok=0; code=000
+          for i in 1 2 3; do
+            code=$(curl -sS -m 20 -o rep.json -w '%{http_code}' -X POST "${SUPABASE_URL%/}/rest/v1/rpc/sante" \
+              -H "apikey: ${SUPABASE_ANON_KEY}" -H "Content-Type: application/json" -d '{}') || code=000
+            if [ "$code" = "200" ] && jq -e '.ok == true' rep.json >/dev/null 2>&1; then ok=1; break; fi
+            echo "Essai $i : HTTP $code"
+            [ "$i" -lt 3 ] && sleep 20
+          done
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ "$ok" = "1" ] && echo "Application en bonne santé." || echo "::warning::sante() ne répond pas correctement (HTTP $code)"
+      - name: Panne détectée (ouvrir ou mettre à jour le ticket)
+        if: steps.sante.outputs.ok != '1'
+        run: |
+          set -euo pipefail
+          titre="ALERTE : l'application ne répond pas"
+          gh label create alerte-prod --color B60205 --description "Alerte automatique de production" --force || true
+          printf '%s\n' \
+            "Le contrôle de santé a échoué 3 fois de suite ($(date -u '+%d/%m/%Y %H:%M') UTC, dernier code HTTP : ${{ steps.sante.outputs.code }})." \
+            "" \
+            "Journal de l'exécution : ${RUN_URL}" \
+            "" \
+            "À vérifier : Supabase (projet en pause ? incident ?), page https://status.supabase.com, puis status.html." \
+            > corps.md
+          n=$(gh issue list --state open --label alerte-prod --search "\"${titre}\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file corps.md
+          else
+            gh issue create --title "$titre" --label alerte-prod --body-file corps.md
+          fi
+          exit 1
+      - name: Rétablissement (fermer le ticket d'alerte)
+        if: steps.sante.outputs.ok == '1'
+        run: |
+          set -euo pipefail
+          titre="ALERTE : l'application ne répond pas"
+          n=$(gh issue list --state open --label alerte-prod --search "\"${titre}\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue close "$n" --comment "Application de nouveau en bonne santé ($(date -u '+%d/%m/%Y %H:%M') UTC)."
+          fi

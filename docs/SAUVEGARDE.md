@@ -12,17 +12,28 @@
 
 - Chiffrement : AES-256 (gpg, phrase `BACKUP_PASSPHRASE`) pour la base **et** le Storage.
 - Les fichiers du Storage sont récupérés via l'API REST de Supabase (`curl`), sans identifiants S3.
-- Fréquence : chaque dimanche 03:17 UTC, ou à la demande (Actions > Sauvegarde chiffrée > Run workflow).
+- Fréquence : **chaque nuit à 03:17 UTC**, ou à la demande (Actions > Sauvegarde chiffrée > Run workflow).
 - Conservation : 30 jours en artefact `fimela-db-backup` (le dépôt doit être **privé**). Télécharger régulièrement une copie hors GitHub.
 - Secrets à créer (Settings > Secrets and variables > Actions) : `SUPABASE_DB_URL` (Session pooler), `BACKUP_PASSPHRASE`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Garder la phrase secrète dans un gestionnaire de mots de passe : perdue, les sauvegardes sont inutilisables.
 - Lecture seule : aucune écriture en production.
+- Alerte : si la sauvegarde échoue, un ticket « ALERTE : sauvegarde nocturne en échec » (étiquette `alerte-prod`) est ouvert automatiquement ; il est fermé au prochain succès.
 - Limite : la définition des buckets (public/privé, taille max, types MIME) n'est pas dans l'archive ; elle vient des migrations `supabase/migrations/`.
+
+## Surveillance et alertes
+
+Le workflow `.github/workflows/sante-surveillance.yml` appelle chaque heure la fonction publique `sante()` (la même que la page `status.html`). Après 3 essais sans réponse correcte, il ouvre un ticket « ALERTE : l'application ne répond pas » ; il le ferme dès que l'application répond de nouveau.
+
+- Secrets : `SUPABASE_URL` (déjà créé) et `SUPABASE_ANON_KEY` (clé publique « publishable » : Supabase > Settings > API Keys). Cette clé est publique par conception, elle est présente dans le site.
+- Pour recevoir un **e-mail**, activer les notifications : GitHub > le dépôt > Watch > Custom > cocher **Issues**. Vérifier aussi que les notifications par e-mail sont activées dans les réglages du compte GitHub.
+- Le ticket est le signal ; pour un signal plus rapide (SMS, WhatsApp), brancher en complément un service de surveillance gratuit sur `status.html` (contrôle toutes les 5 minutes).
+- Effet utile : une requête régulière évite la mise en pause d'un projet Supabase gratuit resté inactif.
+- Consommation : environ 720 minutes de GitHub Actions par mois pour la surveillance, plus 60 à 150 pour la sauvegarde nocturne. Le quota gratuit d'un dépôt privé est de 2 000 minutes par mois : surveiller l'onglet Settings > Billing.
 
 ## Objectifs de reprise
 
 | Objectif | Valeur | Justification |
 |---|---|---|
-| **RPO** (perte de données maximale) | **7 jours** | Sauvegarde hebdomadaire. Pour réduire : lancer le workflow à la demande avant toute opération risquée. |
+| **RPO** (perte de données maximale) | **1 jour** | Sauvegarde nocturne. Pour réduire : lancer le workflow à la demande avant toute opération risquée (purge, migration). |
 | **RTO** (durée maximale de remise en service) | **4 heures** | Téléchargement + déchiffrement + restauration de la base + envoi des fichiers + vérifications. |
 
 ## Restauration (toujours sur un projet ou une base jetable d'abord)
@@ -75,12 +86,12 @@ Toute ligne `ECHEC` est à reprendre avant de considérer la restauration termin
 
 ## Test de restauration
 
-À faire **chaque trimestre** et après tout changement du workflow. Environnement isolé, jamais la production :
+À faire **avant l'ouverture du pilote**, puis **chaque trimestre** et après tout changement du workflow. Environnement isolé, jamais la production :
 
 1. Lancer le workflow à la demande, télécharger l'artefact.
 2. Créer une cible jetable, au choix :
    - base Postgres locale : `docker run -d --name restore-test -e POSTGRES_PASSWORD=test -p 54329:5432 postgres:17`, avec `PGURL="postgresql://postgres:test@localhost:54329/postgres"` ;
    - ou un projet Supabase gratuit de test (jamais le projet de production), en utilisant son `SUPABASE_URL` et sa clé `service_role`.
 3. Exécuter les étapes 0 à 3 ci-dessus sur cette cible. Chronométrer l'ensemble : la durée doit rester sous le RTO (4 h).
-4. Noter dans `CHANGELOG.md` la date, la durée, les anomalies. Un test non réussi est un incident : corriger avant la prochaine sauvegarde hebdomadaire.
+4. Noter dans `CHANGELOG.md` la date, la durée, les anomalies. Un test non réussi est un incident : corriger sans attendre la prochaine sauvegarde.
 5. Supprimer la cible (`docker rm -f restore-test`, ou le projet de test) et les fichiers déchiffrés (`shred -u dump.sql`, `rm -rf storage-restore`) : ils contiennent des données personnelles en clair.
