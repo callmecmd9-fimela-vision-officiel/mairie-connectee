@@ -298,11 +298,22 @@ const purgePanel = () => {
     ff = (S.ff || []).find(f => f.code == "purge_donnees_test"),
     p = S.pu,
     intro = `<p class="mut">Supprime les données de fonctionnement de toutes les mairies : demandes, paiements, signalements, rendez-vous, courriers, conseil, état civil, journaux d’audit, fichiers déposés et comptes citoyens de test. Les compteurs et numéros repartent de 1. <b>Conservé :</b> mairies, abonnements, comptes administrateurs et agents, organigramme, démarches, tarifs et paramètres. <b>Irréversible : faites une sauvegarde avant.</b></p>`;
-  if (!ff) return pn(titre, intro + `<p class="mut">Fonction non installée sur cette base : la migration de la purge n’a pas encore été appliquée.</p>`);
+  if (!ff)
+    return pn(
+      titre,
+      intro + `<p class="mut">Fonction non installée sur cette base : la migration de la purge n’a pas encore été appliquée.</p>`
+    );
   if (ff.suspendue)
-    return pn(titre, intro + `<p class="mut">Verrouillée. Pour la débloquer, activez « Purge des données de test » dans « Fonctionnalités nationales » ci-dessus, puis enregistrez. Suspendez-la de nouveau avant l’ouverture au public.</p>`);
+    return pn(
+      titre,
+      intro +
+        `<p class="mut">Verrouillée. Pour la débloquer, activez « Purge des données de test » dans « Fonctionnalités nationales » ci-dessus, puis enregistrez. Suspendez-la de nouveau avant l’ouverture au public.</p>`
+    );
   if (!p)
-    return pn(titre, intro + `<div class="sa-ac"><button class="bt" data-a="pu_apercu">Simuler la purge (rien n’est supprimé)</button></div>`);
+    return pn(
+      titre,
+      intro + `<div class="sa-ac"><button class="bt" data-a="pu_apercu">Simuler la purge (rien n’est supprimé)</button></div>`
+    );
   const d = p.d || {},
     lignes = (d.tables || []).filter(t => t.lignes > 0),
     fich = (d.fichiers || []).reduce((n, f) => n + (+f.fichiers || 0), 0);
@@ -756,7 +767,15 @@ const A = {
     const r = await edge({ action: "purge_executer", confirmation: ph, mot_de_passe: pw });
     S.pu = null;
     await loadAll();
-    S.ok = "Purge terminée : " + (+r.total || 0) + " ligne(s), " + (r.fichiers || []).reduce((n, f) => n + (+f.supprimes || 0), 0) + " fichier(s) et " + (+r.comptes_supprimes || 0) + " compte(s) citoyen(s) supprimés." + (+r.comptes_echecs ? " " + r.comptes_echecs + " compte(s) à supprimer manuellement." : "");
+    S.ok =
+      "Purge terminée : " +
+      (+r.total || 0) +
+      " ligne(s), " +
+      (r.fichiers || []).reduce((n, f) => n + (+f.supprimes || 0), 0) +
+      " fichier(s) et " +
+      (+r.comptes_supprimes || 0) +
+      " compte(s) citoyen(s) supprimés." +
+      (+r.comptes_echecs ? " " + r.comptes_echecs + " compte(s) à supprimer manuellement." : "");
   },
   async edm(t) {
     S.em = t.dataset.id;
