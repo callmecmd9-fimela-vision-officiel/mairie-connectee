@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.ussd]
 verify_jwt = false
+
+[functions.signaler-bug]
+verify_jwt = false

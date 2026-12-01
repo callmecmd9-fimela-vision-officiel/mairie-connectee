@@ -166,7 +166,8 @@ const pendingFiles = [
   '20261128123000_marches_fiscalite.sql',
   '20261128123100_urbanisme.sql',
   // Interrupteur du paiement en ligne par mairie (saas_paiements_communes, saas_paiement_set) — PROPOSÉE, non appliquée.
-  '20261130210000_saas_paiement_interrupteur.sql'
+  '20261130210000_saas_paiement_interrupteur.sql',
+  '20261201120000_rapports_bug.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();

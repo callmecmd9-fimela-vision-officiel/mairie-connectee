@@ -16,6 +16,7 @@ const expected = {
   "manifest-commune": false,
   "paiement-webhook": false,
   ussd: false,
+  "signaler-bug": false,
 };
 
 for (const [slug, verifyJwt] of Object.entries(expected)) {
@@ -34,4 +35,4 @@ assert.match(iaSource, /ia_usage_finaliser/);
 assert.match(iaSource, /finalizeQuota\(false\)/);
 assert.match(iaSource, /finalizeQuota\(true\)/);
 
-console.log("OK   onze Edge Functions versionnées, JWT configuré et quota IA fail-closed");
+console.log("OK   douze Edge Functions versionnées, JWT configuré et quota IA fail-closed");
