@@ -26,7 +26,7 @@ Deno.serve(async req => {
   if (req.method !== "POST") return J({ error: "Méthode refusée" }, 405);
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return J({ error: "Requête trop grande" }, 413);
   const p = parseRapport(await req.text());
-  if (!p.ok) return J({ error: p.error }, p.status);
+  if (!p.ok || !p.rapport) return J({ error: p.error ?? "Requête invalide" }, p.status ?? 400);
   const r = p.rapport;
   const url = Deno.env.get("SUPABASE_URL"),
     service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
