@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-01 — Rapports de bug par e-mail
+- Edge Function `signaler-bug` (publique, origine unique, nettoyage des données sensibles, limitation, dédoublonnage), table `rapports_bug` (service_role seulement, migration `20261201120000`), `js/rapport-bug.js` (erreurs automatiques dans les 3 applications, bouton « Signaler un problème » pour les agents). Voir `docs/RAPPORTS_BUG.md`.
+
 ## 2026-11-28 : sécurité et migrations
 - Appliquées en production : 20261128102029, 20261128102329 (sécurité), 20261210000300, 20261211000200, 20261211000700, 20261214000100.
 - Non appliquées : 20261211000100, 000300 à 000600, 20261212000100, 000200, 20261213000100, 20261215000100 (voir supabase/en-attente/LISEZMOI.md).
