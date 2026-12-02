@@ -1,4 +1,4 @@
-// Rapports de bug : erreurs automatiques (3 applications) + bouton « Signaler un problème » (agents : mairie et saas).
+// Rapports de bug : erreurs automatiques (3 applications) + bouton « Signaler un problème » (agents de mairie uniquement).
 // Envoie vers l'Edge Function signaler-bug. Aucun cookie, aucun jeton, aucun identifiant : l'URL est réduite au chemin (sans ?query ni #hash).
 // CSP stricte : aucun style en ligne (propriétés CSSOM uniquement), aucune injection de HTML.
 (function () {
@@ -70,7 +70,7 @@
     auto("Promesse rejetée : " + (r && r.message ? r.message : String(r)), r && r.stack, "");
   });
 
-  if (APP === "citoyen") return; // pas de bouton pour les citoyens
+  if (APP !== "mairie") return; // bouton réservé aux agents de mairie : ni citoyens, ni Super Admin (qui traite les signalements)
   function el(tag, props, style) {
     var n = document.createElement(tag);
     if (props)
@@ -192,19 +192,22 @@
     if (document.getElementById("rb-btn")) return;
     var b = el(
       "button",
-      { id: "rb-btn", type: "button", textContent: "Signaler un problème", title: "Signaler un problème" },
+      { id: "rb-btn", type: "button", textContent: "!", title: "Signaler un problème", ariaLabel: "Signaler un problème" },
       {
         position: "fixed",
-        left: "12px",
-        bottom: "12px",
+        left: "8px",
+        bottom: "8px",
         zIndex: "2147482000",
-        padding: "6px 10px",
-        borderRadius: "16px",
+        width: "26px",
+        height: "26px",
+        padding: "0",
+        borderRadius: "13px",
         border: "1px solid #999",
         background: "#fff",
-        color: "#333",
-        font: "12px system-ui,sans-serif",
-        opacity: ".8",
+        color: "#555",
+        font: "bold 13px system-ui,sans-serif",
+        lineHeight: "24px",
+        opacity: ".45",
         cursor: "pointer"
       }
     );
