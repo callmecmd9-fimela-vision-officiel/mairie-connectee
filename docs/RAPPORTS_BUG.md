@@ -3,7 +3,7 @@
 Deux sources, un seul destinataire (par défaut `callmecmd9@proton.me`, secret `BUG_EMAIL_TO` pour en changer).
 
 - **Erreurs automatiques** : les trois applications (citoyen, mairie, saas) envoient en silence toute erreur JavaScript non gérée (`js/rapport-bug.js`). Maximum 5 messages distincts par page chargée.
-- **Signalements des agents** : bouton « Signaler un problème » (mairie et saas uniquement), texte libre + contact facultatif.
+- **Signalements des agents** : petit bouton « ! » (mairie uniquement ; ni citoyens ni Super Admin), texte libre + contact facultatif.
 
 ## Chaîne
 navigateur → Edge Function `signaler-bug` (publique, `verify_jwt = false`, origine unique `ALLOWED_ORIGIN`) → table `public.rapports_bug` (RPC réservées à `service_role`) → e-mail via l'API Brevo.

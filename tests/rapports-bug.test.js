@@ -91,7 +91,7 @@ const ok = async (m, fn) => {
     assert.doesNotMatch(client, /innerHTML|outerHTML|insertAdjacentHTML|setAttribute\(["']style/);
     assert.match(client, /location\.pathname/);
     assert.doesNotMatch(client, /location\.href|location\.hash/);
-    assert.match(client, /APP === "citoyen"\) return/);
+    assert.match(client, /APP !== "mairie"\) return/);
     for (const [f, app] of [
       ["index.html", "citoyen"],
       ["mairie.html", "mairie"],
