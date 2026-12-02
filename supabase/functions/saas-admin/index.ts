@@ -5,6 +5,13 @@ const J=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...
 const clean=(v:unknown,max=200)=>String(v??"").trim().slice(0,max);
 // Purge des données de test (préproduction) : phrase à saisir et fichiers déposés à vider (miroir de public.purger_donnees_test).
 const PURGE_PHRASE="SUPPRIMER LES DONNEES DE TEST",PURGE_BUCKETS=["pieces","signalements-photos","documents-delivres","archives"];
+// Sauvegarde : déclenche/consulte le workflow GitHub « db-backup.yml » (pg_dump chiffré). Jeton GitHub limité à ce dépôt (Actions : lecture/écriture), secret GITHUB_DISPATCH_TOKEN.
+const GH_REPO=Deno.env.get("GITHUB_REPO")??"callmecmd9-fimela-vision-officiel/mairie-connectee",GH_TOKEN=Deno.env.get("GITHUB_DISPATCH_TOKEN")??"",GH_WF="db-backup.yml";
+const gh=(path:string,init:RequestInit={})=>fetch("https://api.github.com/repos/"+GH_REPO+"/actions/workflows/"+GH_WF+path,{...init,headers:{"Authorization":"Bearer "+GH_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"mairie-connectee-saas-admin",...(init.headers??{})}});
+// deno-lint-ignore no-explicit-any
+const runsSauvegarde=async():Promise<any[]>=>{const r=await gh("/runs?per_page=6");if(!r.ok)throw new Error("GitHub a refusé la lecture (HTTP "+r.status+") : vérifiez le jeton GITHUB_DISPATCH_TOKEN");const d=await r.json();
+ // deno-lint-ignore no-explicit-any
+ return (d.workflow_runs??[]).map((x:any)=>({statut:String(x.status),resultat:x.conclusion?String(x.conclusion):null,declencheur:String(x.event),date:String(x.created_at),lien:String(x.html_url)}))};
 // deno-lint-ignore no-explicit-any
 async function viderBucket(admin:any,bucket:string,prefix=""):Promise<number>{
  let n=0;
@@ -90,6 +97,19 @@ Deno.serve(async(req)=>{
    let comptes=0,echecs=0;for(const id of (p.data?.citoyens??[])){const d=await admin.auth.admin.deleteUser(String(id));if(d.error)echecs++;else comptes++}
    return J({ok:true,total:p.data?.total??0,tables:(p.data?.tables??[]).length,fichiers,comptes_supprimes:comptes,comptes_echecs:echecs});
   }
-  return J({error:"Action inconnue"},400);
+   if(b.action==="sauvegarde_etat"){
+   if(!GH_TOKEN)return J({configure:false,runs:[]});
+   return J({configure:true,runs:await runsSauvegarde()});
+  }
+  if(b.action==="sauvegarde_lancer"){
+   if(!GH_TOKEN)return J({error:"Sauvegarde manuelle non configurée (secret GITHUB_DISPATCH_TOKEN absent)"},503);
+   const avant=await runsSauvegarde();
+   if(avant.some(x=>x.statut==="queued"||x.statut==="in_progress"||x.statut==="waiting"))return J({error:"Une sauvegarde est déjà en cours"},409);
+   const d=await gh("/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});
+   if(d.status!==204)return J({error:"GitHub a refusé le lancement (HTTP "+d.status+")"},502);
+   await admin.from("platform_audit").insert({admin_id:authData.user.id,email:authData.user.email??null,action:"sauvegarde_lancee"});
+   return J({ok:true});
+  }
+ return J({error:"Action inconnue"},400);
  }catch(e){return J({error:e instanceof Error?e.message:"Erreur serveur"},500)}
 });
