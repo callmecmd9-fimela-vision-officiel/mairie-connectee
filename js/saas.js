@@ -219,6 +219,11 @@ async function loadAll() {
   } catch (e) {
     S.pc = null;
   }
+  try {
+    S.sv = await edge({ action: "sauvegarde_etat" });
+  } catch (e) {
+    S.sv = null;
+  }
   S.d = a;
   S.m = b;
   S.pl = c.data || [];
@@ -329,6 +334,41 @@ const purgePanel = () => {
     `<p><b>${+d.total || 0}</b> ligne(s) dans ${lignes.length} table(s), <b>${fich}</b> fichier(s) et <b>${+d.citoyens || 0}</b> compte(s) citoyen(s) seront supprimés définitivement.</p>` +
       (lignes.length ? `<ul class="mut">${lignes.map(t => `<li>${esc(t.table)} : ${+t.lignes}</li>`).join("")}</ul>` : "") +
       `<div class="fr">${inp("pu_ph", "Saisissez « " + PU_PHRASE + " » pour confirmer", p.ph || "", "text", 'autocomplete="off"')}${inp("pu_pw", "Votre mot de passe", "", "password", 'autocomplete="current-password"')}</div><div class="sa-ac">${tg("Annuler", "", "pu_non")}<button class="bt" data-sty="background:#B91C1C" data-a="pu_ok">Supprimer définitivement</button></div>`
+  );
+};
+const SV_RES = { success: ["Réussie", "ok"], failure: ["Échec", "rd"], cancelled: ["Annulée", "rd"], timed_out: ["Délai dépassé", "rd"] };
+const sauvegardePanel = () => {
+  const titre = "Sauvegarde de la base",
+    v = S.sv,
+    intro = `<p class="mut">Sauvegarde chiffrée de la base et des fichiers déposés, faite automatiquement chaque nuit. Le bouton en lance une de plus tout de suite (environ 5 minutes). <b>Faites-en une avant toute purge.</b> L’archive se télécharge depuis GitHub (Actions) et se déchiffre avec la phrase secrète de sauvegarde.</p>`;
+  if (!v)
+    return pn(
+      titre,
+      intro +
+        `<p class="mut">État indisponible pour le moment.</p><div class="sa-ac"><button class="bt" data-a="sv_refresh">Actualiser</button></div>`
+    );
+  if (!v.configure)
+    return pn(
+      titre,
+      intro +
+        `<p class="mut">Lancement manuel non configuré : le secret GITHUB_DISPATCH_TOKEN n’est pas encore enregistré sur le serveur.</p>`
+    );
+  const enCours = (v.runs || []).some(r => r.statut != "completed");
+  return pn(
+    titre,
+    intro +
+      `<div class="sa-ac"><button class="bt" data-a="sv_lancer"${enCours ? " disabled" : ""}>${enCours ? "Sauvegarde en cours…" : "Lancer une sauvegarde maintenant"}</button>${tg("Actualiser", "", "sv_refresh")}</div>` +
+      ((v.runs || []).length
+        ? (v.runs || [])
+            .map(r => {
+              const e = r.statut == "completed" ? SV_RES[r.resultat] || [esc(String(r.resultat || "?")), "rd"] : ["En cours", ""];
+              return rw(
+                `<b>${fdt(r.date)}</b> <span class="mut">${r.declencheur == "schedule" ? "Automatique" : "Manuelle"}</span>`,
+                `<div class="ra">${tg(e[0], e[1])}</div>`
+              );
+            })
+            .join("")
+        : em("Aucune sauvegarde enregistrée."))
   );
 };
 const paiementPanel = () => {
@@ -617,6 +657,7 @@ const V = {
           : em("Choisissez une mairie."))
     ) +
     paiementPanel() +
+    sauvegardePanel() +
     purgePanel(),
   audit: () =>
     pn(
@@ -978,6 +1019,19 @@ const A = {
     await rpc("saas_modules_set", { p_commune: S.mc, p_modules: o });
     S.mm = o;
     S.ok = "Modules enregistrés.";
+  },
+  async sv_refresh() {
+    try {
+      S.sv = await edge({ action: "sauvegarde_etat" });
+    } catch (e) {
+      S.sv = null;
+    }
+  },
+  async sv_lancer() {
+    if (!confirm("Lancer une sauvegarde maintenant ?")) return;
+    await edge({ action: "sauvegarde_lancer" });
+    S.sv = await edge({ action: "sauvegarde_etat" });
+    S.ok = "Sauvegarde lancée. Actualisez dans quelques minutes pour voir le résultat.";
   },
   async pc_toggle(t) {
     const x = (S.pc || [])[+t.dataset.i];

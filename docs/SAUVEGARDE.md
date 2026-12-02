@@ -95,3 +95,7 @@ Toute ligne `ECHEC` est à reprendre avant de considérer la restauration termin
 3. Exécuter les étapes 0 à 3 ci-dessus sur cette cible. Chronométrer l'ensemble : la durée doit rester sous le RTO (4 h).
 4. Noter dans `CHANGELOG.md` la date, la durée, les anomalies. Un test non réussi est un incident : corriger sans attendre la prochaine sauvegarde.
 5. Supprimer la cible (`docker rm -f restore-test`, ou le projet de test) et les fichiers déchiffrés (`shred -u dump.sql`, `rm -rf storage-restore`) : ils contiennent des données personnelles en clair.
+
+## Lancement depuis le Super Admin
+Le panneau « Sauvegarde de la base » (console Super Admin) lance le workflow `db-backup.yml` à la demande et affiche les 6 dernières exécutions (automatique ou manuelle, réussie ou en échec). Il passe par l'Edge Function `saas-admin` (comptes plateforme avec MFA uniquement ; refus si une sauvegarde est déjà en cours ; chaque lancement est inscrit au journal d'audit : `sauvegarde_lancee`).
+Secret Supabase requis : `GITHUB_DISPATCH_TOKEN` — jeton GitHub « fine-grained » limité au dépôt `mairie-connectee`, permission **Actions : Read and write** uniquement (pas d'accès au code). L'archive chiffrée se télécharge depuis GitHub → Actions → l'exécution → Artifacts.

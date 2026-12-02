@@ -45,7 +45,7 @@ ok("interface : panneau dans Modules, confirmation, appel RPC, libellés d'audit
   assert.match(ui, /saas_paiements_communes/);
   assert.match(ui, /rpc\("saas_paiement_set", \{ p_commune: x\.commune_id, p_fournisseur: x\.fournisseur, p_actif: on \}\)/);
   assert.match(ui, /async pc_toggle\(t\)/);
-  assert.match(ui, /paiementPanel\(\) \+\s*purgePanel\(\)/);
+  assert.match(ui, /paiementPanel\(\) \+\s*sauvegardePanel\(\) \+\s*purgePanel\(\)/);
   assert.match(ui, /paiement_en_ligne_on: "Paiement en ligne activé"/);
   assert.match(ui, /paiement_en_ligne_off: "Paiement en ligne désactivé"/);
   const panneau = ui.slice(ui.indexOf("const paiementPanel"), ui.indexOf("const V = {"));
