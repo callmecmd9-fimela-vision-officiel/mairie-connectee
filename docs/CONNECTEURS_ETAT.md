@@ -4,6 +4,7 @@
 Le produit est **prêt à se brancher, mais n'échange rien** : l'État n'a pas publié d'interface (API) pour les mairies. Aujourd'hui :
 - **État civil** : le citoyen demande l'acte en ligne, la mairie traite la demande, le citoyen **retire l'acte à la mairie**. Rien n'est délivré en ligne.
 - **Recettes** : la mairie encaisse et émet ses quittances ; aucune donnée n'est envoyée au Trésor.
+- **Export** : le maire et les finances peuvent télécharger un CSV neutre des recettes encaissées et des marchés (Fiscalité locale > Export). Ce n'est pas le format OBFILOC, qui n'est pas publié.
 
 Le Super Admin dispose d'un panneau « Branchement aux outils de l'État » (table `connecteurs_etat`, 4 lignes). Chaque outil est **« En attente de l'État »** tant que la plateforme ne l'a pas marqué « disponible » avec une référence officielle (lien ou texte, date de mise en ligne). Chaque changement est inscrit au journal d'audit.
 

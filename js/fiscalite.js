@@ -21,7 +21,8 @@
       fxtadd: ["maire", "finances"],
       fxgen: ["finances"],
       fxpay: ["finances"],
-      fxtres: RM.COMPTABLES
+      fxtres: RM.COMPTABLES,
+      fxexp: ["maire", "finances"]
     },
     peut = a => !S.sa && DROITS[a].includes(S.pr),
     ordre = { contribuables: "nom", taxes_locales: "libelle", roles_imposition: "created_at", occupations_domaine_public: "date_debut" };
@@ -206,16 +207,42 @@
     );
   };
 
-  const VUES = { contrib: vContribuables, taxes: vTaxes, roles: vRoles, domaine: vDomaine };
+  /* Export neutre des recettes encaissées et des marchés (RPC export_finances_locales, lecture seule, CSV + empreinte).
+     Ce n'est pas un format officiel : il sera adapté à celui du Trésor (OBFILOC) quand celui-ci sera publié. */
+  const vExport = () =>
+    peut("fxexp")
+      ? pn(
+          "Export des finances locales",
+          "doc",
+          `<p class="mut">Télécharge un fichier CSV (lisible dans Excel) des recettes encaissées et des marchés de l’année choisie, à remettre au Trésor ou au comptable public. Aucun nom de citoyen ni numéro de téléphone n’y figure.</p>` +
+            frm(inp("fx_xan", "Année", "number", String(T).slice(0, 4), "", 'min="2000" max="2100" step="1"')) +
+            bouton("fxexp", "Télécharger le CSV")
+        )
+      : pn("Export des finances locales", "doc", emp("Réservé au maire et au service des finances."));
+  const telecharger = (nom, type, texte) => {
+    const u = URL.createObjectURL(new Blob([texte], { type: type + ";charset=utf-8" })),
+      a = document.createElement("a");
+    a.href = u;
+    a.download = nom;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  };
+
+  const VUES = { contrib: vContribuables, taxes: vTaxes, roles: vRoles, domaine: vDomaine, export: vExport };
   const vue = () => {
     if (!VUES[S.tab.fisc]) S.tab.fisc = "contrib";
     return (
-      tabs("fisc", [
-        ["contrib", "Contribuables"],
-        ["taxes", "Taxes"],
-        ["roles", "Rôles d’imposition"],
-        ["domaine", "Domaine public"]
-      ]) + VUES[S.tab.fisc]()
+      tabs(
+        "fisc",
+        [
+          ["contrib", "Contribuables"],
+          ["taxes", "Taxes"],
+          ["roles", "Rôles d’imposition"],
+          ["domaine", "Domaine public"]
+        ].concat(peut("fxexp") ? [["export", "Export"]] : [])
+      ) + VUES[S.tab.fisc]()
     );
   };
 
@@ -248,7 +275,22 @@
     try {
       const g = id => (($("#" + id) || {}).value || "").trim();
       let recharger, message;
-      if (m == "fxcadd") {
+      if (m == "fxexp") {
+        const an = Number(g("fx_xan"));
+        if (!Number.isInteger(an) || an < 2000 || an > 2100) throw new Error("Année invalide.");
+        const x = refus(await sb.rpc("export_finances_locales", { p_annee: an })).data;
+        if (!x || typeof x.csv != "string") throw new Error("Export indisponible : réessayez.");
+        telecharger("finances-locales-" + an + ".csv", "text/csv", "\ufeff" + x.csv);
+        const nb = x.donnees && x.donnees.nb ? x.donnees.nb.recettes + x.donnees.nb.marches + x.donnees.nb.engagements : 0;
+        message =
+          "Export téléchargé : " +
+          nb +
+          " ligne(s)" +
+          (x.nb_lignes_sans_compte ? ", dont " + x.nb_lignes_sans_compte + " sans compte comptable" : "") +
+          ". Empreinte : " +
+          String(x.empreinte || "").slice(0, 12) +
+          ".";
+      } else if (m == "fxcadd") {
         const o = {
           commune_id: S.cid,
           type: g("fx_cty"),
@@ -322,7 +364,7 @@
         recharger = ["roles_imposition", "paiements_taxes"];
         message = "Encaissement enregistré, quittance émise.";
       }
-      await load(recharger);
+      if (recharger) await load(recharger);
       S.err = message;
     } catch (x) {
       S.err = x && x.message ? x.message : "Erreur réseau. Réessayez.";

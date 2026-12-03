@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-03 — Accents de la purge et export des finances locales
+- Migration `20261203120000_corriger_accents_fonctions_purge.sql` : recrée `purge_verifier_mdp` et `purger_donnees_test` avec le texte correct (messages d'erreur et commentaires). Logique et droits inchangés. À appliquer après fusion.
+- Espace mairie > Finances > Fiscalité locale > onglet « Export » (maire et finances) : télécharge en CSV les recettes encaissées et les marchés d'une année, via la RPC existante `export_finances_locales` (lecture seule). Format neutre, pas OBFILOC : à adapter quand l'État publiera sa spécification. Le budget reste suspendu et vide, donc hors export.
+
 ## 2026-12-03 — Paliers tarifaires et branchement aux outils de l'État
 - Les 3 offres sont remplacées par 4 paliers (petite 30 000, moyenne 75 000, grande 150 000, ville dès 300 000 FCFA/mois) ; migration `20261202150000` (appliquée en production), offre par défaut du formulaire « petite ».
 - Registre des connecteurs de l'État (LGEC, Sama état civil, ComCom, OBFILOC) et panneau Super Admin « Branchement aux outils de l'État » : tous en attente, aucun échange tant que l'État n'a pas publié ses interfaces. Migration `20261203100000`. Voir `docs/CONNECTEURS_ETAT.md`.
