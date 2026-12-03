@@ -220,6 +220,11 @@ async function loadAll() {
     S.pc = null;
   }
   try {
+    S.ce = (await rpc("saas_connecteurs_etat")) || [];
+  } catch (e) {
+    S.ce = null;
+  }
+  try {
     S.sv = await edge({ action: "sauvegarde_etat" });
   } catch (e) {
     S.sv = null;
@@ -334,6 +339,27 @@ const purgePanel = () => {
     `<p><b>${+d.total || 0}</b> ligne(s) dans ${lignes.length} table(s), <b>${fich}</b> fichier(s) et <b>${+d.citoyens || 0}</b> compte(s) citoyen(s) seront supprimés définitivement.</p>` +
       (lignes.length ? `<ul class="mut">${lignes.map(t => `<li>${esc(t.table)} : ${+t.lignes}</li>`).join("")}</ul>` : "") +
       `<div class="fr">${inp("pu_ph", "Saisissez « " + PU_PHRASE + " » pour confirmer", p.ph || "", "text", 'autocomplete="off"')}${inp("pu_pw", "Votre mot de passe", "", "password", 'autocomplete="current-password"')}</div><div class="sa-ac">${tg("Annuler", "", "pu_non")}<button class="bt" data-sty="background:#B91C1C" data-a="pu_ok">Supprimer définitivement</button></div>`
+  );
+};
+const connecteursPanel = () => {
+  const titre = "Branchement aux outils de l’État",
+    intro = `<p class="mut">Le produit est prêt à se brancher sur les outils publics (état civil, recettes locales) dès qu’ils seront ouverts aux mairies. Aujourd’hui, aucune donnée n’est échangée : le citoyen demande son acte en ligne et le retire à la mairie. Marquez un outil « disponible » seulement quand l’État l’a réellement mis en ligne (docs/CONNECTEURS_ETAT.md).</p>`;
+  if (S.ce === null)
+    return pn(
+      titre,
+      intro + `<p class="mut">Fonction non installée sur cette base : la migration des connecteurs n’a pas encore été appliquée.</p>`
+    );
+  return pn(
+    titre,
+    intro +
+      (S.ce || [])
+        .map((x, i) =>
+          rw(
+            `<b>${esc(x.nom)}</b>${x.reference ? `<div class="sub">${esc(x.reference)}</div>` : ""}`,
+            `<div class="ra">${tg(x.disponible ? "Disponible" : "En attente de l’État", x.disponible ? "ok" : "")}<div class="sa-ac">${tg(x.disponible ? "Remettre en attente" : "Marquer disponible", x.disponible ? "rd" : "ok", "ce_toggle", `data-i="${i}"`)}</div></div>`
+          )
+        )
+        .join("")
   );
 };
 const SV_RES = { success: ["Réussie", "ok"], failure: ["Échec", "rd"], cancelled: ["Annulée", "rd"], timed_out: ["Délai dépassé", "rd"] };
@@ -561,7 +587,7 @@ const V = {
         (e
           ? pn(
               "Abonnement : " + esc(e.nom),
-              `<div class="fr"><div><label for="a_pl">Offre</label><select id="a_pl">${S.pl.map(p => `<option value="${p.code}"${p.code == (e.plan || "essentiel") ? " selected" : ""}>${esc(p.nom)} · ${fmt(p.prix_mensuel)}</option>`).join("")}</select></div><div><label for="a_st">Statut</label><select id="a_st">${Object.keys(
+              `<div class="fr"><div><label for="a_pl">Offre</label><select id="a_pl">${S.pl.map(p => `<option value="${p.code}"${p.code == (e.plan || "petite") ? " selected" : ""}>${esc(p.nom)} · ${fmt(p.prix_mensuel)}</option>`).join("")}</select></div><div><label for="a_st">Statut</label><select id="a_st">${Object.keys(
                 AB
               )
                 .map(k => `<option value="${k}"${k == (e.statut || "essai") ? " selected" : ""}>${AB[k]}</option>`)
@@ -657,6 +683,7 @@ const V = {
           : em("Choisissez une mairie."))
     ) +
     paiementPanel() +
+    connecteursPanel() +
     sauvegardePanel() +
     purgePanel(),
   audit: () =>
@@ -1019,6 +1046,19 @@ const A = {
     await rpc("saas_modules_set", { p_commune: S.mc, p_modules: o });
     S.mm = o;
     S.ok = "Modules enregistrés.";
+  },
+  async ce_toggle(t) {
+    const x = (S.ce || [])[+t.dataset.i];
+    if (!x) throw new Error("Connecteur introuvable.");
+    const on = !x.disponible;
+    let ref = "";
+    if (on) {
+      ref = prompt("Référence officielle de la mise en ligne (lien ou texte, date) pour : " + x.nom);
+      if (ref === null) return;
+    } else if (!confirm("Remettre « " + x.nom + " » en attente ?")) return;
+    await rpc("saas_connecteur_etat_set", { p_code: x.code, p_disponible: on, p_reference: ref });
+    await loadAll();
+    S.ok = x.nom + (on ? " : marqué disponible." : " : remis en attente.");
   },
   async sv_refresh() {
     try {

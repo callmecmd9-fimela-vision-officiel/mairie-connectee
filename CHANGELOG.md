@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-03 — Paliers tarifaires et branchement aux outils de l'État
+- Les 3 offres sont remplacées par 4 paliers (petite 30 000, moyenne 75 000, grande 150 000, ville dès 300 000 FCFA/mois) ; migration `20261202150000` (appliquée en production), offre par défaut du formulaire « petite ».
+- Registre des connecteurs de l'État (LGEC, Sama état civil, ComCom, OBFILOC) et panneau Super Admin « Branchement aux outils de l'État » : tous en attente, aucun échange tant que l'État n'a pas publié ses interfaces. Migration `20261203100000`. Voir `docs/CONNECTEURS_ETAT.md`.
+
 ## 2026-12-01 — Rapports de bug par e-mail
 - Edge Function `signaler-bug` (publique, origine unique, nettoyage des données sensibles, limitation, dédoublonnage), table `rapports_bug` (service_role seulement, migration `20261201120000`), `js/rapport-bug.js` (erreurs automatiques dans les 3 applications, bouton « Signaler un problème » pour les agents). Voir `docs/RAPPORTS_BUG.md`.
 
