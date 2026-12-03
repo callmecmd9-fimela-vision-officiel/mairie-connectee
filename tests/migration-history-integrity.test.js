@@ -168,7 +168,9 @@ const pendingFiles = [
   // Interrupteur du paiement en ligne par mairie (saas_paiements_communes, saas_paiement_set) — PROPOSÉE, non appliquée.
   '20261130210000_saas_paiement_interrupteur.sql',
   '20261201120000_rapports_bug.sql',
-  '20261202090000_rapports_bug_purge_planifiee.sql'
+  '20261202090000_rapports_bug_purge_planifiee.sql',
+  '20261202150000_saas_paliers_tarifaires.sql',
+  '20261203100000_connecteurs_etat.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();
