@@ -42,7 +42,7 @@ Lecture seule sur `aiqegpijisspankpkwfj` + lecture du dépôt. **Aucun code, auc
 | Lot | Contenu | Dépend de | Taille |
 |---|---|---|---|
 | **L0 Décision** | Lever ou non la suspension de `budget_local` (et pour quelles communes). Sans cela, aucun lot n'est utilisable | toi | décision |
-| **L1 Intégrité** | gel des lignes après vote ; gel de `montant` et `budget_ligne_id` d'un engagement hors statut engagé ; contrôle de disponibilité de crédit (verrou) ; création d'engagement sans champs d'ordonnancement ; validation des 5 contraintes `NOT VALID` ; `montant_realise` dérivé | L0 | S |
+| **L1 Intégrité** (FAIT le 03/12/2026, migration `20261203140000` ; reste : `montant_realise` dérivé, à valider avec un comptable public) | gel des lignes après vote ; gel de `montant` et `budget_ligne_id` d'un engagement hors statut engagé ; contrôle de disponibilité de crédit (verrou) ; création d'engagement sans champs d'ordonnancement ; validation des 5 contraintes `NOT VALID` ; `montant_realise` dérivé | L0 | S |
 | **L2 Modèle budgétaire** | type de budget, section, libellé, nomenclature, équilibre, lien délibération / session, date et résultat du vote | L1 | M |
 | **L3 Dépense complète** | engagement enrichi, liquidation, mandat et bordereau, rejet comptable, compte `comptable` en lecture / écriture limitée | L1, L2 | L |
 | **L4 Recettes** | titres de recettes, rattachement aux lignes, lien avec la régie (P4) et `paiements_taxes` | L2 | M |

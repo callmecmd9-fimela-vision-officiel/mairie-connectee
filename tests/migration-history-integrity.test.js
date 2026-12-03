@@ -171,7 +171,8 @@ const pendingFiles = [
   '20261202090000_rapports_bug_purge_planifiee.sql',
   '20261202150000_saas_paliers_tarifaires.sql',
   '20261203100000_connecteurs_etat.sql',
-  '20261203120000_corriger_accents_fonctions_purge.sql'
+  '20261203120000_corriger_accents_fonctions_purge.sql',
+  '20261203140000_budget_integrite_et_droits_truncate.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();

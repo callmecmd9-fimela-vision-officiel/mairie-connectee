@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-03 — Budget : intégrité (lot L1) et droits TRUNCATE
+- **Sécurité** : `anon` et `authenticated` n'ont plus les droits TRUNCATE, TRIGGER et REFERENCES sur les tables publiques (21 tables les avaient ; TRUNCATE ignore la sécurité par ligne). Les tables créées plus tard ne les reçoivent pas non plus.
+- **Budget** (module toujours suspendu) : lignes figées après le vote, montant réalisé figé à la clôture ; engagement figé hors statut « engagé » ; création sans champs de circuit, sur une ligne de dépense ; contrôle de crédit avec verrou ; 5 contraintes validées. Migration `20261203140000`, test `tests/postgres/budget-integrite-integration.sh`.
+
 ## 2026-12-03 — Accents de la purge et export des finances locales
 - Migration `20261203120000_corriger_accents_fonctions_purge.sql` : recrée `purge_verifier_mdp` et `purger_donnees_test` avec le texte correct (messages d'erreur et commentaires). Logique et droits inchangés. À appliquer après fusion.
 - Espace mairie > Finances > Fiscalité locale > onglet « Export » (maire et finances) : télécharge en CSV les recettes encaissées et les marchés d'une année, via la RPC existante `export_finances_locales` (lecture seule). Format neutre, pas OBFILOC : à adapter quand l'État publiera sa spécification. Le budget reste suspendu et vide, donc hors export.

@@ -86,6 +86,8 @@ jobs:
         run: bash tests/postgres/comptable-rapprochement-integration.sh
       - name: PostgreSQL 17 — purge des données de test (droits, verrou, gardes, compteurs, mot de passe)
         run: bash tests/postgres/purge-donnees-test-integration.sh
+      - name: PostgreSQL 17 — budget (gel après vote, crédit) et droits TRUNCATE retirés
+        run: bash tests/postgres/budget-integrite-integration.sh
 
   browser-ui:
     name: Navigateur (Playwright) — Super Admin et Admin mairie
