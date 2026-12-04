@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-04 — Audit de sécurité de la base
+- Suivi public : limite de 60 appels par dossier et par heure (le téléphone ne peut plus être deviné par essais répétés) ; message clair sur la page de suivi.
+- Photos de signalement : webp et jpeg seulement (plus de SVG) ; 20 envois par heure et par adresse IP.
+- Journaux (audit_log, journal_audit, platform_audit, ops_historique, demande_historique) : plus d'UPDATE ni de DELETE pour anon et authenticated.
+- Rapport : docs/AUDIT_SECURITE_2026-12-04.md. Migration `20261204090000`, appliquée en production.
+
 ## 2026-12-03 — Budget : intégrité (lot L1) et droits TRUNCATE
 - **Sécurité** : `anon` et `authenticated` n'ont plus les droits TRUNCATE, TRIGGER et REFERENCES sur les tables publiques (21 tables les avaient ; TRUNCATE ignore la sécurité par ligne). Les tables créées plus tard ne les reçoivent pas non plus.
 - **Budget** (module toujours suspendu) : lignes figées après le vote, montant réalisé figé à la clôture ; engagement figé hors statut « engagé » ; création sans champs de circuit, sur une ligne de dépense ; contrôle de crédit avec verrou ; 5 contraintes validées. Migration `20261203140000`, test `tests/postgres/budget-integrite-integration.sh`.
