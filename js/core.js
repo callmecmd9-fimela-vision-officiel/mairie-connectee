@@ -1,6 +1,19 @@
 const $ = s => document.querySelector(s);
 const esc = s =>
   String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+/* Classe de l'encadré de message : vert pour une réussite, rouge pour une erreur (rouge par défaut en cas de doute). */
+const alCls = m => {
+  const t = String(m == null ? "" : m).toLowerCase();
+  const echec =
+    /impossible|[ée]chec|[ée]chou|erreur|refus|invalid|introuvable|interdit|indisponible|incomplet|partiel|tronqu|insuffisant|expir|trop |veuillez|vous devez|choisissez|renseignez|saisissez|s[ée]lectionnez|r[ée]essayez|non |pas |doit |doivent|d[ée]j[àa] |violat|denied|refus[ée]|aucun|manquant|obligatoire|connexion/.test(
+      t
+    );
+  const reussite =
+    /enregistr|ajout[ée]|mis[e]? [àa] jour|cr[ée]{2}|supprim|envoy|publi|archiv|modifi|sign[ée]|transmis|ouvert|programm|rattach|d[ée]tach|jointe|affect|valid[ée]|accept|activ|retir|termin|cl[ôo]tur|import[ée]|g[ée]n[ée]r|export|copi|renouvel|r[ée]g[ée]n|appliqu|d[ée]plac|remplac|mémoris|memoris/.test(
+      t
+    );
+  return reussite && !echec ? "al ok" : "al";
+};
 const fmt = n => Number(n || 0).toLocaleString("fr-FR"),
   fm = n => {
     n = +n || 0;
@@ -1255,7 +1268,7 @@ const tb = t => {
   return `<div class="tb"><button class="mb" data-a="menu" aria-label="Menu">${ic("menu", 26)}</button>${t ? `<h1 class="tt">${t}</h1>` : "<span></span>"}<div class="tr"><div class="dc">${ic("cal", 22)}<div>${dt()}</div></div><button class="bl" ${S.pr == "maire" && !S.sa ? 'data-m="go" data-sp="maire" data-t="notif"' : `data-a="go" data-v="${isA() ? "a_notif" : isS() ? "s_notif" : "dash"}"`} aria-label="Notifications">${ic("bell", 24)}${nb ? `<b>${nb}</b>` : ""}</button><div class="av" title="${esc(S.email)}">${esc((S.email || "?")[0])}</div></div></div>`;
 };
 const page = (t, b) =>
-  S.inS ? b : `<div class="tbw">${tb(t)}</div><div class="ct">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}${b}</div>`;
+  S.inS ? b : `<div class="tbw">${tb(t)}</div><div class="ct">${S.err ? `<div class="${alCls(S.err)}" role="alert">${esc(S.err)}</div>` : ""}${b}</div>`;
 const NAV = () => {
   if (S.sa) return SANAV;
   if (isA()) return ANAV;
@@ -1306,7 +1319,7 @@ const dash = () => {
       can("cabinet") && S.pr != "maire" ? [{ v: "cabinet", n: "Cabinet du Maire", i: "user", c: "k6", d: "Agenda et courrier" }] : []
     ).concat(espV());
   if (RPRI[S.pr]) cards.sort((a, b) => (b.v == RPRI[S.pr]) - (a.v == RPRI[S.pr]));
-  return `<div class="hero" ${bg}>${url("bandeau") ? "" : palms}${tb("")}<div class="gr">${ph}<div><h1>Bonjour, ${esc(who)}</h1><i>${esc(!S.sa && RSUB[S.pr] ? RSUB[S.pr] : "Voici la situation g\u00e9n\u00e9rale de votre commune")}</i></div></div></div><div class="ct">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
+  return `<div class="hero" ${bg}>${url("bandeau") ? "" : palms}${tb("")}<div class="gr">${ph}<div><h1>Bonjour, ${esc(who)}</h1><i>${esc(!S.sa && RSUB[S.pr] ? RSUB[S.pr] : "Voici la situation g\u00e9n\u00e9rale de votre commune")}</i></div></div></div><div class="ct">${S.err ? `<div class="${alCls(S.err)}" role="alert">${esc(S.err)}</div>` : ""}
 ${
   al.length
     ? `<div class="as" role="region" aria-label="Alertes importantes">${al

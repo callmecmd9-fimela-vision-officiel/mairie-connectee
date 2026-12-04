@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-04 — Messages en vert ou en rouge (espace mairie)
+- Le message affiché en haut de page est vert quand l'action a réussi (enregistré, mis à jour, supprimé…) et rouge en cas d'erreur, avec le détail de l'erreur. Rouge par défaut en cas de doute. Test : tests/message-vert-rouge.test.js.
+
 ## 2026-12-04 — Audit de sécurité de la base
 - Suivi public : limite de 60 appels par dossier et par heure (le téléphone ne peut plus être deviné par essais répétés) ; message clair sur la page de suivi.
 - Photos de signalement : webp et jpeg seulement (plus de SVG) ; 20 envois par heure et par adresse IP.
