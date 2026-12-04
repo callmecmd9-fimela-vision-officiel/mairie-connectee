@@ -36,6 +36,7 @@ html[data-theme="dark"] .tb2{border:2px solid var(--gtx);background:#161d19;colo
 html[data-theme="dark"] .lc{background:#161d19}
 html[data-theme="dark"] .lh{background:#1c221b}
 html[data-theme="dark"] .al{background:#311414;color:#e69b9b}
+html[data-theme="dark"] .al.ok{background:#153420;color:#b9eece}
 html[data-theme="dark"] .as{background:#2a1113;border:1px solid #602e35}
 html[data-theme="dark"] .k6{background:#202325;color:#cfd7e4}
 html[data-theme="dark"] .k6 .ki,html[data-theme="dark"] .ec.k6 svg{color:#b1b9c4}
