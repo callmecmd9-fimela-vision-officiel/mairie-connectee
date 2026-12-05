@@ -1172,7 +1172,7 @@ const cab = () => {
 };
 const mfaLogin = () => {
   const m = S.mfa || {};
-  const error = S.err ? `<div class="al" role="alert" data-sty="margin:0">${esc(S.err)}</div>` : "";
+  const error = S.err ? `<div class="al tst" role="alert" data-sty="margin:0">${esc(S.err)}</div>` : "";
   const setup = m.factorId
     ? `<p>Scannez ce QR code avec Google Authenticator ou une application TOTP compatible.</p><img src="${esc(m.qr)}" alt="QR code de configuration MFA" data-sty="display:block;width:190px;max-width:100%;margin:12px auto"><p class="mut" data-sty="font-size:12px;word-break:break-all">Clé de secours à conserver en lieu sûr : ${esc(m.secret)}</p>${inp("mfa_code", "Code à 6 chiffres de votre application", "text", "", "", 'inputmode="numeric" autocomplete="one-time-code" maxlength="6"')}<button class="bt" data-a="mfa-enroll-verify">Activer l’authentification à deux facteurs</button>`
     : `<p>Le contrôle MFA n’a pas pu être préparé. Annulez la connexion, réessayez ou contactez l’administrateur.</p>`;

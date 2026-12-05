@@ -67,7 +67,7 @@ Object.assign(V, {
       ];
     return page(
       "Tableau de bord",
-      `<p class="mut">${esc(RLH.admin_mairie)}</p>${AMD.err ? `<div class="al" role="alert">${esc(AMD.err)}</div>` : ""}<div class="kp">${kp("k1", "users", "Utilisateurs actifs", s.users_actifs ?? 0, s.users_total != null ? s.users_total + " au total" : "")}${Object.keys(
+      `<p class="mut">${esc(RLH.admin_mairie)}</p>${AMD.err ? `<div class="${typeof alCls == "function" ? alCls(AMD.err) : "al"} tst" role="alert">${esc(AMD.err)}</div>` : ""}<div class="kp">${kp("k1", "users", "Utilisateurs actifs", s.users_actifs ?? 0, s.users_total != null ? s.users_total + " au total" : "")}${Object.keys(
         AMVOL
       )
         .filter(k => k in v)

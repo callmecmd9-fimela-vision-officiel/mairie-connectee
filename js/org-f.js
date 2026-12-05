@@ -626,7 +626,9 @@ function orgfView() {
       ["roles", "Rôles et droits"],
       ["kpi", "Indicateurs"]
     ]) +
-    (ORGF.error ? `<div class="al" role="alert">${orgfEsc(ORGF.error)}</div>` : "") +
+    (ORGF.error
+      ? `<div class="${typeof alCls == "function" ? alCls(ORGF.error) : "al"} tst" role="alert">${orgfEsc(ORGF.error)}</div>`
+      : "") +
     (t === "services"
       ? orgfServicesView()
       : t === "postes"

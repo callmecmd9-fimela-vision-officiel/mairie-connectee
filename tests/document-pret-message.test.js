@@ -16,6 +16,8 @@ assert.ok(msgPret({}).includes("Votre document est prêt"), "repli sur « docume
 const act = R("js/actions.js");
 assert.ok(/t\.dataset\.s == "pret_a_retirer" && !t\.dataset\.cf/.test(act), "1er clic : message prérempli, pas d'envoi");
 assert.ok(/data-cf="1"/.test(core), "bouton Confirmer présent");
+assert.ok(/class="dcf-ov"/.test(core) && /position:fixed/.test(R("css/mairie.css")), "confirmation en fenêtre fixe, visible sans défiler");
+assert.ok(/g\(t\.dataset\.cf \? "dcm" : "drp"\)/.test(act), "le message confirmé est celui de la fenêtre");
 assert.ok(/if \(!ur\.error\) \{[\s\S]{0,120}S\.dd = null;/.test(act), "le formulaire se referme après un succès");
 const sql = R("supabase/migrations/20261205090000_suivi_public_message_mairie.sql");
 assert.ok(/as reponse/.test(sql) && /pret_a_retirer/.test(sql), "la vue de suivi expose le message");

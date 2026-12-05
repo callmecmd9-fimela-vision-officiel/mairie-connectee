@@ -159,7 +159,7 @@
     if (!T.some(t => t[0] == G.tab)) G.tab = T[0][0];
     return (
       `<div class="tabs">${T.map(t => `<button type="button" class="tb2${G.tab == t[0] ? " on" : ""}" data-gm="tab" data-v="${t[0]}">${esc(t[1])}</button>`).join("")}</div>` +
-      (G.err ? `<div class="al" role="alert">${esc(G.err)}</div>` : "") +
+      (G.err ? `<div class="${typeof alCls == "function" ? alCls(G.err) : "al"} tst" role="alert">${esc(G.err)}</div>` : "") +
       (G.ok
         ? gOk(
             G.ok +

@@ -533,7 +533,7 @@ const ES = { st: "idle", err: "", centres: [], suivi: [], params: null, alertes:
       gR = esCan("maire", "adjoint", "etat_civil"),
       gD = esCan("maire", "adjoint", "etat_civil", "secretariat");
     return (
-      (ES.err ? `<div class="${alCls(ES.err)}" role="alert">${ecE(ES.err)}</div>` : "") +
+      (ES.err ? `<div class="${alCls(ES.err)} tst" role="alert">${ecE(ES.err)}</div>` : "") +
       (ES.st == "loading" ? `<p class="mut">Chargement du suivi…</p>` : "") +
       pn(
         "Alertes",

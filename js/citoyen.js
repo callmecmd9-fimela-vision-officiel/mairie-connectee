@@ -1002,7 +1002,7 @@ const comp = async f => {
   return b;
 };
 const msgs = () =>
-  (S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : "") +
+  (S.err ? `<div class="al tst" role="alert">${esc(S.err)}</div>` : "") +
   (S.rinf ? `<div class="okb" role="status">${esc(S.rinf)}</div>` : "") +
   (S.rok ? RKB() : "") +
   (S.ok
