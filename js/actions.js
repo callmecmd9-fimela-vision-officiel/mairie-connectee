@@ -180,14 +180,24 @@ document.addEventListener("click", async e => {
     } else if (a == "tab") S.tab[t.dataset.g] = t.dataset.v;
     else if (a == "filt") S.f = t.dataset.f;
     else if (a == "opend") {
+      S.dconf = null;
+      S.dtxt = null;
       S.dd = d.req[i].id;
       markSeen(S.dd);
       await openD();
     } else if (a == "cld") {
       S.dd = null;
+      S.dconf = null;
+      S.dtxt = null;
     } else if (a == "dact") {
       const r = d.req.find(x => x.id == S.dd);
-      if (r) {
+      if (r && t.dataset.dc) {
+        S.dconf = null;
+      } else if (r && t.dataset.s == "pret_a_retirer" && !t.dataset.cf) {
+        /* Étape 1 : message prérempli, à confirmer (modifiable) avant l'envoi au citoyen */
+        S.dtxt = g("drp") || msgPret(r);
+        S.dconf = r.id;
+      } else if (r) {
         const u = {};
         if (t.dataset.s) u.statut = t.dataset.s;
         if (t.dataset.o) u.service = g("dsv");
@@ -211,7 +221,13 @@ document.addEventListener("click", async e => {
         else {
           const ur = await run(sb.from("demandes").update(u).eq("id", r.id));
           await load(["demandes"]);
-          await openD();
+          if (!ur.error) {
+            /* Action réussie : le formulaire se referme */
+            S.dd = null;
+            S.dconf = null;
+            S.dtxt = null;
+            S.err = u.statut == "pret_a_retirer" ? "Message envoyé : le citoyen verra que le document est prêt." : "Demande mise à jour.";
+          } else await openD();
           /* LOT 6 : proposition d'avertir le citoyen par WhatsApp après un changement de statut réussi (js/notifications.js) */
           if (!ur.error && u.statut && typeof notifProposer == "function") notifProposer(r.id, u.statut);
         }

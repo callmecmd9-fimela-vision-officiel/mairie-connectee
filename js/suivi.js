@@ -97,6 +97,12 @@
       var pp = x.presence_pieces ? String(x.presence_pieces) : "selon les indications de la mairie";
       box.appendChild(row("Présence requise", "En mairie. À apporter : " + pp, true));
     }
+    if (x.reponse) {
+      var m = el("div", "okb", String(x.reponse));
+      m.style.whiteSpace = "pre-line";
+      box.appendChild(el("h3", "", "Message de la mairie"));
+      box.appendChild(m);
+    }
     box.appendChild(row("Lieu de retrait", x.lieu_retrait ? String(x.lieu_retrait) : "À préciser par la mairie"));
     box.appendChild(row("Dernière mise à jour", fmtDate(x.date_maj)));
     if (st === "a_payer")

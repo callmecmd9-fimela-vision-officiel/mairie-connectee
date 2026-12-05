@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-05 — Document prêt à retirer : message prérempli et confirmation
+- « Document prêt à retirer » : le message au citoyen est prérempli (« Bonjour, Votre <document> est prêt à être retiré. Horaire : Du lundi au vendredi entre 08h - 17h »), modifiable, puis l'agent confirme ; le formulaire se referme après toute action réussie (toutes les demandes).
+- Suivi public (numéro + téléphone) : le citoyen voit le « Message de la mairie ». Migration `20261205090000`, appliquée en production.
+
 ## 2026-12-04 — Messages en vert ou en rouge (espace mairie)
 - Le message affiché en haut de page est vert quand l'action a réussi (enregistré, mis à jour, supprimé…) et rouge en cas d'erreur, avec le détail de l'erreur. Rouge par défaut en cas de doute. Test : tests/message-vert-rouge.test.js.
 
