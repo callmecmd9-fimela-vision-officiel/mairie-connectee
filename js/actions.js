@@ -201,7 +201,7 @@ document.addEventListener("click", async e => {
         const u = {};
         if (t.dataset.s) u.statut = t.dataset.s;
         if (t.dataset.o) u.service = g("dsv");
-        if (t.dataset.r) u.reponse = g("drp") || null;
+        if (t.dataset.r) u.reponse = g(t.dataset.cf ? "dcm" : "drp") || null;
         if (t.dataset.pc) {
           u.pieces_demandees = g("dpc") || null;
           u.reponse = u.pieces_demandees;

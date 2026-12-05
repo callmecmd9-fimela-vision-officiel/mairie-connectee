@@ -459,7 +459,7 @@ Object.assign(V, {
       ["sa_bak", "Sauvegardes et restauration", "db", "k5", "Sauvegarder et restaurer"],
       ["sa_mods", "Configuration des modules", "sliders", "k4", "Fonctionnalit\u00e9s disponibles"]
     ];
-    return `${hero()}<div class="ct">${S.err ? `<div class="${alCls(S.err)}" role="alert">${esc(S.err)}</div>` : ""}${al.length ? `<div class="as" role="region" aria-label="Alertes">${al.map(a => `<div class="ai">${ic("alert", 24)}<b>${esc(a)}</b></div>`).join("")}</div>` : ""}
+    return `${hero()}<div class="ct">${S.err ? `<div class="${alCls(S.err)} tst" role="alert">${esc(S.err)}</div>` : ""}${al.length ? `<div class="as" role="region" aria-label="Alertes">${al.map(a => `<div class="ai">${ic("alert", 24)}<b>${esc(a)}</b></div>`).join("")}</div>` : ""}
 <div class="kp">${kp("k1", "users", "Utilisateurs actifs", fmt(s.users_actifs), +s.users_30j ? `\u25b2 +${s.users_30j} (30 j)` : "")}${kp("k4", "shield", "R\u00f4les d\u00e9finis", AL.length + 1)}${kp("k3", "gear", "Modules actifs", on + " / " + MODS.length)}${kp("k5", "db", "Base de donn\u00e9es", s.taille_db ? sz(s.taille_db) : "\u2014")}${kp("k2", "cal", "Derni\u00e8re sauvegarde", ls ? safdd(ls) : "Aucune")}</div>
 <div class="g3">${pn(
       "Gestion des utilisateurs",

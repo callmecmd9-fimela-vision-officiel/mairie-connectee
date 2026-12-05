@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-05 — Confirmation « Document prêt » en fenêtre
+- La confirmation s'affiche en fenêtre centrée sur l'écran (message modifiable, boutons Confirmer et Annuler) : plus besoin de faire défiler la page.
+- Tous les messages de réussite ou d'erreur (mairie, secrétariat, état civil, super-admin, guichet, espace citoyen) s'affichent en haut de la fenêtre, là où se trouve l'utilisateur, et disparaissent seuls après 12 secondes.
+
 ## 2026-12-05 — Document prêt à retirer : message prérempli et confirmation
 - « Document prêt à retirer » : le message au citoyen est prérempli (« Bonjour, Votre <document> est prêt à être retiré. Horaire : Du lundi au vendredi entre 08h - 17h »), modifiable, puis l'agent confirme ; le formulaire se referme après toute action réussie (toutes les demandes).
 - Suivi public (numéro + téléphone) : le citoyen voit le « Message de la mairie ». Migration `20261205090000`, appliquée en production.
