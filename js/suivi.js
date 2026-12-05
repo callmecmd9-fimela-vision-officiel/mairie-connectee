@@ -124,8 +124,7 @@
     sb.rpc("suivi_public", { p_num: num, p_tel: tel }).then(
       function (r) {
         btn.disabled = false;
-        if (r.error && r.error.code === "54000")
-          return msg("al", "Trop d’essais pour ce dossier. Réessayez dans une heure ou passez à la mairie.");
+        if (r.error && r.error.code === "54000") return msg("al", "Trop d’essais. Réessayez dans une heure ou passez à la mairie.");
         if (r.error) return msg("al", UNAVAILABLE);
         var x = Array.isArray(r.data) ? r.data[0] : r.data;
         if (!x || !x.num_suivi) return msg("al", NOT_FOUND);

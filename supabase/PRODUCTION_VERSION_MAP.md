@@ -144,3 +144,22 @@ Historique réaligné en lecture/écriture sur supabase_migrations uniquement (a
 | proposed/20261128132100_p5_limitation_debit_signalement.sql | — | **PROPOSÉE, non appliquée volontairement** (P5b : décision requise sur la clé du limiteur si l'en-tête IP est absent) ; reste dans proposed/ |
 | 20261128140000_p7_declencheurs_sms_push.sql | 20261128140000 | **appliquée le 2026-11-29** (cron sms-dispatch + trigger push, inertes : aucun secret Vault) |
 | 20261128141000_p8_etat_civil_suivi.sql | 20261128141000 | **appliquée le 2026-11-29** (4 tables en RLS, alertes désactivées) |
+| 20261205092333_assistant_virtuel_commune.sql | 20261205092333 | **appliquée le 2026-12-05** (assistant virtuel : socle (tables, RLS, Vault, purge)) |
+| 20261205092344_assistant_virtuel_durcissement.sql | 20261205092344 | **appliquée le 2026-12-05** (assistant virtuel : durcissement (droits de colonnes, quota, journal d'erreurs, pg_cron)) |
+| 20261205092350_assistant_virtuel_corrections.sql | 20261205092350 | **appliquée le 2026-12-05** (assistant virtuel : corrections) |
+| 20261205092356_assistant_menu_code_reserve.sql | 20261205092356 | **appliquée le 2026-12-05** (assistant virtuel : code de menu réservé) |
+| 20261205092419_assistant_consentement_notifications.sql | 20261205092419 | **appliquée le 2026-12-05** (assistant virtuel : consentement et notifications) |
+| 20261205092438_assistant_agent.sql | 20261205092438 | **appliquée le 2026-12-05** (assistant virtuel : reprise par un agent) |
+| 20261205092444_assistant_stats.sql | 20261205092444 | **appliquée le 2026-12-05** (assistant virtuel : statistiques) |
+| 20261205092447_assistant_droits_minimaux.sql | 20261205092447 | **appliquée le 2026-12-05** (assistant virtuel : droits minimaux) |
+| 20261205092519_assistant_lot10_revue.sql | 20261205092519 | **appliquée le 2026-12-05** (assistant virtuel : revue d'expert (autorisation éditeur, contraintes, index, audit)) |
+| 20261205154026_assistant_trigger_demandes.sql | 20261205154026 | **appliquée le 2026-12-05** (assistant virtuel : déclencheur sur demandes (file de notifications ; inerte tant qu'aucune commune n'active)) |
+| 20261205171454_assistant_idempotence.sql | 20261205171454 | **appliquée le 2026-12-05** (assistant virtuel : idempotence (messages Meta rejoués, envois, quotas)) |
+| 20261205180000_assistant_set_updated_at_search_path.sql | (version attribuée à l'application) | **appliquée le 2026-12-05** (assistant virtuel : chemin de recherche fixé sur le déclencheur d'horodatage) |
+| 20261205190000_assistant_rdv.sql | (version attribuée à l'application) | **appliquée le 2026-12-05** (assistant virtuel lot 11 : prise de rendez-vous par WhatsApp, RPC serveur) |
+| 20261205190100_assistant_menu_action_check_complete.sql | (version attribuée à l'application) | **appliquée le 2026-12-05** (assistant virtuel lot 11 : contrainte des actions complète + nettoyage des brouillons) |
+| 20261205212451_assistant_idempotence_2.sql | 20261205212451 | **appliquée le 2026-12-05** (assistant virtuel lot 12 : idempotence (suite)) |
+| 20261205212714_assistant_idempotence_3_vault.sql | 20261205212714 | **appliquée le 2026-12-05** (assistant virtuel lot 12 : idempotence : secrets du Vault) |
+| 20261205213108_assistant_durcissement_final.sql | 20261205213108 | **appliquée le 2026-12-05** (assistant virtuel lot 12 : durcissement final) |
+| 20261205214557_assistant_hash_versionne.sql | 20261205214557 | **appliquée le 2026-12-05** (assistant virtuel lot 12 : empreinte versionnée (rotation de la clé sans perte de consentement)) |
+| 20261205214804_suivi_public_limite_telephone.sql | 20261205214804 | **appliquée le 2026-12-05** (assistant virtuel lot 12 : suivi public : plafond par téléphone) |

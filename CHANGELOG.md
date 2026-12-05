@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 2026-12-05 — Assistant virtuel, lot 12 : sécurité (déjà appliqué en production)
+- Empreinte versionnée (rotation de la clé sans perte de consentement, migration atomique des contacts), idempotence renforcée, durcissement final, plafond de 60 essais par heure et par téléphone sur le suivi public (migrations 20261205212451 à 20261205214804). Fusionné avec le lot 11 (rendez-vous) : 109 contrôles Edge Functions passent.
+- Contrepartie à connaître : le plafond par téléphone permet à quelqu'un qui connaît un numéro de bloquer le suivi de ce numéro pendant une heure (compromis choisi contre le balayage des références).
+
+## 2026-12-05 — Assistant virtuel, lot 11 : rendez-vous par WhatsApp
+- Le citoyen réserve un créneau (service, jour, heure, nom, objet, confirmation), consulte et annule ses rendez-vous depuis WhatsApp. 5 RPC réservées au serveur, migrations 20261205190000 et 20261205190100 (appliquées en production), 30 scénarios de test, test de cohérence des actions de menu.
+- Correction pendant le lot : la contrainte des actions de menu avait perdu NOTIFICATIONS ; rétablie en production et par migration.
+
+## 2026-12-05 — Assistant virtuel WhatsApp : intégration au dépôt (lots 1 à 10)
+- Ajout au dépôt des 11 migrations déjà appliquées en production, des 3 Edge Functions (whatsapp-assistant, assistant-admin, assistant-notify), du module partagé, de js/assistant.js, des tests et de la documentation (docs/assistant-virtuel/). Aucune fonction n'est déployée et aucun assistant n'est ouvert : le service reste inactif tant qu'une commune n'est pas autorisée.
+- Adaptations aux règles du dépôt : supabase-js épinglé en 2.45.4, deno.json par fonction, test d'hygiène qui ignore le dossier _shared.
+- Sécurité : chemin de recherche fixé sur assistant_set_updated_at (migration 20261205180000). Les 15 tables assistant sont en RLS, sans accès anonyme ni TRUNCATE.
+
 ## 2026-12-05 — Confirmation « Document prêt » en fenêtre
 - La confirmation s'affiche en fenêtre centrée sur l'écran (message modifiable, boutons Confirmer et Annuler) : plus besoin de faire défiler la page.
 - Tous les messages de réussite ou d'erreur (mairie, secrétariat, état civil, super-admin, guichet, espace citoyen) s'affichent en haut de la fenêtre, là où se trouve l'utilisateur, et disparaissent seuls après 12 secondes.
