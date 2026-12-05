@@ -175,7 +175,26 @@ const pendingFiles = [
   '20261203140000_budget_integrite_et_droits_truncate.sql',
   '20261204090000_audit_securite_durcissement.sql',
   '20261204100000_retirer_droits_dangereux_nouvelles_tables.sql',
-  '20261205090000_suivi_public_message_mairie.sql'
+  '20261205090000_suivi_public_message_mairie.sql',
+  '20261205092333_assistant_virtuel_commune.sql',
+  '20261205092344_assistant_virtuel_durcissement.sql',
+  '20261205092350_assistant_virtuel_corrections.sql',
+  '20261205092356_assistant_menu_code_reserve.sql',
+  '20261205092419_assistant_consentement_notifications.sql',
+  '20261205092438_assistant_agent.sql',
+  '20261205092444_assistant_stats.sql',
+  '20261205092447_assistant_droits_minimaux.sql',
+  '20261205092519_assistant_lot10_revue.sql',
+  '20261205154026_assistant_trigger_demandes.sql',
+  '20261205171454_assistant_idempotence.sql',
+  '20261205180000_assistant_set_updated_at_search_path.sql',
+  '20261205190000_assistant_rdv.sql',
+  '20261205190100_assistant_menu_action_check_complete.sql',
+  '20261205212451_assistant_idempotence_2.sql',
+  '20261205212714_assistant_idempotence_3_vault.sql',
+  '20261205213108_assistant_durcissement_final.sql',
+  '20261205214557_assistant_hash_versionne.sql',
+  '20261205214804_suivi_public_limite_telephone.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();

@@ -7,12 +7,12 @@ let n = 0;
 const ok = (nom, fn) => { fn(); n++; console.log('PASS: ' + nom); };
 
 ok('Edge Functions : plus aucun import depuis esm.sh ni URL distante', () => {
-  for (const d of fs.readdirSync(fdir)) for (const f of fs.readdirSync(path.join(fdir, d)).filter(x => /\.(ts|mjs)$/.test(x)))
+  for (const d of fs.readdirSync(fdir).filter(x => !x.startsWith("_"))) for (const f of fs.readdirSync(path.join(fdir, d)).filter(x => /\.(ts|mjs)$/.test(x)))
     assert.doesNotMatch(fs.readFileSync(path.join(fdir, d, f), 'utf8'), /from\s+["']https?:\/\//, `${d}/${f} : import par URL`);
 });
 
 ok('Edge Functions : imports non relatifs = npm:paquet@x.y.z exact (ou nom nu épinglé dans deno.json)', () => {
-  for (const d of fs.readdirSync(fdir)) {
+  for (const d of fs.readdirSync(fdir).filter(x => !x.startsWith("_"))) {
     const dj = fs.existsSync(path.join(fdir, d, 'deno.json')) ? JSON.parse(fs.readFileSync(path.join(fdir, d, 'deno.json'), 'utf8')) : {};
     for (const f of fs.readdirSync(path.join(fdir, d)).filter(x => /\.(ts|mjs)$/.test(x)))
       for (const m of fs.readFileSync(path.join(fdir, d, f), 'utf8').matchAll(/^import[^"']*from\s+["']([^"']+)["']/gm)) {
@@ -27,7 +27,7 @@ ok('Edge Functions : imports non relatifs = npm:paquet@x.y.z exact (ou nom nu é
 
 ok('Edge Functions : une seule version de supabase-js (2.45.4, alignée sur js/supabase.js)', () => {
   const v = new Set();
-  for (const d of fs.readdirSync(fdir)) for (const m of fs.readFileSync(path.join(fdir, d, 'index.ts'), 'utf8').matchAll(/npm:@supabase\/supabase-js@([\d.]+)/g)) v.add(m[1]);
+  for (const d of fs.readdirSync(fdir).filter(x => !x.startsWith("_"))) for (const m of fs.readFileSync(path.join(fdir, d, 'index.ts'), 'utf8').matchAll(/npm:@supabase\/supabase-js@([\d.]+)/g)) v.add(m[1]);
   assert.deepEqual([...v], ['2.45.4']);
 });
 

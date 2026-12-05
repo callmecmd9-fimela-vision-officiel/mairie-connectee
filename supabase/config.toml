@@ -35,3 +35,15 @@ verify_jwt = false
 
 [functions.signaler-bug]
 verify_jwt = false
+
+[functions.whatsapp-assistant]
+verify_jwt = false   # le webhook Meta n'envoie pas de JWT : la sécurité repose sur la signature HMAC X-Hub-Signature-256
+
+# Lot 10 : verify_jwt = false. Le contrôle de plateforme ne comprend que les anciennes clés JWT : il casse après la migration vers les
+# nouvelles clés (sb_publishable / sb_secret) et la rotation des clés de signature. La fonction authentifie elle-même l'appelant
+# (auth.getUser() puis rôle et commune lus en base) : ne jamais retirer ce contrôle du code.
+[functions.assistant-admin]
+verify_jwt = false
+
+[functions.assistant-notify]
+verify_jwt = false   # appelé par pg_cron/pg_net : sécurité = en-tête x-cron-secret (ASSISTANT_CRON_SECRET)
