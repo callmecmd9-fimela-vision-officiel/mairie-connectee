@@ -70,6 +70,8 @@ async function agent(B,vals){
  ag.set(`S.role="secretariat";S.pr="secretariat";S.cid="cid1";S.uid="agent1";S.sa=false;S.dd="${dem.id}";S.db=Object.assign({},E0,{req:[{id:"${dem.id}",statut:"nouvelle"}]})`);
  await ag.click({a:'dact',s:'en_cours'});
  ok('agent : passage « en cours » écrit dans demandes',B.updates.length==1&&B.updates[0][1].statut=='en_cours'&&B.updates[0][2][1]==dem.id&&dem.statut=='en_cours');
+ ok('agent : le formulaire se referme après une action réussie',ag.S().dd===null);
+ ag.set(`S.dd="${dem.id}"`);
  vals.drp='';await ag.click({a:'dact',s:'traitee'});
  ok('agent : « traitée » refusée sans message au citoyen',dem.statut=='en_cours'&&B.updates.length==1&&/message au citoyen/.test(ag.S().err));
  vals.drp='Votre réservation est confirmée : retrait des clés au secrétariat.';
