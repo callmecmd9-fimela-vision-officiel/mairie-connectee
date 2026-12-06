@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 2026-12-06 — Assistant virtuel, lot 14 : démarrer une demande par WhatsApp
+- Le citoyen choisit une démarche de sa commune (liste paginée), voit pièces, délai et frais, donne son nom et décrit sa demande, confirme, et reçoit son numéro de suivi (FIM-…) avec l'offre d'alertes. Nouvelle action de menu « Démarrer une demande » (DEMANDE). Migration 20261206100000 (appliquée en production), 3 RPC réservées au serveur, 25 scénarios de test (152 contrôles Edge au total).
+- Identité : la demande est rattachée au numéro WhatsApp (clé déjà utilisée par le suivi pour prouver la propriété) ; sans numéro (identifiant WhatsApp seul) la fonction est refusée. Plafond : 5 demandes par heure et par numéro, anti-doublon 15 minutes. Pas de pièces jointes par WhatsApp : elles sont apportées à la mairie. Aucun SMS automatique (contact laissé vide).
+
+## 2026-12-06 — Assistant virtuel, lot 13 : français et wolof
+- Langue par conversation (choix au premier contact par deux boutons, puis mots « wolof », « français », « langue »). Tous les textes de l'assistant sont dans supabase/functions/_shared/assistant-i18n.ts ; la mairie peut traduire son accueil, ses horaires, ses libellés de menu et ses réponses fixes (onglet Assistant). Migration 20261206090000 (appliquée en production).
+- Textes wolof validés par le propriétaire le 2026-12-06. Le wolof reste désactivé par défaut commune par commune (assistant_configs.wolof_actif), à activer dans l'onglet Assistant. Sans traduction, le français est utilisé. Les textes juridiques (consentement, STOP) sont envoyés aussi en français, qui fait foi.
+- 127 contrôles Edge Functions (18 nouveaux).
+
 ## 2026-12-05 — Assistant virtuel, lot 12 : sécurité (déjà appliqué en production)
 - Empreinte versionnée (rotation de la clé sans perte de consentement, migration atomique des contacts), idempotence renforcée, durcissement final, plafond de 60 essais par heure et par téléphone sur le suivi public (migrations 20261205212451 à 20261205214804). Fusionné avec le lot 11 (rendez-vous) : 109 contrôles Edge Functions passent.
 - Contrepartie à connaître : le plafond par téléphone permet à quelqu'un qui connaît un numéro de bloquer le suivi de ce numéro pendant une heure (compromis choisi contre le balayage des références).

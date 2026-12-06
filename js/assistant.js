@@ -5,7 +5,7 @@
   "use strict";
 
   const CFG_COLUMNS =
-    "commune_id,actif,wa_phone_number_id,wa_waba_id,nom_assistant,message_accueil,message_fallback,horaires,contact_tel,session_ttl_minutes";
+    "commune_id,actif,wa_phone_number_id,wa_waba_id,nom_assistant,message_accueil,message_fallback,horaires,contact_tel,session_ttl_minutes,wolof_actif,message_accueil_wo,horaires_wo";
 
   const ACTIONS = {
     MENU: "Sous-menu",
@@ -16,6 +16,7 @@
     TARIFS: "Tarifs des démarches",
     HUMAIN: "Parler à un agent",
     RDV: "Prise de rendez-vous",
+    DEMANDE: "Démarrer une demande",
     NOTIFICATIONS: "Alertes de suivi (consentement)"
   };
 
@@ -408,6 +409,11 @@
       const accueil = el("textarea", { rows: "3", maxlength: "500", text: cfg.message_accueil });
       const horaires = el("textarea", { rows: "3", maxlength: "500", text: cfg.horaires || "" });
       const tel = el("input", { type: "tel", maxlength: "30", value: cfg.contact_tel || "" });
+      // Wolof : désactivé par défaut. À n'activer qu'après relecture des textes par un locuteur natif.
+      const wolofOn = el("input", { type: "checkbox" });
+      wolofOn.checked = !!cfg.wolof_actif;
+      const accueilWo = el("textarea", { rows: "3", maxlength: "500", text: cfg.message_accueil_wo || "" });
+      const horairesWo = el("textarea", { rows: "3", maxlength: "500", text: cfg.horaires_wo || "" });
       root.appendChild(
         el("section", {}, [
           el("h3", { text: "Messages" }),
@@ -415,6 +421,14 @@
           field("Message d'accueil", accueil),
           field("Horaires", horaires),
           field("Téléphone de contact", tel),
+          el("h4", { text: "Wolof" }),
+          el("p", {
+            class: "asst-hint",
+            text: "Les citoyens choisissent leur langue dans WhatsApp. N'activez le wolof qu'une fois les textes relus par un locuteur natif. Sans traduction d'un texte, le français est utilisé."
+          }),
+          el("label", {}, [wolofOn, el("span", { text: " Activer le wolof pour cette commune" })]),
+          field("Message d'accueil (wolof)", accueilWo),
+          field("Horaires (wolof)", horairesWo),
           el("button", {
             type: "button",
             text: "Enregistrer les messages",
@@ -425,7 +439,10 @@
                   nom_assistant: nom.value,
                   message_accueil: accueil.value,
                   horaires: horaires.value || null,
-                  contact_tel: tel.value || null
+                  contact_tel: tel.value || null,
+                  wolof_actif: wolofOn.checked,
+                  message_accueil_wo: accueilWo.value.trim() || null,
+                  horaires_wo: horairesWo.value.trim() || null
                 })
                 .eq("commune_id", cfg.commune_id);
               show(error ? "Échec de l'enregistrement." : "Messages enregistrés.", !error);
@@ -453,6 +470,26 @@
         list.appendChild(
           el("li", niveau ? { style: "margin-left:1.5rem" } : {}, [
             el("span", { text: `${it.code} - ${it.libelle} (${ACTIONS[it.action] || it.action})${it.actif ? "" : " [inactif]"}` }),
+            el("button", {
+              type: "button",
+              text: it.libelle_wo ? "Wolof ✓" : "Wolof",
+              onclick: async () => {
+                const l = window.prompt("Libellé en wolof (24 caractères max, vide = français)", it.libelle_wo || "");
+                if (l === null) return;
+                let r = it.reponse_wo || "";
+                if (it.action === "REPONSE") {
+                  r = window.prompt("Réponse en wolof (vide = français)", r);
+                  if (r === null) return;
+                }
+                const { error } = await sb
+                  .from("assistant_menu_items")
+                  .update({ libelle_wo: l.trim().slice(0, 24) || null, reponse_wo: r.trim() || null })
+                  .eq("id", it.id)
+                  .eq("commune_id", cfg.commune_id);
+                show(error ? "Échec de l'enregistrement." : "Traduction enregistrée.", !error);
+                if (!error) await render();
+              }
+            }),
             el("button", {
               type: "button",
               text: it.actif ? "Désactiver" : "Activer",
