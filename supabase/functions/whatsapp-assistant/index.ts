@@ -3,6 +3,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { encryptField } from "../_shared/assistant-crypto.ts";
 import { empreintes, hashConfig, hmacHex } from "../_shared/assistant-hash.ts";
+import { tr, trJuridique, type Lang } from "../_shared/assistant-i18n.ts";
 import { destinataire, graphBase, identifiants, metaCode, serviceKey, tokenInvalide } from "../_shared/assistant-whatsapp.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
@@ -17,8 +18,6 @@ const MAX_BODY = 256 * 1024; // un webhook Meta fait quelques Ko : on refuse le 
 const REF_RE = new RegExp(Deno.env.get("ASSISTANT_REF_REGEX") ?? "^FIM-\\d{4}-\\d{6}$", "i");
 const CURRENCY = Deno.env.get("ASSISTANT_CURRENCY") ?? "FCFA";
 const RETOUR = "0";
-const MSG_REF_INVALIDE = "Référence invalide. Format attendu : FIM-AAAA-NNNNNN";
-const MSG_REF_INCONNUE = "Aucune demande correspondante. Vérifiez la référence et le numéro utilisé.";
 const enc = new TextEncoder();
 
 // STOP : message court (3 mots maximum) dont le premier mot est un mot d'arrêt (« stop », « stop svp »).
@@ -30,37 +29,10 @@ function isStop(texte: string): boolean {
   return mots.length > 0 && mots.length <= 3 && STOP_WORDS.has(normStop(mots[0]));
 }
 
-// ADAPTER avec le juriste / DPO de la commune : finalité, conservation, droits
-const MSG_STOP = "C'est noté : vous ne recevrez plus d'alertes et votre numéro a été supprimé de notre liste d'alertes. Écrivez « menu » pour continuer à utiliser l'assistant.";
-const MSG_CONSENT =
-  "🔔 Alertes de suivi\nLa mairie peut vous écrire sur WhatsApp quand le statut de votre demande change. " +
-  "Pour cela, votre numéro est conservé (chiffré) jusqu'à la fin du suivi ou jusqu'à votre désabonnement. " +
-  "Envoyez STOP à tout moment pour arrêter. Acceptez-vous ?";
-const MSG_OPTIN_OK = "Merci, c'est enregistré. Vous serez prévenu(e) des changements de statut. Envoyez STOP à tout moment pour arrêter.";
-const MSG_OPTIN_NON = "D'accord, vous ne recevrez pas d'alertes. Écrivez « menu » pour continuer.";
-const MSG_ALERTES_INDISPONIBLES = "Les alertes de suivi ne sont pas disponibles pour le moment.";
-const MSG_ALERTES_DEJA = "Vous recevez déjà les alertes de suivi. Envoyez STOP pour les arrêter.";
-const MSG_HUMAIN_NON_TEXTE = "Seuls les messages texte sont transmis à l'agent. Écrivez « menu » pour revenir au menu.";
-const MSG_ERREUR = "Désolé, un incident technique empêche de traiter votre message. Merci de réessayer dans quelques minutes.";
-const MSG_SUIVI_SANS_NUMERO =
-  "Pour protéger vos données, le suivi d'une demande n'est possible que depuis un compte WhatsApp qui partage son numéro de téléphone avec la mairie." +
-  " Contactez la mairie ou choisissez « Parler à un agent ».";
-const MSG_SUIVI_OK = "C'est fait : vous serez prévenu(e) des changements de cette demande. Envoyez STOP pour arrêter.";
-
+// Textes : voir _shared/assistant-i18n.ts (ADAPTER avec le juriste / DPO de la commune : consentement, conservation, droits)
 // Prise de rendez-vous (lot 11)
-const SERVICES_RDV: Record<string, string> = {
-  secretariat: "Secrétariat",
-  etat_civil: "État civil",
-  maire: "Maire",
-  technique: "Services techniques",
-  finances: "Finances"
-};
-const MSG_RDV_SANS_NUMERO =
-  "Pour réserver un rendez-vous, la mairie doit pouvoir vous joindre : cette fonction n'est possible que depuis un compte WhatsApp qui partage son numéro de téléphone." +
-  " Contactez la mairie ou choisissez « Parler à un agent ».";
-const MSG_RDV_INDISPONIBLE = "La prise de rendez-vous en ligne n'est pas disponible pour le moment. Contactez la mairie.";
-const MSG_RDV_AUCUN_CRENEAU = "Aucun créneau n'est libre dans les trois prochaines semaines pour ce service. Contactez la mairie.";
-const MSG_RDV_TROP = "Trop de tentatives de rendez-vous. Réessayez plus tard ou contactez la mairie.";
+const SERVICES_RDV: Record<string, string> = { secretariat: "", etat_civil: "", maire: "", technique: "", finances: "" };
+const svc = (lang: Lang, id: string) => (Object.hasOwn(SERVICES_RDV, id) ? tr(lang, `svc_${id}`) : id);
 const dateCourte = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 const heureCourte = (h: string) => h.slice(0, 5).replace(":", "h");
 
@@ -72,7 +44,10 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 type Cfg = Record<string, any>;
-type Item = { code: string; parent_code: string | null; libelle: string; action: string; reponse: string | null };
+type Item = { code: string; parent_code: string | null; libelle: string; action: string; reponse: string | null; libelle_wo?: string | null; reponse_wo?: string | null };
+// Texte de la mairie dans la langue choisie ; à défaut de traduction, le français
+const lib = (i: Item, lang: Lang) => (lang === "wo" && i.libelle_wo?.trim() ? i.libelle_wo : i.libelle);
+const cfgTxt = (cfg: Cfg, lang: Lang, champ: string): string | null => (lang === "wo" && cfg[`${champ}_wo`]?.trim() ? cfg[`${champ}_wo`] : cfg[champ] ?? null);
 
 // Journal d'erreurs : un code seulement, jamais de numéro ni de contenu
 async function logError(communeId: string | null, code: string) {
@@ -176,47 +151,65 @@ const sendButtons = (cfg: Cfg, to: string, body: string, buttons: { id: string; 
     }
   });
 
-const sendConsent = (cfg: Cfg, to: string) =>
-  sendButtons(cfg, to, MSG_CONSENT, [
-    { id: "OPTIN_OUI", title: "Oui, j'accepte" },
-    { id: "OPTIN_NON", title: "Non merci" }
+const sendConsent = (cfg: Cfg, to: string, lang: Lang) =>
+  sendButtons(cfg, to, trJuridique(lang, "consent"), [
+    { id: "OPTIN_OUI", title: tr(lang, "btn_oui") },
+    { id: "OPTIN_NON", title: tr(lang, "btn_non") }
+  ]);
+
+// Choix de la langue (proposé au premier contact et par le mot « langue »)
+const sendLangue = (cfg: Cfg, to: string) =>
+  sendButtons(cfg, to, tr("fr", "lang_choix"), [
+    { id: "LANG_FR", title: tr("fr", "btn_fr") },
+    { id: "LANG_WO", title: tr("fr", "btn_wo") }
   ]);
 
 // Liste WhatsApp (10 lignes au plus ; titre 24 caractères, description 72)
-function sendRows(cfg: Cfg, to: string, header: string, rows: { id: string; title: string; description?: string }[]) {
+function sendRows(cfg: Cfg, to: string, lang: Lang, header: string, rows: { id: string; title: string; description?: string }[]) {
   return send(cfg, to, {
     type: "interactive",
     interactive: {
       type: "list",
       body: { text: header.slice(0, 1000) },
       action: {
-        button: "Choisir",
+        button: tr(lang, "btn_choisir"),
         sections: [{ title: "Choix", rows: rows.slice(0, 10).map(r => ({ id: r.id, title: r.title.slice(0, 24), ...(r.description ? { description: r.description.slice(0, 72) } : {}) })) }]
       }
     }
   });
 }
 
-const RDV_RETOUR = { id: RETOUR, title: "↩ Menu principal" };
-async function listeServicesRdv(cfg: Cfg, to: string) {
-  return sendRows(cfg, to, "Rendez-vous en mairie : pour quel service ?", [
-    ...Object.entries(SERVICES_RDV).map(([id, title]) => ({ id: `RDVS:${id}`, title })),
-    { id: "RDVL", title: "Mes rendez-vous" },
-    RDV_RETOUR
+const rdvRetour = (lang: Lang) => ({ id: RETOUR, title: tr(lang, "btn_menu_principal") });
+async function listeServicesRdv(cfg: Cfg, to: string, lang: Lang) {
+  return sendRows(cfg, to, lang, tr(lang, "rdv_quel_service"), [
+    ...Object.keys(SERVICES_RDV).map(id => ({ id: `RDVS:${id}`, title: svc(lang, id) })),
+    { id: "RDVL", title: tr(lang, "btn_mes_rdv") },
+    rdvRetour(lang)
   ]);
 }
 
-function sendMenu(cfg: Cfg, to: string, items: Item[], header: string, withBack = false) {
+// Démarches de la commune, par pages de 8 (une ligne « Suite » et une ligne « Menu principal » complètent la liste WhatsApp de 10)
+const PAGE_DEM = 8;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function sendDemarches(cfg: Cfg, to: string, lang: Lang, liste: { id: string; titre: string }[], page: number) {
+  const debut = page * PAGE_DEM;
+  const rows = liste.slice(debut, debut + PAGE_DEM).map(d => ({ id: `DEMD:${d.id}`, title: d.titre }));
+  if (debut + PAGE_DEM < liste.length) rows.push({ id: `DEMP:${page + 1}`, title: tr(lang, "btn_suite") });
+  rows.push(rdvRetour(lang));
+  return sendRows(cfg, to, lang, tr(lang, "dem_quelle"), rows);
+}
+
+function sendMenu(cfg: Cfg, to: string, lang: Lang, items: Item[], header: string, withBack = false) {
   // 10 lignes maximum : on réserve une ligne au retour dans les sous-menus
-  const rows = items.slice(0, withBack ? 9 : 10).map(i => ({ id: i.code, title: i.libelle }));
-  if (withBack) rows.push({ id: RETOUR, title: "↩ Retour" });
+  const rows = items.slice(0, withBack ? 9 : 10).map(i => ({ id: i.code, title: lib(i, lang) }));
+  if (withBack) rows.push({ id: RETOUR, title: tr(lang, "btn_retour") });
   return send(cfg, to, {
     type: "interactive",
     interactive: {
       type: "list",
       body: { text: header.slice(0, 1000) },
       action: {
-        button: "Choisir",
+        button: tr(lang, "btn_choisir"),
         sections: [{ title: "Menu", rows }]
       }
     }
@@ -266,7 +259,7 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
     if (error) fail("opt_out_echec"); // pas de confirmation si le numéro n'a pas été effacé
     // L'effacement est toujours exécuté ; la confirmation est limitée (3 par heure) pour qu'un STOP répété ne génère pas de messages en boucle
     const { data: tropDeStop } = await supabase.rpc("assistant_rate_limit_hit", { p_commune: cfg.commune_id, p_contact_hash: `stop:${contactHash}`, p_max: 3, p_window_seconds: 3600 });
-    if (!tropDeStop) await sendText(cfg, from, MSG_STOP);
+    if (!tropDeStop) await sendText(cfg, from, trJuridique(cfg.wolof_actif ? "wo" : "fr", "stop"));
     await setMsg(cfg.commune_id, msg.id, { statut: "traite", action: "STOP" });
     return;
   }
@@ -299,6 +292,7 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
     .eq("commune_id", cfg.commune_id)
     .eq("contact_hash", contactHash)
     .maybeSingle();
+  let nouvelle = false;
   if (!conv) {
     const ins = await supabase
       .from("assistant_conversations")
@@ -306,6 +300,7 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
       .select()
       .single();
     conv = ins.data;
+    nouvelle = !!conv;
     if (!conv) {
       // deux messages simultanés du même citoyen : l'autre traitement a créé la ligne, on la relit
       conv = (await supabase.from("assistant_conversations").select("*").eq("commune_id", cfg.commune_id).eq("contact_hash", contactHash).maybeSingle()).data;
@@ -315,10 +310,13 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
     conv.contexte = {}; // un sous-menu ou une référence mémorisés avant l'expiration ne doivent pas survivre
   }
   if (!conv) return;
+  // Langue de la conversation : le wolof n'est servi que si la commune l'a activé (textes validés)
+  let lang: Lang = cfg.wolof_actif && conv.langue === "wo" ? "wo" : "fr";
+  if (nouvelle && cfg.wolof_actif) await sendLangue(cfg, from);
 
   const { data: items } = await supabase
     .from("assistant_menu_items")
-    .select("code,parent_code,libelle,action,reponse")
+    .select("code,parent_code,libelle,action,reponse,libelle_wo,reponse_wo")
     .eq("commune_id", cfg.commune_id)
     .eq("actif", true)
     .order("ordre");
@@ -342,6 +340,7 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
   let menuCourant: string | null = null; // code du sous-menu affiché, pour le bouton retour
   let pendingRef: string | null = null; // demande à suivre une fois le consentement obtenu
   let rdvCtx: Record<string, string> | null = null; // brouillon de rendez-vous (effacé dès la fin du parcours)
+  let demCtx: Record<string, string> | null = null; // brouillon de demande (effacé dès la fin du parcours)
 
   // Échange avec un agent : les messages du citoyen lui sont transmis jusqu'à « menu » (ou clôture par l'agent)
   const motMenu = input.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
@@ -353,36 +352,52 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
       const contenu = msg.type === "text" && input ? input : null;
       const { data: ouvert } = await supabase.rpc("assistant_handoff_message_in", { p_commune: cfg.commune_id, p_contact_hash: contactHash, p_contenu: contenu });
       humain = ouvert === true; // false : demande clôturée entre-temps, on revient au menu
-      if (humain && !contenu) await sendText(cfg, from, MSG_HUMAIN_NON_TEXTE);
+      if (humain && !contenu) await sendText(cfg, from, tr(lang, "humain_non_texte"));
     }
   }
+
+  const motLangue = msg.type === "text" && !["RDV_NOM", "RDV_MOTIF"].includes(conv.etat) ? motMenu : "";
+  const veutLangue = !!cfg.wolof_actif && !humain && (input === "LANG_FR" || input === "LANG_WO" || ["wolof", "francais", "langue"].includes(motLangue));
 
   if (humain) {
     action = "HUMAIN_MESSAGE";
     etat = "HUMAIN";
+  } else if (veutLangue) {
+    action = "LANGUE";
+    if (input === "LANG_WO" || motLangue === "wolof") lang = "wo";
+    else if (input === "LANG_FR" || motLangue === "francais") lang = "fr";
+    if (motLangue === "langue") {
+      await sendLangue(cfg, from);
+    } else {
+      await sendText(cfg, from, tr(lang, lang === "wo" ? "lang_wo" : "lang_fr"));
+      await sendMenu(cfg, from, lang, root, cfgTxt(cfg, lang, "message_accueil") ?? "");
+    }
+    etat = "ACCUEIL";
+    rdvCtx = null;
+    demCtx = null;
   } else if (input.startsWith("SUIVRE:")) {
     // Bouton « Me prévenir » proposé après un suivi réussi
     action = "SUIVRE";
     const ref = input.slice(7).toUpperCase();
     if (!cfg.notifications_actives) {
-      await sendText(cfg, from, MSG_ALERTES_INDISPONIBLES);
+      await sendText(cfg, from, tr(lang, "alertes_indispo"));
     } else if (!REF_RE.test(ref) || !phone || !(await refAppartient(cfg, ref, phone))) {
-      await sendText(cfg, from, MSG_REF_INCONNUE);
+      await sendText(cfg, from, tr(lang, "ref_inconnue"));
     } else if (await hasConsent(cfg.commune_id, contactHash)) {
       const { data: ok } = await supabase.rpc("assistant_subscribe", { p_commune: cfg.commune_id, p_contact_hash: contactHash, p_reference: ref });
-      await sendText(cfg, from, ok ? MSG_SUIVI_OK : "Impossible d'ajouter cette demande aux alertes (limite atteinte).");
+      await sendText(cfg, from, ok ? tr(lang, "suivi_ok") : tr(lang, "alertes_limite"));
     } else {
       pendingRef = ref;
       etat = "ATTENTE_CONSENTEMENT";
-      await sendConsent(cfg, from);
+      await sendConsent(cfg, from, lang);
     }
   } else if (input === "OPTIN_OUI" || input === "OPTIN_NON") {
     // Une réponse au consentement n'est valable que juste après la question (état + session non expirée)
     action = input === "OPTIN_OUI" ? "OPTIN_OUI" : "OPTIN_NON";
     if (!cfg.notifications_actives || conv.etat !== "ATTENTE_CONSENTEMENT") {
-      await sendMenu(cfg, from, root, cfg.message_accueil);
+      await sendMenu(cfg, from, lang, root, cfgTxt(cfg, lang, "message_accueil") ?? "");
     } else if (input === "OPTIN_NON") {
-      await sendText(cfg, from, MSG_OPTIN_NON);
+      await sendText(cfg, from, tr(lang, "optin_non"));
     } else {
       const chiffre = await encryptField(from, `${cfg.commune_id}:${contactHash}`);
       const { error } = await supabase.rpc("assistant_opt_in", { p_commune: cfg.commune_id, p_contact_hash: contactHash, p_msisdn_chiffre: chiffre, p_hash_version: hashVersion });
@@ -391,7 +406,115 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
       if (ref && REF_RE.test(ref)) {
         await supabase.rpc("assistant_subscribe", { p_commune: cfg.commune_id, p_contact_hash: contactHash, p_reference: ref });
       }
-      await sendText(cfg, from, MSG_OPTIN_OK);
+      await sendText(cfg, from, tr(lang, "optin_ok"));
+    }
+  } else if (typeof conv.etat === "string" && conv.etat.startsWith("DEM_") && input !== RETOUR && motMenu !== "menu") {
+    // === Démarrer une demande : un état par étape ; la demande est rattachée au numéro WhatsApp (preuve de propriété du suivi) ===
+    action = "DEMANDE";
+    etat = conv.etat;
+    const ctx: Record<string, string> = { ...(conv.contexte?.dem ?? {}) };
+    demCtx = ctx;
+    const texte = msg.type === "text" ? input.replace(/\s+/g, " ").trim() : "";
+    const abandon = () => {
+      demCtx = null;
+      etat = "ACCUEIL";
+    };
+    const listeDem = async () => ((await supabase.rpc("assistant_demarches_liste", { p_commune: cfg.commune_id })).data ?? []) as { id: string; titre: string }[];
+    if (!phone) {
+      await sendText(cfg, from, tr(lang, "dem_sans_numero"));
+      abandon();
+    } else if (conv.etat === "DEM_CHOIX") {
+      const page = /^DEMP:(\d{1,2})$/.exec(input)?.[1];
+      const id = /^DEMD:(.+)$/.exec(input)?.[1];
+      if (page !== undefined) {
+        const liste = await listeDem();
+        if (!liste.length) {
+          await sendText(cfg, from, tr(lang, "dem_indispo"));
+          abandon();
+        } else {
+          await sendDemarches(cfg, from, lang, liste, Math.min(Number(page), Math.floor((liste.length - 1) / PAGE_DEM)));
+        }
+      } else if (id && UUID_RE.test(id)) {
+        const { data: info } = await supabase.rpc("assistant_demarche_info", { p_commune: cfg.commune_id, p_id: id });
+        const d = info?.[0];
+        if (!d) {
+          const liste = await listeDem();
+          if (liste.length) await sendDemarches(cfg, from, lang, liste, 0);
+          else {
+            await sendText(cfg, from, tr(lang, "dem_indispo"));
+            abandon();
+          }
+        } else {
+          ctx.id = id;
+          ctx.titre = String(d.titre).slice(0, 100);
+          const lignes = [
+            d.pieces ? tr(lang, "dem_pieces", { v: d.pieces }) : "",
+            d.delai ? tr(lang, "dem_delai", { v: d.delai }) : "",
+            d.frais ? tr(lang, "dem_frais", { v: d.frais }) : ""
+          ].filter(Boolean);
+          await sendText(cfg, from, [...lignes, tr(lang, "dem_nom_q", { titre: ctx.titre })].join("\n"));
+          etat = "DEM_NOM";
+        }
+      } else {
+        const liste = await listeDem();
+        if (liste.length) await sendDemarches(cfg, from, lang, liste, 0);
+        else {
+          await sendText(cfg, from, tr(lang, "dem_indispo"));
+          abandon();
+        }
+      }
+    } else if (conv.etat === "DEM_NOM") {
+      if (texte.length < 2 || texte.length > 120) {
+        await sendText(cfg, from, tr(lang, "rdv_nom_err"));
+      } else {
+        ctx.nom = texte;
+        await sendText(cfg, from, tr(lang, "dem_msg_q"));
+        etat = "DEM_MESSAGE";
+      }
+    } else if (conv.etat === "DEM_MESSAGE") {
+      if (texte.length < 5 || texte.length > 500) {
+        await sendText(cfg, from, tr(lang, "dem_msg_err"));
+      } else {
+        ctx.message = texte;
+        await sendButtons(cfg, from, tr(lang, "dem_confirm", { titre: ctx.titre, nom: ctx.nom, message: ctx.message }), [
+          { id: "DEM_OK", title: tr(lang, "btn_confirmer") },
+          { id: "DEM_NO", title: tr(lang, "btn_annuler") }
+        ]);
+        etat = "DEM_CONFIRM";
+      }
+    } else if (conv.etat === "DEM_CONFIRM") {
+      if (input === "DEM_NO") {
+        await sendText(cfg, from, tr(lang, "dem_non_envoye"));
+        abandon();
+      } else if (input !== "DEM_OK" || !ctx.id || !ctx.nom || !ctx.message) {
+        await sendText(cfg, from, tr(lang, "rdv_appuyez"));
+      } else {
+        const { data: trop } = await supabase.rpc("assistant_rate_limit_hit", { p_commune: cfg.commune_id, p_contact_hash: `dem:${contactHash}`, p_max: 8, p_window_seconds: 3600 });
+        if (trop) {
+          await sendText(cfg, from, tr(lang, "dem_trop"));
+          abandon();
+        } else {
+          const { data: numero, error } = await supabase.rpc("assistant_demande_creer", { p_commune: cfg.commune_id, p_demarche: ctx.id, p_nom: ctx.nom, p_contact: phone, p_message: ctx.message });
+          const motif = (error?.message ?? "").trim();
+          if (!error && numero) {
+            await sendText(cfg, from, tr(lang, "dem_enregistree", { numero: String(numero) }));
+            if (cfg.notifications_actives && REF_RE.test(String(numero))) {
+              await sendButtons(cfg, from, tr(lang, "suivi_alerte_q"), [
+                { id: `SUIVRE:${numero}`, title: tr(lang, "btn_prevenir") },
+                { id: RETOUR, title: tr(lang, "btn_menu") }
+              ]);
+            }
+            abandon();
+          } else if (motif === "limite") {
+            await sendText(cfg, from, tr(lang, "dem_limite"));
+            abandon();
+          } else {
+            if (motif !== "demarche") await logErrorOnce(cfg.commune_id, "demande_creation_echec", 15);
+            await sendText(cfg, from, tr(lang, "dem_indispo"));
+            abandon();
+          }
+        }
+      }
     }
   } else if (typeof conv.etat === "string" && conv.etat.startsWith("RDV_") && input !== RETOUR && motMenu !== "menu") {
     // === Prise de rendez-vous : un état par étape, chaque réponse n'est valable que dans son étape ===
@@ -407,13 +530,13 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
     const proposerDates = async () => {
       const { data: jours } = await supabase.rpc("assistant_rdv_dates", { p_commune: cfg.commune_id, p_service: ctx.service });
       if (!jours?.length) {
-        await sendText(cfg, from, MSG_RDV_AUCUN_CRENEAU);
+        await sendText(cfg, from, tr(lang, "rdv_aucun_creneau"));
         abandon();
         return;
       }
-      await sendRows(cfg, from, `Rendez-vous ${SERVICES_RDV[ctx.service]} : quel jour ?`, [
+      await sendRows(cfg, from, lang, tr(lang, "rdv_quel_jour", { service: svc(lang, ctx.service) }), [
         ...jours.map((j: any) => ({ id: `RDVD:${j.jour}`, title: dateCourte(j.jour) })).slice(0, 9),
-        RDV_RETOUR
+        rdvRetour(lang)
       ]);
       etat = "RDV_DATE";
     };
@@ -421,29 +544,29 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
       if (input === "RDVL") {
         const { data: liste } = await supabase.rpc("assistant_rdv_liste", { p_commune: cfg.commune_id, p_contact: phone });
         if (!liste?.length) {
-          await sendText(cfg, from, "Vous n'avez aucun rendez-vous à venir.");
+          await sendText(cfg, from, tr(lang, "rdv_aucun_a_venir"));
           abandon();
         } else {
-          await sendRows(cfg, from, "Vos rendez-vous à venir. Choisissez-en un pour l'annuler.", [
+          await sendRows(cfg, from, lang, tr(lang, "rdv_liste_titre"), [
             ...liste.map((r: any) => ({
               id: `RDVA:${r.numero}`,
               title: `${dateCourte(r.jour)} ${heureCourte(r.heure ?? "00:00")}`,
-              description: `${SERVICES_RDV[r.service] ?? r.service} · ${r.statut === "confirmee" ? "confirmé" : "en attente"} · annuler`
+              description: tr(lang, "rdv_desc", { service: svc(lang, r.service), statut: tr(lang, r.statut === "confirmee" ? "rdv_statut_confirme" : "rdv_statut_attente") })
             })),
-            RDV_RETOUR
+            rdvRetour(lang)
           ]);
           etat = "RDV_ANNULER";
         }
-      } else if (input.startsWith("RDVS:") && SERVICES_RDV[input.slice(5)]) {
+      } else if (input.startsWith("RDVS:") && Object.hasOwn(SERVICES_RDV, input.slice(5))) {
         ctx.service = input.slice(5);
         await proposerDates();
       } else {
-        await listeServicesRdv(cfg, from);
+        await listeServicesRdv(cfg, from, lang);
       }
     } else if (conv.etat === "RDV_ANNULER") {
       const num = input.startsWith("RDVA:") ? input.slice(5).toUpperCase() : "";
       const { data: ok } = num ? await supabase.rpc("assistant_rdv_annuler", { p_commune: cfg.commune_id, p_numero: num, p_contact: phone }) : { data: false };
-      await sendText(cfg, from, ok ? "C'est fait : votre rendez-vous est annulé. La mairie en est informée." : "Ce rendez-vous est introuvable ou déjà annulé.");
+      await sendText(cfg, from, tr(lang, ok ? "rdv_annule_ok" : "rdv_annule_ko"));
       abandon();
     } else if (conv.etat === "RDV_DATE") {
       const jour = /^RDVD:(\d{4}-\d{2}-\d{2})$/.exec(input)?.[1];
@@ -455,9 +578,9 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
           await proposerDates();
         } else {
           ctx.date = jour;
-          await sendRows(cfg, from, `${dateCourte(jour)} : quelle heure ?`, [
+          await sendRows(cfg, from, lang, tr(lang, "rdv_quelle_heure", { date: dateCourte(jour) }), [
             ...heures.map((h: any) => ({ id: `RDVH:${String(h.heure).slice(0, 5)}`, title: heureCourte(String(h.heure)) })),
-            RDV_RETOUR
+            rdvRetour(lang)
           ]);
           etat = "RDV_HEURE";
         }
@@ -465,47 +588,46 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
     } else if (conv.etat === "RDV_HEURE") {
       const h = /^RDVH:(\d{2}:\d{2})$/.exec(input)?.[1];
       if (!h || !ctx.date || !ctx.service) {
-        await sendText(cfg, from, "Choisissez une heure dans la liste, ou écrivez « menu ».");
+        await sendText(cfg, from, tr(lang, "rdv_choisir_heure"));
       } else {
         ctx.heure = h;
-        await sendText(cfg, from, "Quel est votre nom complet ?");
+        await sendText(cfg, from, tr(lang, "rdv_nom_q"));
         etat = "RDV_NOM";
       }
     } else if (conv.etat === "RDV_NOM") {
       if (texte.length < 2 || texte.length > 120) {
-        await sendText(cfg, from, "Écrivez votre nom complet (2 à 120 caractères).");
+        await sendText(cfg, from, tr(lang, "rdv_nom_err"));
       } else {
         ctx.nom = texte;
-        await sendText(cfg, from, "En quelques mots, quel est l'objet de votre visite ?");
+        await sendText(cfg, from, tr(lang, "rdv_motif_q"));
         etat = "RDV_MOTIF";
       }
     } else if (conv.etat === "RDV_MOTIF") {
       if (texte.length < 5 || texte.length > 300) {
-        await sendText(cfg, from, "Décrivez l'objet de votre visite en quelques mots (5 à 300 caractères).");
+        await sendText(cfg, from, tr(lang, "rdv_motif_err"));
       } else {
         ctx.motif = texte;
         await sendButtons(
           cfg,
           from,
-          `Confirmez-vous cette demande ?\n${SERVICES_RDV[ctx.service]} · ${dateCourte(ctx.date)} à ${heureCourte(ctx.heure)}\nNom : ${ctx.nom}\nObjet : ${ctx.motif}\n` +
-            "Ces informations et votre numéro sont transmis à la mairie pour ce seul rendez-vous. La mairie confirmera ensuite le créneau.",
+          tr(lang, "rdv_confirm", { service: svc(lang, ctx.service), date: dateCourte(ctx.date), heure: heureCourte(ctx.heure), nom: ctx.nom, motif: ctx.motif }),
           [
-            { id: "RDV_OK", title: "Confirmer" },
-            { id: "RDV_NO", title: "Annuler" }
+            { id: "RDV_OK", title: tr(lang, "btn_confirmer") },
+            { id: "RDV_NO", title: tr(lang, "btn_annuler") }
           ]
         );
         etat = "RDV_CONFIRM";
       }
     } else if (conv.etat === "RDV_CONFIRM") {
       if (input === "RDV_NO") {
-        await sendText(cfg, from, "D'accord, aucune demande n'a été envoyée. Écrivez « menu » pour continuer.");
+        await sendText(cfg, from, tr(lang, "rdv_non_envoye"));
         abandon();
       } else if (input !== "RDV_OK") {
-        await sendText(cfg, from, "Appuyez sur « Confirmer » ou « Annuler », ou écrivez « menu ».");
+        await sendText(cfg, from, tr(lang, "rdv_appuyez"));
       } else {
         const { data: trop } = await supabase.rpc("assistant_rate_limit_hit", { p_commune: cfg.commune_id, p_contact_hash: `rdv:${contactHash}`, p_max: 5, p_window_seconds: 3600 });
         if (trop) {
-          await sendText(cfg, from, MSG_RDV_TROP);
+          await sendText(cfg, from, tr(lang, "rdv_trop"));
           abandon();
         } else {
           const { data: numero, error } = await supabase.rpc("assistant_rdv_creer", {
@@ -522,21 +644,20 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
             await sendText(
               cfg,
               from,
-              `Votre demande de rendez-vous est enregistrée : ${SERVICES_RDV[ctx.service]}, ${dateCourte(ctx.date)} à ${heureCourte(ctx.heure)}.\nRéférence : ${numero}\n` +
-                "Elle est en attente : la mairie la confirmera. Vous pouvez la retrouver ou l'annuler depuis « Rendez-vous » > « Mes rendez-vous »."
+              tr(lang, "rdv_enregistre", { service: svc(lang, ctx.service), date: dateCourte(ctx.date), heure: heureCourte(ctx.heure), numero: String(numero) })
             );
             abandon();
           } else if (motif === "creneau") {
-            await sendText(cfg, from, "Ce créneau vient d'être pris. Choisissez-en un autre.");
+            await sendText(cfg, from, tr(lang, "rdv_pris"));
             delete ctx.heure;
             delete ctx.date;
             await proposerDates();
           } else if (motif === "limite") {
-            await sendText(cfg, from, "Vous avez déjà trois demandes de rendez-vous en attente. Attendez la réponse de la mairie ou annulez-en une.");
+            await sendText(cfg, from, tr(lang, "rdv_limite"));
             abandon();
           } else {
             if (motif !== "planning") await logErrorOnce(cfg.commune_id, "rdv_creation_echec", 15);
-            await sendText(cfg, from, MSG_RDV_INDISPONIBLE);
+            await sendText(cfg, from, tr(lang, "rdv_indispo"));
             abandon();
           }
         }
@@ -552,24 +673,24 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
       p_window_seconds: 3600
     });
     if (trop) {
-      await sendText(cfg, from, "Trop de tentatives. Réessayez plus tard ou contactez la mairie.");
+      await sendText(cfg, from, tr(lang, "suivi_trop"));
     } else if (!phone) {
       // Sans numéro, impossible de vérifier que la demande appartient bien à ce citoyen : on ne répond pas sur la demande
-      await sendText(cfg, from, MSG_SUIVI_SANS_NUMERO);
+      await sendText(cfg, from, tr(lang, "suivi_sans_numero"));
     } else if (REF_RE.test(input)) {
       const { data, error } = await suiviPublic(cfg, input.toUpperCase(), phone);
       // Même réponse que la référence n'existe pas ou appartienne à un autre numéro
       const trouve = !error && !!data?.message;
-      await sendText(cfg, from, trouve ? data.message : MSG_REF_INCONNUE);
+      await sendText(cfg, from, trouve ? data.message : tr(lang, "ref_inconnue"));
       // Proposition d'alerte uniquement si la commune a activé les notifications
       if (trouve && cfg.notifications_actives) {
-        await sendButtons(cfg, from, "Souhaitez-vous être prévenu(e) quand le statut de cette demande change ?", [
-          { id: `SUIVRE:${input.toUpperCase()}`, title: "🔔 Me prévenir" },
-          { id: RETOUR, title: "Menu principal" }
+        await sendButtons(cfg, from, tr(lang, "suivi_alerte_q"), [
+          { id: `SUIVRE:${input.toUpperCase()}`, title: tr(lang, "btn_prevenir") },
+          { id: RETOUR, title: tr(lang, "btn_menu") }
         ]);
       }
     } else {
-      await sendText(cfg, from, MSG_REF_INVALIDE);
+      await sendText(cfg, from, tr(lang, "ref_invalide"));
       etat = "ATTENTE_REFERENCE";
     }
   } else {
@@ -581,52 +702,67 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
       case "MENU": {
         const enfants = menu.filter(i => i.parent_code === item.code);
         if (enfants.length) {
-          await sendMenu(cfg, from, enfants, item.libelle, true);
+          await sendMenu(cfg, from, lang, enfants, lib(item, lang), true);
           menuCourant = item.code;
         } else {
-          await sendText(cfg, from, "Cette rubrique est vide pour le moment.");
+          await sendText(cfg, from, tr(lang, "menu_vide"));
         }
         break;
       }
       case "SUIVI_DEMANDE": {
-        await sendText(cfg, from, "Envoyez votre numéro de référence (ex. FIM-2026-000123).");
+        await sendText(cfg, from, tr(lang, "suivi_ref_q"));
         etat = "ATTENTE_REFERENCE";
         break;
       }
       case "HORAIRES":
       case "CONTACT": {
-        await sendText(cfg, from, `${cfg.horaires ?? "Horaires non renseignés."}\n${cfg.contact_tel ?? ""}`.trim());
+        await sendText(cfg, from, `${cfgTxt(cfg, lang, "horaires") ?? tr(lang, "horaires_non")}\n${cfg.contact_tel ?? ""}`.trim());
         break;
       }
       case "TARIFS": {
         const { data: t } = await supabase.from("tarifs_demarches").select("type_service, montant").eq("commune_id", cfg.commune_id).order("type_service").limit(8);
-        await sendText(cfg, from, (t ?? []).map((r: any) => `${r.type_service} : ${r.montant} ${CURRENCY}`).join("\n") || "Tarifs non renseignés.");
+        await sendText(cfg, from, (t ?? []).map((r: any) => `${r.type_service} : ${r.montant} ${CURRENCY}`).join("\n") || tr(lang, "tarifs_non"));
         break;
       }
       case "RDV": {
         if (!phone) {
-          await sendText(cfg, from, MSG_RDV_SANS_NUMERO);
+          await sendText(cfg, from, tr(lang, "rdv_sans_numero"));
         } else {
           // Le planning doit exister : sans lui, aucun créneau n'est réservable depuis WhatsApp
           const { data: planning } = await supabase.from("rdv_planning").select("actif").eq("commune_id", cfg.commune_id).eq("actif", true).maybeSingle();
           if (!planning) {
-            await sendText(cfg, from, MSG_RDV_INDISPONIBLE);
+            await sendText(cfg, from, tr(lang, "rdv_indispo"));
           } else {
-            await listeServicesRdv(cfg, from);
+            await listeServicesRdv(cfg, from, lang);
             etat = "RDV_SERVICE";
             rdvCtx = {};
           }
         }
         break;
       }
+      case "DEMANDE": {
+        if (!phone) {
+          await sendText(cfg, from, tr(lang, "dem_sans_numero"));
+        } else {
+          const { data: liste } = await supabase.rpc("assistant_demarches_liste", { p_commune: cfg.commune_id });
+          if (!liste?.length) {
+            await sendText(cfg, from, tr(lang, "dem_indispo"));
+          } else {
+            await sendDemarches(cfg, from, lang, liste, 0);
+            etat = "DEM_CHOIX";
+            demCtx = {};
+          }
+        }
+        break;
+      }
       case "NOTIFICATIONS": {
         if (!cfg.notifications_actives) {
-          await sendText(cfg, from, MSG_ALERTES_INDISPONIBLES);
+          await sendText(cfg, from, tr(lang, "alertes_indispo"));
         } else if (await hasConsent(cfg.commune_id, contactHash)) {
-          await sendText(cfg, from, MSG_ALERTES_DEJA);
+          await sendText(cfg, from, tr(lang, "alertes_deja"));
         } else {
           etat = "ATTENTE_CONSENTEMENT";
-          await sendConsent(cfg, from);
+          await sendConsent(cfg, from, lang);
         }
         break;
       }
@@ -638,15 +774,13 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
         await sendText(
           cfg,
           from,
-          "Un agent de la mairie vous répondra ici, selon sa disponibilité. Écrivez votre message maintenant : il sera lu par la mairie et conservé 30 jours après la fin de l'échange. " +
-            "Écrivez « menu » pour revenir au menu, STOP pour tout effacer." +
-            (cfg.contact_tel ? ` Urgent : ${cfg.contact_tel}.` : "")
+tr(lang, "humain_intro", { urgent: cfg.contact_tel ? tr(lang, "humain_urgent", { tel: cfg.contact_tel }) : "" })
         );
         etat = "HUMAIN";
         break;
       }
       case "REPONSE": {
-        await sendText(cfg, from, item.reponse ?? cfg.message_fallback);
+        await sendText(cfg, from, (lang === "wo" && item.reponse_wo?.trim() ? item.reponse_wo : item.reponse) ?? cfgTxt(cfg, lang, "message_fallback") ?? "");
         break;
       }
       default: {
@@ -655,15 +789,16 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
           const parent = menu.find(i => i.code === courant)?.parent_code ?? null;
           action = "RETOUR";
           if (parent) {
-            await sendMenu(cfg, from, menu.filter(i => i.parent_code === parent), menu.find(i => i.code === parent)?.libelle ?? cfg.message_accueil, true);
+            const pItem = menu.find(i => i.code === parent);
+            await sendMenu(cfg, from, lang, menu.filter(i => i.parent_code === parent), pItem ? lib(pItem, lang) : (cfgTxt(cfg, lang, "message_accueil") ?? ""), true);
             menuCourant = parent;
           } else {
-            await sendMenu(cfg, from, root, cfg.message_accueil);
+            await sendMenu(cfg, from, lang, root, cfgTxt(cfg, lang, "message_accueil") ?? "");
           }
         } else {
           const nonCompris = !!input && motMenu !== "menu" && input !== RETOUR;
           if (nonCompris) action = "NON_COMPRIS"; // alimente la statistique « taux de messages non compris »
-          await sendMenu(cfg, from, root, nonCompris ? cfg.message_fallback : cfg.message_accueil);
+          await sendMenu(cfg, from, lang, root, (nonCompris ? cfgTxt(cfg, lang, "message_fallback") : cfgTxt(cfg, lang, "message_accueil")) ?? "");
         }
       }
     }
@@ -671,7 +806,7 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
 
   await supabase
     .from("assistant_conversations")
-    .update({ etat, contexte: { ...(menuCourant ? { menu: menuCourant } : {}), ...(pendingRef ? { pending_ref: pendingRef } : {}), ...(rdvCtx && etat.startsWith("RDV_") ? { rdv: rdvCtx } : {}) }, derniere_activite: new Date().toISOString(), expire_at: etat === "HUMAIN" ? new Date(Date.now() + 24 * 3600_000).toISOString() : expire })
+    .update({ etat, langue: lang, contexte: { ...(menuCourant ? { menu: menuCourant } : {}), ...(pendingRef ? { pending_ref: pendingRef } : {}), ...(rdvCtx && etat.startsWith("RDV_") ? { rdv: rdvCtx } : {}), ...(demCtx && etat.startsWith("DEM_") ? { dem: demCtx } : {}) }, derniere_activite: new Date().toISOString(), expire_at: etat === "HUMAIN" ? new Date(Date.now() + 24 * 3600_000).toISOString() : expire })
     .eq("id", conv.id);
   await setMsg(cfg.commune_id, msg.id, { statut: "traite", action, conversation_id: conv.id });
 }
@@ -698,7 +833,7 @@ async function processBody(body: any) {
           // Meta ne rejouera pas ce message (accusé immédiat) : on prévient le citoyen plutôt que de le laisser sans réponse
           const cible = identifiants(msg, v.contacts);
           const dest = cible.phone ?? cible.bsuid;
-          if (dest) await Promise.resolve(sendText(cfg, dest, MSG_ERREUR)).catch(() => {});
+          if (dest) await Promise.resolve(sendText(cfg, dest, tr("fr", "erreur") + (cfg.wolof_actif ? "\n" + tr("wo", "erreur") : ""))).catch(() => {});
           await logError(cfg.commune_id, `traitement_${(e as Error).name}`.slice(0, 60)).catch(() => {});
           console.error("assistant_error", (e as Error).name);
         }

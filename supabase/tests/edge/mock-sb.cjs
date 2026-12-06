@@ -47,6 +47,9 @@ module.exports = {
       if (name === "assistant_rdv_creer") return S.rdvError ? { data: null, error: { message: S.rdvError } } : { data: "RDV-TEST1", error: null };
       if (name === "assistant_rdv_liste") return { data: S.rdvListe ?? [], error: null };
       if (name === "assistant_rdv_annuler") return { data: S.rdvAnnuler !== false, error: null };
+      if (name === "assistant_demarches_liste") return { data: S.demListe ?? Array.from({ length: 11 }, (_, i) => ({ id: `00000000-0000-4000-8000-0000000000${String(i).padStart(2, "0")}`, titre: `Démarche ${i + 1}` })), error: null };
+      if (name === "assistant_demarche_info") return { data: S.demInfo === null ? [] : [S.demInfo ?? { titre: "Acte de naissance", pieces: "Pièce d'identité", delai: "48 h", frais: "" }], error: null };
+      if (name === "assistant_demande_creer") return S.demError ? { data: null, error: { message: S.demError } } : { data: "FIM-2026-000777", error: null };
       return { data: null, error: null };
     })())
   })
