@@ -196,7 +196,8 @@ const pendingFiles = [
   '20261205214557_assistant_hash_versionne.sql',
   '20261205214804_suivi_public_limite_telephone.sql',
   '20261206090000_assistant_langues_wolof.sql',
-  '20261206100000_assistant_demarrer_demande.sql'
+  '20261206100000_assistant_demarrer_demande.sql',
+  '20261206120000_assistant_consultation_taxes.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();

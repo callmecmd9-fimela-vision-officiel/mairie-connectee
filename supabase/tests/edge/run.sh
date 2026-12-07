@@ -15,5 +15,6 @@ npx -y esbuild "$F/assistant-notify/index.ts" --bundle --format=cjs --platform=n
 echo "== Webhook : consentement, STOP, abonnement =="; node flow.cjs 2>/dev/null
 echo; echo "== Rendez-vous (lot 11) =="; node rdv.cjs 2>/dev/null
 echo; echo "== Démarrer une demande (lot 14) =="; node dem.cjs 2>/dev/null
+echo; echo "== Consultation des taxes (lot 15) =="; node taxes.cjs 2>/dev/null
 echo; echo "== Langues (lot 13) =="; node langue.cjs 2>/dev/null
 echo; echo "== Worker : envoi des notifications =="; node notify.cjs 2>/dev/null

@@ -78,6 +78,19 @@ export const FR: Dict = {
   dem_trop: "Trop de tentatives de demande. Réessayez plus tard ou contactez la mairie.",
   dem_limite: "Vous avez déjà envoyé cinq demandes cette heure-ci. Réessayez plus tard ou contactez la mairie.",
   btn_suite: "Suite ▶",
+  tax_sans_numero:
+    "Pour protéger vos données, la consultation de vos taxes n'est possible que depuis un compte WhatsApp qui partage son numéro de téléphone avec la mairie." +
+    " Contactez la mairie ou choisissez « Parler à un agent ».",
+  tax_aucune:
+    "Aucune taxe à payer n'est enregistrée pour ce numéro. Le numéro doit être celui déclaré à la mairie ; en cas d'erreur, contactez la mairie.",
+  tax_titre: "Taxes à payer pour ce numéro :",
+  tax_ligne: "• {libelle} {annee} : {montant} {devise} ({statut})",
+  tax_statut_emise: "à payer",
+  tax_statut_attente: "paiement en cours",
+  tax_total: "Total : {total} {devise}",
+  tax_pied: "Information à titre indicatif. Pour payer, présentez-vous à la mairie.",
+  tax_trop: "Trop de consultations. Réessayez dans une heure ou passez à la mairie.",
+  tax_indispo: "La consultation des taxes n'est pas disponible pour le moment. Contactez la mairie.",
   svc_secretariat: "Secrétariat",
   svc_etat_civil: "État civil",
   svc_maire: "Maire",
