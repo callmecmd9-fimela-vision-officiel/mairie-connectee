@@ -55,6 +55,11 @@ html[data-theme="dark"] .bdg-ini{color:#baeed1}
 html[data-theme="dark"] .bdg-s{color:#c2cdc7}
 html[data-theme="dark"] .bdg-m{color:#cfd8d3}
 html[data-theme="dark"] .dcf{background:#161d19;color:#b9eece}
+html[data-theme="dark"] .asst section,html[data-theme="dark"] .asst>div{background:#161d19}
+html[data-theme="dark"] .asst button{border:2px solid var(--gtx);background:#161d19;color:var(--gtx)}
+html[data-theme="dark"] .asst button:hover{background:#1e291e}
+html[data-theme="dark"] .asst .asst-ok{background:#153420;color:#b9eece}
+html[data-theme="dark"] .asst .asst-err{background:#311414;color:#e69b9b}
 
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--sur);color:var(--tx);border-color:#3a4f43}
 html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8da095}

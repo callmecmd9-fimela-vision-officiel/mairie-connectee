@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-07 — Onglet « Assistant WhatsApp » branché dans l'espace mairie
+- js/assistant.js n'était pas chargé : la mairie ne pouvait ni configurer l'assistant, ni activer le wolof, ni gérer son menu. Nouveau js/assistant-onglet.js : entrée « Assistant WhatsApp » dans Administration (maire, secrétariat, état civil), dans la navigation du secrétariat et dans celle de l'administrateur municipal, styles dans css/mairie.css. Les droits réels restent contrôlés en base et dans la fonction assistant-admin.
+
 ## 2026-12-06 — Assistant virtuel, lot 15 : consultation des taxes par WhatsApp
 - Nouvelle action de menu « Mes taxes à payer » (TAXES) : liste des taxes à payer (libellé, année, montant, statut) et total. LECTURE SEULE : aucun paiement. Le numéro WhatsApp doit être le numéro déclaré du contribuable ; un numéro inconnu et « aucune taxe » donnent la même réponse. Plafond 20 consultations par heure et par numéro. Migration 20261206120000 (appliquée en production), 7 scénarios de test.
 - Les textes de ce lot sont en français (repli automatique) : les phrases wolof correspondantes restent à fournir et valider.

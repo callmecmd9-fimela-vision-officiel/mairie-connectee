@@ -105,3 +105,16 @@ label{display:block;font:700 12px 'Nunito Sans';color:var(--mut);margin:0 0 4px}
 .ec-warning { color: red; font-weight: bold; text-align: center; border: 2px solid red; padding: 10px; margin: 20px 0; }
 .dcf-ov{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}.dcf{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#14532D;border-radius:14px;padding:18px;border-top:5px solid #16A34A;box-shadow:0 20px 50px rgba(0,0,0,.35)}.dcf h3{margin:0 0 6px;font-size:18px}.dcf textarea{width:100%;margin:8px 0}.dcf-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .al.tst{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:9500;width:min(560px,calc(100vw - 24px));margin:0;box-shadow:0 10px 30px rgba(0,0,0,.28);animation:tstv 12s forwards}@keyframes tstv{0%,90%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+/* Onglet Assistant WhatsApp (js/assistant.js) */
+.asst{display:grid;gap:16px;max-width:860px}
+.asst section,.asst>div{background:#fff;border-radius:var(--r);box-shadow:0 2px 10px rgba(11,79,42,.1);padding:16px}
+.asst h3,.asst h4{margin:0 0 10px;font-weight:800}
+.asst .asst-field{display:block;margin:0 0 12px}.asst .asst-field span{display:block;font:700 12px 'Nunito Sans';color:var(--mut);margin:0 0 4px}
+.asst textarea{min-height:88px}
+.asst button{min-height:40px;padding:0 16px;margin:2px 6px 2px 0;border-radius:10px;border:2px solid var(--g);background:#fff;color:var(--g);font-weight:800;cursor:pointer}
+.asst button:hover{background:#EAF4EA}
+.asst .asst-hint{color:var(--mut);font-size:13px}
+.asst .asst-msg{margin:8px 0;padding:10px 14px;border-radius:10px;font-weight:700}.asst .asst-msg:empty{display:none}
+.asst .asst-ok{background:#DCFCE7;color:#14532D}.asst .asst-err{background:#FEE2E2;color:#7F1D1D}
+.asst .asst-menu li,.asst .asst-handoff,.asst .asst-modeles li{border-bottom:1px solid var(--ln);padding:8px 0;list-style:none}
+.asst ul{padding:0;margin:0 0 10px}
