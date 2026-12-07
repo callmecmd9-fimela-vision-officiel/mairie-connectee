@@ -4,7 +4,8 @@
 (function () {
   if (typeof SP == "undefined" || typeof RP == "undefined" || typeof SUB == "undefined") return;
   const TITRE = "Assistant WhatsApp";
-  const corps = () => (S.sa ? `<p class="mut">Réservé aux mairies : connectez-vous avec un compte de mairie.</p>` : `<div id="asst-root" class="asst"></div>`);
+  const corps = () =>
+    S.sa ? `<p class="mut">Réservé aux mairies : connectez-vous avec un compte de mairie.</p>` : `<div id="asst-root" class="asst"></div>`;
 
   RP.assistant = ["maire", "secretariat", "etat_civil"];
   SPL.assistant = TITRE;
