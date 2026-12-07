@@ -1,0 +1,21 @@
+/* L'onglet Assistant doit être branché dans l'espace mairie : scripts chargés dans le bon ordre, navigation, droits, styles. */
+const fs = require("fs");
+const path = require("path");
+const assert = require("assert");
+const root = path.join(__dirname, "..");
+const read = f => fs.readFileSync(path.join(root, f), "utf8");
+const html = read("mairie.html");
+const ordre = n => html.indexOf("/js/" + n + "?v=") >= 0 ? html.indexOf("/js/" + n + "?v=") : html.indexOf("/js/" + n);
+for (const n of ["assistant.js", "assistant-onglet.js"]) assert.ok(ordre(n) > 0, n + " absent de mairie.html");
+assert.ok(ordre("secretariat.js") < ordre("assistant-onglet.js"), "assistant-onglet.js doit venir après secretariat.js (render0, SNAV)");
+assert.ok(ordre("dechets.js") < ordre("assistant-onglet.js"), "assistant-onglet.js doit venir après dechets.js (chaîne render0)");
+assert.ok(ordre("assistant.js") < ordre("assistant-onglet.js"), "assistant.js avant assistant-onglet.js");
+assert.ok(ordre("assistant-onglet.js") < ordre("actions.js"), "assistant-onglet.js avant actions.js");
+const o = read("js/assistant-onglet.js");
+assert.ok(/RP\.assistant = \["maire", "secretariat", "etat_civil"\]/.test(o), "droits d'affichage");
+assert.ok(/SP\.administration\.subs\.push\(\["assistant"/.test(o) && /SNAV\.push\(\["s_assist"/.test(o), "entrées de navigation");
+assert.ok(/AMNAV\.push\(\["am_assist"/.test(o), "navigation de l'administrateur municipal");
+assert.ok(ordre("admin-mairie.js") < ordre("assistant-onglet.js"), "assistant-onglet.js doit venir après admin-mairie.js (AMNAV)");
+assert.ok(/AssistantAdmin\.mount\(r, sb\)/.test(o), "montage de l'interface");
+assert.ok(/\.asst\b/.test(read("css/mairie.css")), "styles de l'onglet");
+console.log("OK onglet Assistant branché dans la mairie");

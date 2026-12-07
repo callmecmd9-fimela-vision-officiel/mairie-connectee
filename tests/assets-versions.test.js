@@ -34,7 +34,7 @@ ok('mairie.html : seuls pwa-init, theme, dstyle, guard sont synchrones ; tous le
   const tags = [...read('mairie.html').matchAll(/<script\b[^>]*\bsrc="(\/js\/[^"?]+)[^"]*"[^>]*>/g)];
   const sync = tags.filter(t => !/\b(defer|async)\b/.test(t[0])).map(t => t[1]);
   assert.deepEqual(sync, ['/js/pwa-init.js', '/js/theme.js', '/js/dstyle.js', '/js/guard.js']);
-  assert.equal(tags.length, 52);
+  assert.equal(tags.length, 54); // +2 : assistant.js, assistant-onglet.js
 });
 
 ok('mairie.html : ordre d\'exécution conservé (supabase → core → modules → actions → offline-queue)', () => {
