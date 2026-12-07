@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-07 — Correctif : onglet Assistant « Impossible de charger l'assistant (erreur) »
+- La fonction assistant-admin n'autorisait pas l'en-tête x-client-info envoyé par supabase-js : le navigateur bloquait la requête (CORS) avant même qu'elle n'arrive. En-tête ajouté ; test de non-régression tests/assistant-admin-cors.test.js. À redéployer : npx supabase@latest functions deploy assistant-admin.
+
 ## 2026-12-07 — Onglet « Assistant WhatsApp » branché dans l'espace mairie
 - js/assistant.js n'était pas chargé : la mairie ne pouvait ni configurer l'assistant, ni activer le wolof, ni gérer son menu. Nouveau js/assistant-onglet.js : entrée « Assistant WhatsApp » dans Administration (maire, secrétariat, état civil), dans la navigation du secrétariat et dans celle de l'administrateur municipal, styles dans css/mairie.css. Les droits réels restent contrôlés en base et dans la fonction assistant-admin.
 

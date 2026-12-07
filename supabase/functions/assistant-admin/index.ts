@@ -29,7 +29,9 @@ const MODELES: Record<string, { nom: string; corps: string; exemples: string[] }
 
 const cors = {
   "Access-Control-Allow-Origin": ORIGIN ?? "null",
-  "Access-Control-Allow-Headers": "authorization, content-type, apikey",
+  // x-client-info : envoyé par supabase-js (functions.invoke) ; sans lui le navigateur bloque la requête après le préliminaire CORS
+  "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
+  Vary: "Origin",
   "Access-Control-Allow-Methods": "POST, OPTIONS"
 };
 
