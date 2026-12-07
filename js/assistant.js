@@ -17,6 +17,7 @@
     HUMAIN: "Parler à un agent",
     RDV: "Prise de rendez-vous",
     DEMANDE: "Démarrer une demande",
+    TAXES: "Mes taxes à payer (consultation)",
     NOTIFICATIONS: "Alertes de suivi (consentement)"
   };
 

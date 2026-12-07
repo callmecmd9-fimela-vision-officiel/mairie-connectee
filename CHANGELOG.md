@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-06 — Assistant virtuel, lot 15 : consultation des taxes par WhatsApp
+- Nouvelle action de menu « Mes taxes à payer » (TAXES) : liste des taxes à payer (libellé, année, montant, statut) et total. LECTURE SEULE : aucun paiement. Le numéro WhatsApp doit être le numéro déclaré du contribuable ; un numéro inconnu et « aucune taxe » donnent la même réponse. Plafond 20 consultations par heure et par numéro. Migration 20261206120000 (appliquée en production), 7 scénarios de test.
+- Les textes de ce lot sont en français (repli automatique) : les phrases wolof correspondantes restent à fournir et valider.
+
 ## 2026-12-06 — Assistant virtuel, lot 14 : démarrer une demande par WhatsApp
 - Le citoyen choisit une démarche de sa commune (liste paginée), voit pièces, délai et frais, donne son nom et décrit sa demande, confirme, et reçoit son numéro de suivi (FIM-…) avec l'offre d'alertes. Nouvelle action de menu « Démarrer une demande » (DEMANDE). Migration 20261206100000 (appliquée en production), 3 RPC réservées au serveur, 25 scénarios de test (152 contrôles Edge au total).
 - Identité : la demande est rattachée au numéro WhatsApp (clé déjà utilisée par le suivi pour prouver la propriété) ; sans numéro (identifiant WhatsApp seul) la fonction est refusée. Plafond : 5 demandes par heure et par numéro, anti-doublon 15 minutes. Pas de pièces jointes par WhatsApp : elles sont apportées à la mairie. Aucun SMS automatique (contact laissé vide).

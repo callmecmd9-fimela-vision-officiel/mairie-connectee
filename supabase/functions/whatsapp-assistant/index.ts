@@ -740,6 +740,35 @@ async function handle(cfg: Cfg, msg: any, contacts?: any[]) {
         }
         break;
       }
+      case "TAXES": {
+        // Consultation seule : le numéro WhatsApp doit être celui déclaré du contribuable (vérifié en base)
+        if (!phone) {
+          await sendText(cfg, from, tr(lang, "tax_sans_numero"));
+        } else {
+          const { data: taxes, error } = await supabase.rpc("assistant_taxes_a_payer", { p_commune: cfg.commune_id, p_tel: phone });
+          if (error) {
+            const trop = error.code === "54000";
+            if (!trop) await logErrorOnce(cfg.commune_id, "taxes_consultation_echec", 15);
+            await sendText(cfg, from, tr(lang, trop ? "tax_trop" : "tax_indispo"));
+          } else if (!Array.isArray(taxes) || !taxes.length) {
+            await sendText(cfg, from, tr(lang, "tax_aucune"));
+          } else {
+            const fmt = (n: number) => Number(n).toLocaleString("fr-FR").replace(/[\u00a0\u202f]/g, " ");
+            const total = taxes.reduce((s: number, t: any) => s + Number(t.montant || 0), 0);
+            await sendText(
+              cfg,
+              from,
+              [
+                tr(lang, "tax_titre"),
+                ...taxes.map((t: any) => tr(lang, "tax_ligne", { libelle: String(t.libelle), annee: String(t.annee), montant: fmt(t.montant), devise: CURRENCY, statut: tr(lang, t.statut === "en_attente_paiement" ? "tax_statut_attente" : "tax_statut_emise") })),
+                tr(lang, "tax_total", { total: fmt(total), devise: CURRENCY }),
+                tr(lang, "tax_pied")
+              ].join("\n")
+            );
+          }
+        }
+        break;
+      }
       case "DEMANDE": {
         if (!phone) {
           await sendText(cfg, from, tr(lang, "dem_sans_numero"));

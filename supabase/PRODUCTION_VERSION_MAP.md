@@ -165,3 +165,4 @@ Historique réaligné en lecture/écriture sur supabase_migrations uniquement (a
 | 20261205214804_suivi_public_limite_telephone.sql | 20261205214804 | **appliquée le 2026-12-05** (assistant virtuel lot 12 : suivi public : plafond par téléphone) |
 | 20261206090000_assistant_langues_wolof.sql | (version attribuée à l'application) | **appliquée le 2026-12-06** (assistant virtuel lot 13 : langue par conversation, colonnes wolof, wolof désactivé par défaut) |
 | 20261206100000_assistant_demarrer_demande.sql | (version attribuée à l'application) | **appliquée le 2026-12-06** (assistant virtuel lot 14 : démarrer une demande par WhatsApp, 3 RPC serveur, action DEMANDE, purge des brouillons) |
+| 20261206120000_assistant_consultation_taxes.sql | (version attribuée à l'application) | **appliquée le 2026-12-06** (assistant virtuel lot 15 : consultation des taxes à payer, lecture seule, action TAXES) |
