@@ -875,8 +875,10 @@ Deno.serve(async req => {
   const url = new URL(req.url);
 
   if (req.method === "GET") {
-    const ok = url.searchParams.get("hub.mode") === "subscribe" && url.searchParams.get("hub.verify_token") === VERIFY_TOKEN;
-    return ok ? new Response(url.searchParams.get("hub.challenge")) : new Response("forbidden", { status: 403 });
+    const given = url.searchParams.get("hub.verify_token") ?? "";
+    const challenge = (url.searchParams.get("hub.challenge") ?? "").slice(0, 200);
+    const ok = url.searchParams.get("hub.mode") === "subscribe" && !!VERIFY_TOKEN && safeEqual(given, VERIFY_TOKEN);
+    return ok ? new Response(challenge, { headers: { "content-type": "text/plain" } }) : new Response("forbidden", { status: 403 });
   }
   if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
 

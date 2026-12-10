@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Sécurité assistant — re-audit (lot 18)
+- Audit : RLS actif sur toutes les tables assistant, aucun accès anonyme, aucun secret lisible, fonctions assistant verrouillées, politiques menu OK.
+- Webhook WhatsApp : vérification du jeton de souscription en temps constant, challenge borné.
+
 ## 2026-12-07 — Correctif : onglet Assistant « Impossible de charger l'assistant (erreur) »
 - La fonction assistant-admin n'autorisait pas l'en-tête x-client-info envoyé par supabase-js : le navigateur bloquait la requête (CORS) avant même qu'elle n'arrive. En-tête ajouté ; test de non-régression tests/assistant-admin-cors.test.js. À redéployer : npx supabase@latest functions deploy assistant-admin.
 
