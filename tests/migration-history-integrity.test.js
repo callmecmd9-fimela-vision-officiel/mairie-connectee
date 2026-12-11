@@ -200,6 +200,7 @@ const pendingFiles = [
   '20261206120000_assistant_consultation_taxes.sql',
   '20261211090000_numero_suivi_court_citoyen.sql',
   '20261211120000_revoke_fonctions_trigger_private.sql',
+  '20261211150000_suivi_public_telephone_contact.sql',
   '20261211160000_demande_telephone_obligatoire.sql',
   '20261211170000_rdv_telephone_obligatoire.sql',
   '20261211180000_demande_telephone_guichet.sql'
