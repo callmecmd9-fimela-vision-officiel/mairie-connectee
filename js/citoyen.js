@@ -302,7 +302,9 @@ const TX = {
     x_reessayer: "Réessayer",
     x_reference: "Référence :",
     x_telecharger_doc: "Télécharger mon document",
-    x_whatsapp: "Téléphone WhatsApp (pour être prévenu(e) de l’avancement)",
+    x_whatsapp: "Téléphone WhatsApp (obligatoire, pour être prévenu(e) de l’avancement)",
+    x_tel_invalide:
+      "Indiquez un numéro de téléphone valide (WhatsApp) : il permet à la mairie de vous prévenir de l’avancement de votre demande.",
     x_code_sms: "Un code SMS confirme que ce numéro est le vôtre : vos taxes et vos demandes restent privées.",
     x_voir_quittance: "Voir la quittance",
     x_voir_carte: "Voir sur la carte (s’ouvre dans un nouvel onglet)",
@@ -1360,8 +1362,8 @@ function ecRev() {
   ecSv();
   d.fn = known() ? fullName() : val("fn") || d.fn || "";
   d.ft = val("ft") || myTel() || d.ft || "";
-  if (!TELRE.test(String(d.ft).replace(/\s+/g, " ").trim())) {
-    S.err = TELMSG;
+  if (!TELOK(d.ft)) {
+    S.err = tr("x_tel_invalide");
     return;
   }
   const y = +d.eca;
@@ -1495,8 +1497,8 @@ function modRev() {
   if (fl.length) d.files = fl;
   d.fn = known() ? fullName() : val("fn") || d.fn || "";
   d.ft = val("ft") || myTel() || d.ft || "";
-  if (!TELRE.test(String(d.ft).replace(/\s+/g, " ").trim())) {
-    S.err = TELMSG;
+  if (!TELOK(d.ft)) {
+    S.err = tr("x_tel_invalide");
     return;
   }
   for (const f of m.f)
@@ -1657,6 +1659,10 @@ async function rdvSend() {
     S.err = tr("u_indiquez_votre_nom_complet");
     return;
   }
+  if (!TELOK(d.ft)) {
+    S.err = tr("x_tel_invalide");
+    return;
+  }
   if (d.rm.length < 5) {
     S.err = tr("u_indiquez_le_motif_en");
     return;
@@ -1734,8 +1740,11 @@ const lstv0 = () => {
 const fullName = () => (((S.prof || {}).prenom || "") + " " + ((S.prof || {}).nom || "")).trim();
 const myTel = () => (S.user && S.user.phone ? "+" + String(S.user.phone).replace(/^\+/, "") : "");
 const known = () => !!(S.user && fullName().length >= 2);
-const TELRE = /^\+?[0-9 ]{8,16}$/,
-  TELMSG = "Indiquez un numéro de téléphone valide (WhatsApp) : il permet à la mairie de vous prévenir de l’avancement de votre demande.",
+const TELRE = /^\+?[0-9 ]{9,18}$/,
+  TELOK = v => {
+    const t = String(v || "").replace(/\s+/g, " ").trim();
+    return TELRE.test(t) && t.replace(/\D/g, "").length >= 9 && t.replace(/\D/g, "").length <= 15;
+  },
   telField = d =>
     `<label for="ft">${tr("x_whatsapp")}</label><input id="ft" type="tel" inputmode="tel" autocomplete="tel" placeholder="77 123 45 67" required value="${esc(d.ft || myTel())}">`;
 const idBlock = d =>
@@ -2210,8 +2219,8 @@ async function send() {
     payTel = String(S.d.ft || "").replace(/\s+/g, " ").trim(),
     payMode = S.pmod == "en_ligne" ? "en_ligne" : "guichet",
     payOp = S.pop;
-  if (!TELRE.test(payTel)) {
-    S.err = TELMSG;
+  if (!TELOK(payTel)) {
+    S.err = tr("x_tel_invalide");
     return;
   }
   if (payM > 0 && !S.pmod) {
@@ -2270,7 +2279,7 @@ async function send() {
       p_pieces: paths,
       ...(dmSel() ? { p_demarche: dmSel().id } : {})
     });
-    if (r.error) throw new Error(tr("v_envoi_impossible_verifiez_les"));
+    if (r.error) throw new Error(/t[ée]l[ée]phone/i.test(r.error.message || "") ? tr("x_tel_invalide") : tr("v_envoi_impossible_verifiez_les"));
     S.pm = null;
     if (payM > 0 || /^\+?[0-9 ]{8,16}$/.test(payTel)) {
       const q = await sb.rpc("choisir_paiement_demande", { p_commune: S.slug, p_numero: r.data, p_telephone: payTel, p_mode: payMode });

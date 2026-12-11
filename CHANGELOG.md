@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## 2026-12-11 — Téléphone obligatoire pour faire une demande
+- **Production (fimela-vision-officiel)** : migrations 20261211160000, 170000 et 180000 appliquées le 2026-12-11 (versions 20261211031611, 031619, 031623) ; 20261211150000 non appliquée (fichier introuvable). Front à déployer.
+- Guichet : si le serveur refuse « Téléphone requis », l'agent voit « Dépôt refusé : numéro de téléphone du citoyen requis (9 à 15 chiffres…) », la saisie est conservée et aucun reçu n'est produit.
+- Le formulaire exigeait déjà un numéro, mais la fonction serveur `creer_demande` acceptait un contact vide : un appel direct ou un ancien écran en cache créait une demande sans téléphone, impossible à joindre et à suivre dans /suivi.html. La migration 20261211160000 refuse maintenant toute demande sans numéro valide (9 à 15 chiffres) avec l'erreur « Téléphone requis » ; le compteur de la commune n'est pas consommé en cas de refus.
+- Le formulaire (état civil, démarches, demande libre) exige au moins 9 chiffres, comme `suivi_public` (il tolérait 8) et affiche le message d'aide si le serveur refuse. Signature et droits de `creer_demande` inchangés.
+- Rendez-vous : même règle. Migration 20261211170000 (`creer_rdv` refuse sans numéro valide, « Téléphone requis ») et le formulaire de rendez-vous vérifie le numéro avant envoi.
+- Dépôt au guichet (agent) : même règle, 9 à 15 chiffres (il acceptait 8, que le suivi ne retrouve pas).
+- Libellé du champ : « obligatoire » ; message d'erreur traduit (clé `x_tel_invalide`, wolof à valider : `docs/i18n/textes_a_valider.csv`).
+- Outils : `supabase/DOSSIERS_SANS_TELEPHONE.sql` (rapport lecture seule des dossiers existants sans numéro, sans donnée personnelle), `tests/postgres/telephone-obligatoire-integration.sh` (23 vérifications sur PostgreSQL jetable), `docs/APPLICATION_TELEPHONE_OBLIGATOIRE_2026-12-11.md` (ordre d'application, contrôles, retour arrière).
+- Vérifié, inchangé : les demandes et rendez-vous WhatsApp exigent déjà 9 chiffres ; les citoyens ne peuvent pas insérer directement dans `demandes` (RPC uniquement).
+- Guichet : le serveur impose aussi la règle aux insertions directes dans `demandes` (migration 20261211180000, déclencheur AFTER INSERT `trg_demandes_telephone_obligatoire`). Il ne modifie jamais la ligne, ne contrôle que les rôles de l'API (authenticated, anon) et que l'INSERT : RPC (site, WhatsApp), service_role, scripts, encaissement, retrait et changements de statut sont inchangés ; une écriture hors commune reste refusée par la RLS (42501). Test : `tests/postgres/telephone-guichet-integration.sh` (20 vérifications), ajouté à la CI avec celui de la v7.
+- Hors périmètre : signalements (table distincte, anonymes voulus), existants sans numéro (aucun rattrapage).
+
+## 2026-12-11 — Suivi sans compte : le téléphone saisi au dépôt est accepté (EN ATTENTE)
+- **Non livré** : la migration 20261211150000 et le changement de « Suivre ma demande » ci-dessous ne sont ni dans le dépôt ni en production (fichier perdu) ; à réécrire dans une branche dédiée.
+- Le formulaire de dépôt enregistre le téléphone (facultatif) dans `demandes.contact`, mais `suivi_public` ne comparait que `demandes.telephone` (champ protégé, renseigné par le paiement) : un dépôt depuis le site ne pouvait pas être suivi dans /suivi.html avec le numéro court + ce téléphone. La migration 20261211150000 étend la comparaison à `contact` quand il ressemble à un numéro (même empreinte, mêmes plafonds de débit, `telephone` inchangé).
+- « Suivre ma demande » : un numéro court non résolu (autre compte, ou sans session) renvoie toujours vers /suivi.html?n=FIM-…, y compris pour un citoyen connecté qui suit le dossier d'un proche.
+
 ## 2026-12-11 — Numéro de suivi court partout (FIM-AAAA-NNNNNN)
 - Le citoyen voyait, après un dépôt sur le site, un numéro de 40 caractères environ (XXX-0014-<32 caractères>) alors que l'assistant WhatsApp donne un numéro court (FIM-2026-000123). Le numéro court s'affiche maintenant partout : confirmation de dépôt (et bouton « Copier »), « Mes demandes », détail du dossier, titre des notifications, SMS (le texte tient enfin dans 160 caractères), message WhatsApp « document prêt » et écrans de la mairie (finances, notifications, état civil, liste des demandes).
 - `demandes.numero` (long) n'est PAS raccourci : c'est un secret porteur qui permet le suivi sans compte ; le raccourcir rendrait les dossiers énumérables. Il reste la clé interne des RPC existantes (signatures inchangées).

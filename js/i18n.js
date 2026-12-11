@@ -302,6 +302,7 @@ window.MC_TX = {
     x_reference: "Referans :",
     x_telecharger_doc: "Yeb sama kayit",
     x_whatsapp: "Telefon WhatsApp (ngir ñu xamal la fu sa laaj tollu)",
+    x_tel_invalide: "Bindal ab nimero telefon bu baax (WhatsApp) : war na ko, ngir ñu xamal la fu sa laaj tollu.",
     x_code_sms: "Code SMS bi dafay wone ne sa nimero la: say taks ak say laaj ñu ko xamul.",
     x_voir_quittance: "Xool quittance bi",
     x_voir_carte: "Xool ci kaart bi (di ubbi ci beneen palaas)",

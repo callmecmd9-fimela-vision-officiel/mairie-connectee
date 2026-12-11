@@ -63,6 +63,12 @@
       if (c == "42703" || /column .* does not exist|schema cache/i.test(m))
         return ctx + " : colonne absente, migration 20261202001600 à appliquer.";
       if (c == "42501" || /row-level security/i.test(m)) return ctx + " refusé : droits insuffisants pour votre rôle.";
+      /* Déclencheur trg_demandes_telephone_obligatoire (20261211180000) : SQLSTATE 23514, message « Téléphone requis » */
+      if (/t[ée]l[ée]phone requis/i.test(m))
+        return (
+          ctx +
+          " refusé : numéro de téléphone du citoyen requis (9 à 15 chiffres ; chiffres, espaces et + seulement). Corrigez le numéro puis réessayez."
+        );
       return ctx + " refusé : " + m;
     },
     gOk = t =>
@@ -217,7 +223,8 @@
     G.f = { type, nom, pre, tel, obj };
     if (!GTY.includes(type)) throw new Error("Choisissez un type de demande.");
     if (nom.length < 1 || pre.length < 1) throw new Error("Nom et prénom obligatoires.");
-    if (!/^\+?[0-9 ]{8,16}$/.test(tel)) throw new Error("Téléphone invalide (8 à 16 chiffres, espaces et + autorisés).");
+    if (!/^\+?[0-9 ]+$/.test(tel) || tel.replace(/\D/g, "").length < 9 || tel.replace(/\D/g, "").length > 15)
+      throw new Error("Téléphone invalide (9 à 15 chiffres, espaces et + autorisés).");
     if (obj.length < 2) throw new Error("L’objet de la demande est obligatoire (2 caractères minimum).");
     G.busy = true;
     try {
