@@ -197,7 +197,9 @@ const pendingFiles = [
   '20261205214804_suivi_public_limite_telephone.sql',
   '20261206090000_assistant_langues_wolof.sql',
   '20261206100000_assistant_demarrer_demande.sql',
-  '20261206120000_assistant_consultation_taxes.sql'
+  '20261206120000_assistant_consultation_taxes.sql',
+  '20261211090000_numero_suivi_court_citoyen.sql',
+  '20261211120000_revoke_fonctions_trigger_private.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();

@@ -720,7 +720,7 @@ const LG = {
     r => {
       S.db.req = (r || []).map(x => ({
         id: x.id,
-        n: x.numero,
+        n: x.num_suivi || x.numero,
         t: x.type,
         w: x.nom,
         m: x.message,

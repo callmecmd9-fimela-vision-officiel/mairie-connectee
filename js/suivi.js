@@ -42,6 +42,14 @@
     btn = document.getElementById("sv-b"),
     box = document.getElementById("sv-r");
   if (!form || !box) return;
+  /* Lien depuis le portail : /suivi.html?n=FIM-2026-000123 pré-remplit le numéro (le téléphone reste à saisir). */
+  try {
+    var pre = new URLSearchParams(location.search).get("n");
+    if (inNum && pre && /^FIM-[0-9]{4}-[0-9]{6}$/i.test(pre.trim())) {
+      inNum.value = pre.trim().toUpperCase();
+      if (inTel) inTel.focus();
+    }
+  } catch (e) {}
   var sb = supabase.createClient("https://aiqegpijisspankpkwfj.supabase.co", "sb_publishable__Zc0adl_eD_PyMkaR5ACzA_-_yjwmbI", {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
   });

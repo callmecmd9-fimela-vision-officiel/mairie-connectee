@@ -427,7 +427,7 @@ const ecPickBox = () => {
   return pn(
     "Choisir l’acte du registre",
     "search",
-    `<p class="mut">Demande ${ecE(d.numero)} · ${ecE(d.nom || "")}. ${cand.length ? "Plusieurs actes correspondent : choisissez le bon." : "Aucun acte correspondant n’a été trouvé automatiquement : sélectionnez-le dans le registre."}</p>` +
+    `<p class="mut">Demande ${ecE(d.num_suivi || d.numero)} · ${ecE(d.nom || "")}. ${cand.length ? "Plusieurs actes correspondent : choisissez le bon." : "Aucun acte correspondant n’a été trouvé automatiquement : sélectionnez-le dans le registre."}</p>` +
       (L.length
         ? `<label for="ec_pick">Acte du registre</label><select id="ec_pick">${L.map(a => `<option value="${ecE(a.id)}">${ecE(ecFull(a) + " — acte n° " + a.numero_acte + "/" + a.annee_acte + (ids.has(a.id) ? " (correspond)" : ""))}</option>`).join("")}</select><p><button class="bt" data-m="ecpickgo" data-id="${ecE(d.id)}">Générer la copie</button> <button class="bo" data-m="ecpickx">Annuler</button></p>`
         : emp("Le registre ne contient encore aucun acte de ce type : enregistrez-le d’abord.") +
@@ -453,7 +453,7 @@ const ecCopies = () => {
           ok = d.statut == "traitee",
           m = ecMatch(d);
         return rw(
-          `<div><b>${ecE(d.objet || "Copie d’acte")}</b><div class="mut">${ecE(d.nom || "")} · N° ${ecE(d.numero)} · déposée le ${ecE(ecD(d.created_at))}</div>${cp ? `<div class="mut">Copie n° ${ecE(cp.reference)}</div>` : ok ? `<div class="mut">${m.length == 1 ? "Acte trouvé dans le registre : " + ecE(ecFull(m[0])) : m.length > 1 ? m.length + " actes possibles dans le registre" : "Acte à sélectionner dans le registre"}</div>` : ""}</div>`,
+          `<div><b>${ecE(d.objet || "Copie d’acte")}</b><div class="mut">${ecE(d.nom || "")} · N° ${ecE(d.num_suivi || d.numero)} · déposée le ${ecE(ecD(d.created_at))}</div>${cp ? `<div class="mut">Copie n° ${ecE(cp.reference)}</div>` : ok ? `<div class="mut">${m.length == 1 ? "Acte trouvé dans le registre : " + ecE(ecFull(m[0])) : m.length > 1 ? m.length + " actes possibles dans le registre" : "Acte à sélectionner dans le registre"}</div>` : ""}</div>`,
           `<span class="ec-act">${st2(ECS[d.statut] || d.statut, ok ? "ok" : "")}${
             ok
               ? `<button class="bt" data-m="ecgen" data-id="${ecE(d.id)}">${cp ? "Réimprimer la copie (PDF)" : "Générer la copie (PDF)"}</button>`
@@ -656,7 +656,7 @@ const ecDoc = (a, ref, dem) => {
     `<dl class="ecd-d">${ecRows(a, ecMentions(a.id))
       .map(x => `<dt>${ecE(x[0])}</dt><dd>${ecE(x[1])}</dd>`)
       .join("")}</dl>` +
-    `<footer class="ecd-f"><div class="ecd-g"><p>Délivrée à ${ecE(com)}, le ${ecE(now)}${dem && dem.nom ? "<br>Demandeur : " + ecE(dem.nom) : ""}${dem && dem.numero ? "<br>Dossier n° " + ecE(dem.numero) : ""}</p><p class="ecd-o">L’officier de l’état civil</p><p class="ecd-sg"></p></div>` +
+    `<footer class="ecd-f"><div class="ecd-g"><p>Délivrée à ${ecE(com)}, le ${ecE(now)}${dem && dem.nom ? "<br>Demandeur : " + ecE(dem.nom) : ""}${dem && (dem.num_suivi || dem.numero) ? "<br>Dossier n° " + ecE(dem.num_suivi || dem.numero) : ""}</p><p class="ecd-o">L’officier de l’état civil</p><p class="ecd-sg"></p></div>` +
     `<div class="ecd-q">${qr}<p>Vérifier la référence du dossier.<br><b>${ecE(ref)}</b></p></div></footer>` +
     `<p class="ecd-n">Cette copie n’est officielle qu’une fois revêtue du cachet de l’officier de l’état civil. Authenticité vérifiable en ligne sur ${ecE(location.origin)}/verifier.html avec la référence ci-dessus.</p></article>`
   );
