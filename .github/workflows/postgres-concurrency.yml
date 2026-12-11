@@ -88,6 +88,10 @@ jobs:
         run: bash tests/postgres/purge-donnees-test-integration.sh
       - name: PostgreSQL 17 — budget (gel après vote, crédit) et droits TRUNCATE retirés
         run: bash tests/postgres/budget-integrite-integration.sh
+      - name: PostgreSQL 17 — téléphone obligatoire (creer_demande, creer_rdv)
+        run: bash tests/postgres/telephone-obligatoire-integration.sh
+      - name: PostgreSQL 17 — téléphone obligatoire au guichet (déclencheur, circuit des demandes intact)
+        run: bash tests/postgres/telephone-guichet-integration.sh
 
   browser-ui:
     name: Navigateur (Playwright) — Super Admin et Admin mairie

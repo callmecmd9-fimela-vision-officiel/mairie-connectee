@@ -36,6 +36,10 @@ function mk({role='secretariat',rows=[],vals={},conf=true,promptV='2000',montant
  await t.click('print');ok('impression : window.print + reçu échappé',t.printed==1&&/FIM-2026-000007/.test(t.prt.innerHTML)&&/Extrait &lt;b&gt;naissance/.test(t.prt.innerHTML)&&/MAIRIE DE FIMELA &lt;X&gt;/.test(t.prt.innerHTML)&&!/<b>naissance/.test(t.prt.innerHTML));
  t=mk({vals:dep,montant:0});await t.click('save');ok('dépôt gratuit : pas de passage à a_payer',t.ups.length==0&&t.ins.length==1);
  t=mk({vals:Object.assign({},dep,{gd_tel:'abc'})});await t.click('save');ok('téléphone invalide refusé, saisie conservée',t.ins.length==0&&/Téléphone invalide/.test(t.ctx.SUB.guichet())&&/value="Diop"/.test(t.ctx.SUB.guichet()));
+ t=mk({vals:Object.assign({},dep,{gd_tel:'1234 5678'})});await t.click('save');ok('téléphone de 8 chiffres refusé (le suivi exige 9 chiffres)',t.ins.length==0&&/9 à 15 chiffres/.test(t.ctx.SUB.guichet()));
+ t=mk({vals:Object.assign({},dep,{gd_tel:'+221 77 123 45 67'})});await t.click('save');ok('téléphone international accepté',t.ins.length==1);
+ t=mk({vals:dep,insErr:{code:'23514',message:'Téléphone requis'}});await t.click('save');h=t.ctx.SUB.guichet();ok('refus serveur « Téléphone requis » : message clair, saisie conservée, aucun reçu',/numéro de téléphone du citoyen requis \(9 à 15 chiffres/.test(h)&&/value="Diop"/.test(h)&&!/Imprimer le reçu/.test(h));
+ t=mk({vals:dep,insErr:{code:'23514',message:'autre contrainte'}});await t.click('save');ok('autre 23514 : message serveur brut conservé',/Dépôt refusé : autre contrainte/.test(t.ctx.SUB.guichet()));
  t=mk({vals:Object.assign({},dep,{gd_obj:''})});await t.click('save');ok('objet vide refusé',t.ins.length==0);
  t=mk({vals:dep,insErr:{code:'42703',message:'column "num_suivi" does not exist'}});await t.click('save');ok('migration absente : message explicite',/migration 20261202001600/.test(t.ctx.SUB.guichet()));
  t=mk({role:'finances',vals:dep});await t.click('save');ok('finances ne peut pas déposer',t.ins.length==0);

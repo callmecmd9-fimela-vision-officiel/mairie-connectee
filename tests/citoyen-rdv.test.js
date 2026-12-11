@@ -28,6 +28,8 @@ async function boot({user=true,rv=[]}={}){
  t=await boot({user:false});await t.click({a:'rdv'});
  ok('sans compte : nom, téléphone, anti-spam demandés',/id="fn"/.test(t.H())&&/id="ft"/.test(t.H())&&/id="ts"/.test(t.H()));
  t.els['#rs']={value:'secretariat'};t.els['#rm']={value:'Légalisation'};t.els['#rd']={value:dt(3)};t.els['#fn']={value:'Moussa Ndiaye'};t.els['#ft']={value:''};
+ await t.click({a:'rsend'});ok('sans compte : téléphone obligatoire, aucun rendez-vous envoyé sans numéro',/téléphone valide/.test(t.H())&&!t.rpcs.some(x=>x[0]=='creer_rdv'));
+ t.els['#ft']={value:'77 123 45 67'};
  await t.click({a:'rsend'});ok('sans compte : bloqué sans anti-spam',/anti-spam/.test(t.H())&&!t.rpcs.some(x=>x[0]=='creer_rdv'));
  t.S().tok='ok';await t.click({a:'rsend'});
  ok('sans compte : envoi, numéro mémorisé sur l’appareil, session anonyme fermée',t.rpcs.some(x=>x[0]=='creer_rdv')&&/RDV-ABCD1234/.test(t.store.mc_r_fimela||'')&&t.log.includes('anon')&&t.log.includes('out'));

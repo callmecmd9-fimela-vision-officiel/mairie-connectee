@@ -285,7 +285,8 @@ x_remplissez,Remplissez : ,Mottalil : ,,19,valide,Cheikhou Diop,2026-11-29
 x_reessayer,Réessayer,Jéemaat,,13,valide,Cheikhou Diop,2026-11-29
 x_reference,Référence :,Referans :,,16,valide,Cheikhou Diop,2026-11-29
 x_telecharger_doc,Télécharger mon document,Yeb sama kayit,,34,valide,Cheikhou Diop,2026-11-29
-x_whatsapp,Téléphone WhatsApp (pour être prévenu(e) de l’avancement),Telefon WhatsApp (ngir ñu xamal la fu sa laaj tollu),,80,valide,Cheikhou Diop,2026-11-29
+x_whatsapp,"Téléphone WhatsApp (obligatoire, pour être prévenu(e) de l’avancement)",Telefon WhatsApp (ngir ñu xamal la fu sa laaj tollu),,98,a_valider,,
+x_tel_invalide,Indiquez un numéro de téléphone valide (WhatsApp) : il permet à la mairie de vous prévenir de l’avancement de votre demande.,"Bindal ab nimero telefon bu baax (WhatsApp) : war na ko, ngir ñu xamal la fu sa laaj tollu.",,174,a_valider,,
 x_code_sms,Un code SMS confirme que ce numéro est le vôtre : vos taxes et vos demandes restent privées.,Code SMS bi dafay wone ne sa nimero la: say taks ak say laaj ñu ko xamul.,,129,valide,Cheikhou Diop,2026-11-29
 x_voir_quittance,Voir la quittance,Xool quittance bi,,24,valide,Cheikhou Diop,2026-11-29
 x_voir_carte,Voir sur la carte (s’ouvre dans un nouvel onglet),Xool ci kaart bi (di ubbi ci beneen palaas),,69,valide,Cheikhou Diop,2026-11-29
