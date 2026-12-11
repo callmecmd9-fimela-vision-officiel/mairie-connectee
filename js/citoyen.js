@@ -660,6 +660,10 @@ async function loadMine() {
     const r = await rpcTel("mes_demandes_par_tel", "mes_demandes_compte", { p_commune: S.slug });
     const acc = [...new Set((r.data || []).filter(x => !x.commune_slug || x.commune_slug === S.slug).map(x => x.numero))];
     S.mine = acc.length ? (await sb.rpc("suivre_demandes", { p_commune: S.slug, p_numeros: acc })).data || [] : [];
+    {
+      const cm = await numsCourts(acc);
+      S.mine.forEach(x => (x.num_suivi = cm[x.numero] || ""));
+    }
     /* Lot 7 : « Mes quittances » (paiements du compte, RLS : citoyen_id = utilisateur) */
     {
       const q = await sb
@@ -1075,7 +1079,7 @@ const ACT = {
 };
 const detail = () => {
   const r = S.res;
-  return `${head()}<main id="mc" class="mn nh">${msgs()}<div class="cd"><button class="lk c-cg" data-a="back">${tr("back")}</button><h1>${esc(r.type)}</h1><p class="mu sm">${tr("x_dossier")} ${esc(r.numero)} · ${tr("x_depose_le")} ${fdt(r.cree)}</p>${bd(r.statut)}${steps(r.statut)}<p>${esc(SX[r.statut] || "")}</p><p><b>${tr("u_service_responsable")}</b> ${esc(SV[r.service] || tr("v_en_cours_d_orientation"))}</p>${r.reponse ? `<div class="${r.statut == "rejetee" || r.statut == "en_attente_pieces" ? "al" : "okb"}"><b>${r.statut == "rejetee" ? "Motif du rejet" : r.statut == "en_attente_pieces" ? tr("u_pieces_a_fournir") : r.statut == "pret_a_retirer" ? tr("v_retrait_lieu_et_modalites") : tr("v_reponse_de_la_mairie")}</b><br>${esc(r.reponse).replace(/\n/g, "<br>")}</div>${r.statut == "pret_a_retirer" ? retrait() : ""}` : '<p class="mu">' + tr("x_aucune_reponse") + '</p>'}${r.statut == "en_attente_pieces" ? `<label for="cf">${tr("u_ajouter_les_pieces_demandees")}</label><input id="cf" type="file" multiple accept="image/*,application/pdf">${S.user ? "" : '<div id="ts"></div>'}<p><button class="bt" data-a="cmpl">${tr("u_envoyer_les_pieces")}</button></p>` : ""}${payDet(r)}<h3 class="c-fs16mt">${tr("u_historique")}</h3><ul class="hs">${(r.historique || []).map(h => `<li>${fdt(h.date)} : ${esc(SL[h.statut] || h.statut)}${h.acteur ? ` — ${esc(ACT[h.acteur] || ACT.mairie)}` : ""}</li>`).join("")}</ul></div></main>`;
+  return `${head()}<main id="mc" class="mn nh">${msgs()}<div class="cd"><button class="lk c-cg" data-a="back">${tr("back")}</button><h1>${esc(r.type)}</h1><p class="mu sm">${tr("x_dossier")} ${esc(r.num_suivi || r.numero)} · ${tr("x_depose_le")} ${fdt(r.cree)}</p>${bd(r.statut)}${steps(r.statut)}<p>${esc(SX[r.statut] || "")}</p><p><b>${tr("u_service_responsable")}</b> ${esc(SV[r.service] || tr("v_en_cours_d_orientation"))}</p>${r.reponse ? `<div class="${r.statut == "rejetee" || r.statut == "en_attente_pieces" ? "al" : "okb"}"><b>${r.statut == "rejetee" ? "Motif du rejet" : r.statut == "en_attente_pieces" ? tr("u_pieces_a_fournir") : r.statut == "pret_a_retirer" ? tr("v_retrait_lieu_et_modalites") : tr("v_reponse_de_la_mairie")}</b><br>${esc(r.reponse).replace(/\n/g, "<br>")}</div>${r.statut == "pret_a_retirer" ? retrait() : ""}` : '<p class="mu">' + tr("x_aucune_reponse") + '</p>'}${r.statut == "en_attente_pieces" ? `<label for="cf">${tr("u_ajouter_les_pieces_demandees")}</label><input id="cf" type="file" multiple accept="image/*,application/pdf">${S.user ? "" : '<div id="ts"></div>'}<p><button class="bt" data-a="cmpl">${tr("u_envoyer_les_pieces")}</button></p>` : ""}${payDet(r)}<h3 class="c-fs16mt">${tr("u_historique")}</h3><ul class="hs">${(r.historique || []).map(h => `<li>${fdt(h.date)} : ${esc(SL[h.statut] || h.statut)}${h.acteur ? ` — ${esc(ACT[h.acteur] || ACT.mairie)}` : ""}</li>`).join("")}</ul></div></main>`;
 };
 /* Raccourcis en mots simples : simples libellés d'une demande libre dans la rubrique (aucune donnée de mairie inventée). Les démarches configurées par la mairie passent en premier. */
 const RAC = {
@@ -1931,7 +1935,7 @@ const home = () => {
   return `${head()}${hero()}${instCard()}<div class="in c3"><button class="a3 g" data-a="goto" data-t="services"><span class="ai">${ic("docp", 34)}</span><span class="at"><b>${tr("h_req")}</b><small>${tr("h_req_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button><button class="a3 y" data-a="goto" data-t="suivi"><span class="ai">${ic("search", 34)}</span><span class="at"><b>${tr("h_trk")}</b><small>${tr("h_trk_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button><button class="a3 g" data-a="rdv"><span class="ai">${ic("cal", 34)}</span><span class="at"><b>${tr("h_rdv")}</b><small>${tr("h_rdv_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button></div>
 <main id="mc" class="mn hm">${msgs()}<section id="services" class="sw"><div><h2 class="sh">${tr("h_svc")}</h2><div class="tl" id="tl">${tiles()}</div></div>${acct()}</section>
 <div class="sv" id="suivi" data-f="tk"><div><b class="c-fs22">${tr("h_trk")}</b><br><span class="sm">${tr("h_trk_p")}</span></div><input id="tk" placeholder="${esc(tr("h_trk_ph"))}" aria-label="${tr("u_numero_de_suivi")}" autocapitalize="characters" value="${esc(S.tr)}"><button class="bg" data-a="track">${tr("h_go")}</button></div>
-<div class="g2c"><div class="cd" id="mes"><h2>${tr("h_mine")}</h2>${m.length ? `<div class="rw c-cdf"><span>${tr("h_dep")}</span><span class="nb b1">${m.length}</span></div><div class="rw c-cdf"><span>${tr("h_cur")}</span><span class="nb b2">${en}</span></div><div class="rw c-cdf"><span>${tr("h_done")}</span><span class="nb b3">${fi}</span></div>${m.map(x => `<button class="rw" data-a="open" data-n="${esc(x.numero)}"><span><b>${esc(x.type)}</b><br><span class="mu sm">${esc(x.numero)}</span></span>${bd(x.statut)}</button>`).join("")}` : `<p class="mu">${S.user ? tr("x_aucune_demande") : tr("x_connectez_demandes")}</p>`}</div>
+<div class="g2c"><div class="cd" id="mes"><h2>${tr("h_mine")}</h2>${m.length ? `<div class="rw c-cdf"><span>${tr("h_dep")}</span><span class="nb b1">${m.length}</span></div><div class="rw c-cdf"><span>${tr("h_cur")}</span><span class="nb b2">${en}</span></div><div class="rw c-cdf"><span>${tr("h_done")}</span><span class="nb b3">${fi}</span></div>${m.map(x => `<button class="rw" data-a="open" data-n="${esc(x.numero)}"><span><b>${esc(x.type)}</b><br><span class="mu sm">${esc(x.num_suivi || x.numero)}</span></span>${bd(x.statut)}</button>`).join("")}` : `<p class="mu">${S.user ? tr("x_aucune_demande") : tr("x_connectez_demandes")}</p>`}</div>
 ${rvCard()}<div class="cd" id="infos"><h2><span class="ih">${ic("info", 24)}</span> ${tr("h_info")}</h2><p><b>Mairie de ${esc(cnm())}</b>${P.horaires ? `<br>Horaires : ${esc(P.horaires)}` : ""}${I.tel ? `<br>${tr("u_tel")} <a href="tel:${esc(tel())}">${esc(I.tel)}</a>` : ""}${adr(I).txt ? `<br>Adresse : ${esc(adr(I).txt)}` : ""}${adr(I).url ? `<br>${mapLk("lk c-cg", I)}` : ""}${P.email ? `<br>${tr("u_e_mail")} <a href="mailto:${esc(P.email)}">${esc(P.email)}</a>` : ""}</p><p class="mu sm">${tr("u_service_gratuit_certaines_demarches")}</p></div>
 <div class="cd" id="contact"><h2><span class="ih">${ic("phone", 24)}</span> ${tr("h_contact")}</h2>${I.tel || P.email || adr(I).url ? `<p class="mu">${tr("u_une_question_contactez_la")}</p><p class="ctb">${I.tel ? `<a class="bt cl" href="tel:${esc(tel())}">${tr("h_call")}</a>` : ""}${P.email ? `<a class="bo cl" href="mailto:${esc(P.email)}">${tr("h_mail")}</a>` : ""}${mapLk("bo cl", I)}</p>` : '<p class="mu">Les coordonnées de la mairie seront bientôt disponibles.</p>'}</div></div>
 <div class="cd" id="travaux"><h2><span class="ih">${ic("tools", 24)}</span> ${tr("h_works")}</h2>${(S.pj || []).length ? S.pj.map(x => `<p class="an"><b>${esc(x.titre)}</b><br><span class="mu sm">${esc([x.localite, PJL[x.statut] || x.statut, x.avancement != null ? x.avancement + " %" : "", x.date_fin ? "fin prévue " + fdj(x.date_fin) : ""].filter(Boolean).join(" · "))}</span></p>`).join("") : '<p class="mu">' + tr("x_aucun_projet") + '</p>'}</div>
@@ -2060,10 +2064,35 @@ const nnum = n => {
   const m = /^Demande\s+(\S+)/.exec(n.titre || "");
   return m ? m[1] : "";
 };
-async function openN(n) {
+/* Numéro court FIM-AAAA-NNNNNN = ce que voit le citoyen. La clé interne (numero, longue) reste le secret des RPC de suivi :
+   un numéro court n'est résolu qu'au profit du propriétaire connecté (demande_numero_par_suivi). */
+const FIM_RE = /^FIM-[0-9]{4}-[0-9]{6}$/;
+async function cleInterne(n) {
+  if (!FIM_RE.test(n)) return n;
+  try {
+    const r = await sb.rpc("demande_numero_par_suivi", { p_commune: S.slug, p_num_suivi: n });
+    return r && r.data ? String(r.data) : "";
+  } catch (e) {
+    return "";
+  }
+}
+async function numsCourts(list) {
+  const m = {};
+  const l = [...new Set((list || []).filter(Boolean))];
+  if (!l.length || !S.slug) return m;
+  try {
+    const r = await sb.rpc("demande_num_court", { p_commune: S.slug, p_numeros: l });
+    (r.data || []).forEach(x => {
+      if (x.num_suivi) m[x.numero] = x.num_suivi;
+    });
+  } catch (e) {}
+  return m;
+}
+async function openN(n0) {
+  const n = await cleInterne(n0);
   const r = n ? (await sb.rpc("suivre_demande", { p_commune: S.slug, p_numero: n })).data : null;
   if (r && r[0]) {
-    S.res = Object.assign({ numero: n }, r[0]);
+    S.res = Object.assign({ numero: n, num_suivi: (await numsCourts([n]))[n] || "" }, r[0]);
     try {
       const pp = await sb.rpc("paiement_demande", { p_commune: S.slug, p_numero: n });
       S.res.pay = pp && pp.data && pp.data[0];
@@ -2099,7 +2128,7 @@ const espace = () => {
       : `<p class="mu">Téléphone vérifié : +${esc(String(u.phone || "").replace(/^\+/, ""))}</p><label for="pp">${tr("u_prenom")}</label><input id="pp" autocomplete="given-name" maxlength="120" value="${esc((S.prof || {}).prenom)}"><label for="pn">${tr("u_nom")}</label><input id="pn" autocomplete="family-name" maxlength="120" value="${esc((S.prof || {}).nom)}"><label for="pv">${tr("u_village_quartier_ou_adresse")}</label><input id="pv" autocomplete="street-address" maxlength="120" value="${esc((S.prof || {}).village)}"><p class="c-mt12"><button class="bt" data-a="psave">${tr("u_enregistrer")}</button> <button class="bo" data-a="lout">${tr("u_se_deconnecter")}</button></p>`) +
     `</div>` +
     (u
-      ? `<div class="cd"><h2>${tr("h_mine")}</h2>${m.length ? m.map(x => `<button class="rw" data-a="open" data-n="${esc(x.numero)}"><span><b>${esc(x.type)}</b><br><span class="mu sm">${esc(x.numero)}</span></span>${bd(x.statut)}</button>`).join("") : '<p class="mu">' + tr("x_aucune_demande") + '</p>'}</div><div class="cd"><h2>${tr("u_notifications")}</h2>${S.nt.length ? (unread() ? `<p><button class="bo" data-a="nrd">${tr("u_tout_marquer_comme_lu")}</button></p>` : "") + S.nt.map(n => `<p class="c-ntf"><b>${n.lu ? "" : "● "}${esc(n.titre)}</b><br>${esc(n.corps || "")}<br><span class="mu sm">${fdt(n.created_at)}</span>${nnum(n) ? `<br><button class="bo" data-a="nopen" data-i="${esc(n.id)}" data-n="${esc(nnum(n))}">${tr("u_voir_le_dossier")}</button>` : ""}</p>`).join("") : '<p class="mu">Aucune notification.</p>'}</div>` +
+      ? `<div class="cd"><h2>${tr("h_mine")}</h2>${m.length ? m.map(x => `<button class="rw" data-a="open" data-n="${esc(x.numero)}"><span><b>${esc(x.type)}</b><br><span class="mu sm">${esc(x.num_suivi || x.numero)}</span></span>${bd(x.statut)}</button>`).join("") : '<p class="mu">' + tr("x_aucune_demande") + '</p>'}</div><div class="cd"><h2>${tr("u_notifications")}</h2>${S.nt.length ? (unread() ? `<p><button class="bo" data-a="nrd">${tr("u_tout_marquer_comme_lu")}</button></p>` : "") + S.nt.map(n => `<p class="c-ntf"><b>${n.lu ? "" : "● "}${esc(n.titre)}</b><br>${esc(n.corps || "")}<br><span class="mu sm">${fdt(n.created_at)}</span>${nnum(n) ? `<br><button class="bo" data-a="nopen" data-i="${esc(n.id)}" data-n="${esc(nnum(n))}">${tr("u_voir_le_dossier")}</button>` : ""}</p>`).join("") : '<p class="mu">Aucune notification.</p>'}</div>` +
         taxCard() +
         quitCard() +
         rvCard()
@@ -2248,7 +2277,7 @@ async function send() {
       if (!q.error && q.data && q.data[0]) S.pm = Object.assign({}, q.data[0], payMode == "en_ligne" ? { op: payOp } : {});
       else if (payM > 0) S.pm = { statut_paiement: "non_paye", montant: payM };
     }
-    S.ok = r.data;
+    S.ok = (await numsCourts([r.data]))[r.data] || r.data;
     S.cat = null;
     S.lst = false;
     S.ls = false;
@@ -2309,7 +2338,7 @@ async function cmpl() {
     const r = await sb.rpc("completer_demande", { p_commune: S.slug, p_numero: S.res.numero, p_pieces: ps });
     if (r.error || !r.data) throw new Error(tr("v_envoi_impossible_le_dossier"));
     const q = (await sb.rpc("suivre_demande", { p_commune: S.slug, p_numero: S.res.numero })).data;
-    if (q && q[0]) S.res = Object.assign({ numero: S.res.numero }, q[0]);
+    if (q && q[0]) S.res = Object.assign({ numero: S.res.numero, num_suivi: S.res.num_suivi }, q[0]);
   } catch (e) {
     S.err = e.message || "Erreur réseau.";
   } finally {
@@ -2601,13 +2630,19 @@ document.addEventListener("click", async e => {
       t.textContent = tr("v_envoi_en_cours");
       await cmpl();
     } else if (a == "open" || a == "track") {
-      const n = a == "open" ? t.dataset.n : (($("#tk") || {}).value || "").trim().toUpperCase();
-      S.tr = n;
+      const saisi = a == "open" ? t.dataset.n : (($("#tk") || {}).value || "").trim().toUpperCase();
+      S.tr = saisi;
+      const n = await cleInterne(saisi);
+      /* Suivi SANS compte (voulu) : un numéro court seul ne donne jamais accès ; sans session on passe par /suivi.html (numéro court + téléphone). */
+      if (!n && FIM_RE.test(saisi) && !S.user) {
+        location.href = "/suivi.html?n=" + encodeURIComponent(saisi);
+        return;
+      }
       const r = n ? (await sb.rpc("suivre_demande", { p_commune: S.slug, p_numero: n })).data : null;
       if (r && r[0]) {
         S.from = a == "open" && S.esp ? "esp" : "";
         S.esp = false;
-        S.res = Object.assign({ numero: n }, r[0]);
+        S.res = Object.assign({ numero: n, num_suivi: (await numsCourts([n]))[n] || "" }, r[0]);
         await loadMine();
       } else S.err = tr("u_aucune_demande_avec_ce");
     }

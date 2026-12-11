@@ -1,8 +1,11 @@
 # CHANGELOG
 
-## Sécurité assistant — re-audit (lot 18)
-- Audit : RLS actif sur toutes les tables assistant, aucun accès anonyme, aucun secret lisible, fonctions assistant verrouillées, politiques menu OK.
-- Webhook WhatsApp : vérification du jeton de souscription en temps constant, challenge borné.
+## 2026-12-11 — Numéro de suivi court partout (FIM-AAAA-NNNNNN)
+- Le citoyen voyait, après un dépôt sur le site, un numéro de 40 caractères environ (XXX-0014-<32 caractères>) alors que l'assistant WhatsApp donne un numéro court (FIM-2026-000123). Le numéro court s'affiche maintenant partout : confirmation de dépôt (et bouton « Copier »), « Mes demandes », détail du dossier, titre des notifications, SMS (le texte tient enfin dans 160 caractères), message WhatsApp « document prêt » et écrans de la mairie (finances, notifications, état civil, liste des demandes).
+- `demandes.numero` (long) n'est PAS raccourci : c'est un secret porteur qui permet le suivi sans compte ; le raccourcir rendrait les dossiers énumérables. Il reste la clé interne des RPC existantes (signatures inchangées).
+- Saisir un numéro court dans « Suivre ma demande » fonctionne uniquement pour le propriétaire connecté (RPC `demande_numero_par_suivi`, réponse vide sinon). Sans compte (suivi anonyme voulu), saisir un numéro court dans « Suivre ma demande » renvoie vers /suivi.html?n=FIM-… (numéro court pré-rempli + téléphone à saisir) : le numéro court seul ne donne jamais accès.
+- Migration 20261211090000 (appliquée en production le 2026-12-11) : rétro-remplissage des `num_suivi` manquants (ordre chronologique, sans déclencher notifications ni SMS), RPC `demande_num_court` / `demande_numero_par_suivi`, déclencheurs de notification, de présence requise et de SMS.
+- Hors périmètre : les numéros de rendez-vous (RDV-<32 caractères>) restent longs.
 
 ## 2026-12-07 — Correctif : onglet Assistant « Impossible de charger l'assistant (erreur) »
 - La fonction assistant-admin n'autorisait pas l'en-tête x-client-info envoyé par supabase-js : le navigateur bloquait la requête (CORS) avant même qu'elle n'arrive. En-tête ajouté ; test de non-régression tests/assistant-admin-cors.test.js. À redéployer : npx supabase@latest functions deploy assistant-admin.

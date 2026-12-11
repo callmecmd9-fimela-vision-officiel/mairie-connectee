@@ -54,7 +54,7 @@ const dempay = () => {
           closed = DPC.includes(x.statut) || !!x.document_url,
           lt = DPL(x);
         return rw(
-          `<div${lt ? ' data-sty="border-left:4px solid #B91C1C;padding-left:8px"' : ""}><b>${esc(x.objet || x.type || "Demande")}</b> · ${esc(DPF(x.montant))}<div class="mut">${esc(x.nom || "")} · ${esc(x.telephone || "tél. non renseigné")} · N° ${esc(x.numero)}</div><div class="mut">Déposée le ${esc(DPD(x.created_at))} · Date limite : ${esc(DPD(x.date_limite))} ${lt ? st2("Délai dépassé", "rd") : ""}</div>${x.statut == "rejetee" && x.reponse ? `<div class="mut">Motif : ${esc(x.reponse)}</div>` : ""}</div>`,
+          `<div${lt ? ' data-sty="border-left:4px solid #B91C1C;padding-left:8px"' : ""}><b>${esc(x.objet || x.type || "Demande")}</b> · ${esc(DPF(x.montant))}<div class="mut">${esc(x.nom || "")} · ${esc(x.telephone || "tél. non renseigné")} · N° ${esc(x.num_suivi || x.numero)}</div><div class="mut">Déposée le ${esc(DPD(x.created_at))} · Date limite : ${esc(DPD(x.date_limite))} ${lt ? st2("Délai dépassé", "rd") : ""}</div>${x.statut == "rejetee" && x.reponse ? `<div class="mut">Motif : ${esc(x.reponse)}</div>` : ""}</div>`,
           `<span data-sty="display:grid;gap:6px;justify-items:end">${st2(p[0], p[1])}${x.document_url ? st2("Document délivré", "ok") : ""}${
             x.statut_paiement == "non_paye" &&
             (!closed || x.statut == "pret_a_retirer") &&
@@ -142,7 +142,8 @@ document.addEventListener("click", async e => {
     if (m == "dpenc") {
       const x = D().dem_pay.find(y => y.id == t.dataset.id);
       if (!x || x.statut_paiement != "non_paye") return;
-      if (!confirm("Confirmer l’encaissement en espèces de " + DPF(x.montant) + " pour le dossier " + x.numero + " ?")) return;
+      if (!confirm("Confirmer l’encaissement en espèces de " + DPF(x.montant) + " pour le dossier " + (x.num_suivi || x.numero) + " ?"))
+        return;
       const r = await sb.rpc("encaisser_demande", { p_demande: x.id });
       if (r.error) throw new Error("Encaissement refusé : " + r.error.message);
       await dpDone("Encaissement enregistré. Quittance n° " + r.data, ["dem_pay", "paiements_taxes"]);
@@ -192,7 +193,7 @@ document.addEventListener("change", async e => {
           "Paiement non enregistré. Encaisser " +
             DPF(x.montant) +
             " en espèces pour le dossier " +
-            x.numero +
+            (x.num_suivi || x.numero) +
             " puis délivrer le document ?"
         )
       ) {

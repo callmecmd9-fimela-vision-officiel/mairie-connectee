@@ -140,7 +140,7 @@ const notifTelephone = d =>
     .find(x => NOTIF_TELRE.test(x)) || "";
 /* Modèles de message selon le statut de la demande */
 function notifTexte(d) {
-  const ref = d.numero,
+  const ref = d.num_suivi || d.numero,
     rp = String(d.reponse || "").trim(),
     T = {
       nouvelle: `votre demande n° ${ref} a bien été reçue par la mairie.`,
@@ -189,7 +189,7 @@ const ntPanel = () => {
   return pn(
     "Notifier le citoyen",
     "mail",
-    `<p class="mut">${ntE(d.nom || "")} · N° ${ntE(d.numero)} · WhatsApp ${ntE(tel)}</p><label for="nt_msg">Message</label><textarea id="nt_msg" rows="6" maxlength="1000">${ntE(NT.msg)}</textarea><p><button class="bt" data-m="ntsend" data-id="${ntE(d.id)}">Envoyer sur WhatsApp</button> <button class="bo" data-m="ntx">Annuler</button></p>` +
+    `<p class="mut">${ntE(d.nom || "")} · N° ${ntE(d.num_suivi || d.numero)} · WhatsApp ${ntE(tel)}</p><label for="nt_msg">Message</label><textarea id="nt_msg" rows="6" maxlength="1000">${ntE(NT.msg)}</textarea><p><button class="bt" data-m="ntsend" data-id="${ntE(d.id)}">Envoyer sur WhatsApp</button> <button class="bo" data-m="ntx">Annuler</button></p>` +
       emp(
         "Fournisseur : " +
           ntE(NOTIF_CONFIG.fournisseur) +
@@ -201,7 +201,7 @@ const ntPanel = () => {
 const ntDem = () => {
   const q = ntNZ(NT.q),
     V = D()
-      .dem_pay.filter(d => !q || ntNZ([d.nom, d.numero, d.objet, d.type].join(" ")).includes(q))
+      .dem_pay.filter(d => !q || ntNZ([d.nom, d.numero, d.num_suivi, d.objet, d.type].join(" ")).includes(q))
       .slice(0, 100);
   return (
     ntPanel() +
@@ -212,7 +212,7 @@ const ntDem = () => {
         (V.map(d => {
           const tel = notifTelephone(d);
           return rw(
-            `<div><b>${ntE(d.objet || d.type || "Demande")}</b><div class="mut">${ntE(d.nom || "")} · N° ${ntE(d.numero)} · ${ntE(NTL[d.statut] || d.statut)}</div><div class="mut">${tel ? "WhatsApp : " + ntE(tel) : "Aucun numéro de téléphone"}</div></div>`,
+            `<div><b>${ntE(d.objet || d.type || "Demande")}</b><div class="mut">${ntE(d.nom || "")} · N° ${ntE(d.num_suivi || d.numero)} · ${ntE(NTL[d.statut] || d.statut)}</div><div class="mut">${tel ? "WhatsApp : " + ntE(tel) : "Aucun numéro de téléphone"}</div></div>`,
             tel
               ? `<button class="bt" data-m="ntopen" data-id="${ntE(d.id)}">Notifier le citoyen</button>`
               : `<button class="bo" disabled>Pas de numéro</button>`
@@ -285,7 +285,7 @@ document.addEventListener("click", async e => {
       if (!d) throw new Error("Demande introuvable.");
       if (!tel) throw new Error("Aucun numéro de téléphone associé à cette demande.");
       const msg =
-        `Bonjour ${d.nom || ""}, votre demande ${d.type || d.objet || ""} (n° ${d.numero}) est prête à être retirée en mairie.\n— Mairie de ${S.co || ""}`.slice(
+        `Bonjour ${d.nom || ""}, votre demande ${d.type || d.objet || ""} (n° ${d.num_suivi || d.numero}) est prête à être retirée en mairie.\n— Mairie de ${S.co || ""}`.slice(
           0,
           1000
         );
