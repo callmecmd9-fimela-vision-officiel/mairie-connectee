@@ -1,3 +1,4 @@
+// @ts-self-types="./lib.d.mts"
 // Assistant de chat du portail citoyen : fonctions pures (testées sans réseau). Aucune donnée personnelle n'est lue ni conservée.
 export const MAX_BODY = 8000;
 export const MAX_MESSAGES = 10;

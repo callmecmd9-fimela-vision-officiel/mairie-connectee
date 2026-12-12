@@ -71,7 +71,7 @@ Deno.serve(async (req: Request) => {
       admin.from("demarches").select("titre,frais,delai,pieces,conditions").eq("commune_id", com.id).eq("actif", true).order("titre").limit(80),
       admin.from("tarifs_demarches").select("type_service,montant").eq("commune_id", com.id).limit(80),
     ]);
-    const i = ind.data ?? {};
+    const i: Record<string, unknown> = ind.data ?? {};
     const systeme = construireSysteme({
       commune: com,
       infos: { slogan: i.slogan, devise: i.devise, horaires: i.horaires, tel: i.contact_tel, adresse: i.contact_adresse, email: i.contact_email },
