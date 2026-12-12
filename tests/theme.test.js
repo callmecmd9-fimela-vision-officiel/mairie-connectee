@@ -1,4 +1,4 @@
-// Mode clair / sombre : feuilles générées à jour, câblage des trois espaces, comportement du bouton, aucun style en ligne.
+// Mode clair / sombre : feuilles générées à jour, câblage des espaces mairie et SaaS (le citoyen n'a plus de mode sombre), comportement du bouton, aucun style en ligne.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -20,7 +20,6 @@ for (const f of darkFiles) {
 
 // 2) Câblage : script dans <head> avant les feuilles, feuille sombre après la feuille claire
 for (const [html, light, dark] of [
-  ["index.html", "/css/citoyen.css", "/css/citoyen-dark.css"],
   ["mairie.html", "/css/mairie.css", "/css/mairie-dark.css"],
   ["saas.html", "/css/saas.css", "/css/saas-dark.css"]
 ]) {
@@ -31,6 +30,14 @@ for (const [html, light, dark] of [
   assert.ok(i < s.indexOf("</head>"), `${html} : theme.js dans <head>`);
 }
 assert.ok(read("saas.html").indexOf("/css/mairie-dark.css") > 0, "saas.html charge aussi mairie.css : sa version sombre est requise");
+
+// 2 bis) L'interface citoyen n'a ni bouton ni mode sombre (décision du 12/12/2026) : ni script, ni feuille sombre
+for (const html of ["index.html", "suivi.html"]) {
+  const s = read(html);
+  assert.ok(!s.includes("/js/theme.js"), `${html} : theme.js ne doit plus être chargé`);
+  assert.ok(!s.includes("citoyen-dark"), `${html} : la feuille sombre citoyen ne doit plus être chargée`);
+}
+assert.ok(!fs.existsSync(path.join(R, "css/citoyen-dark.css")), "css/citoyen-dark.css doit rester supprimée");
 
 // 3) Comportement du module (DOM minimal)
 function run(stored, systemDark) {
@@ -66,7 +73,7 @@ assert.equal(t.attrs["data-theme"], "light", "valeur mémorisée invalide ignor�
 assert.doesNotMatch(read("js/theme.js"), /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|setAttribute\(\s*["']style/);
 
 // 5) Lisibilité : le sombre ne laisse aucun fond clair codé en dur dans les feuilles générées
-for (const f of ["css/citoyen-dark.css", "css/mairie-dark.css", "css/saas-dark.css"]) {
+for (const f of ["css/mairie-dark.css", "css/saas-dark.css"]) {
   const blancs = read(f).split("\n").filter(l => /background:(#fff|#ffffff|white)[;}]/i.test(l) && !l.includes(".a3.y .ar") && !l.includes(".sx-sw input::after")); /* flèche blanche sur la carte jaune et bouton du commutateur : voulus */
   assert.deepEqual(blancs, [], `${f} : fond blanc résiduel`);
 }

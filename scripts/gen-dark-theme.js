@@ -191,7 +191,6 @@ ${PRE}.sx-toast.ok{background:#0e3a22}
 };
 
 const APPS = [
-  ["citoyen", "css/citoyen.css", VARS_BASE],
   ["mairie", "css/mairie.css", VARS_BASE],
   ["saas", "css/saas.css", VARS_BASE + "\n" + VARS_SAAS.trim()]
 ];
