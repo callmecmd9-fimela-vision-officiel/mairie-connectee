@@ -1,0 +1,105 @@
+// Assistant de chat du portail citoyen (public, verify_jwt = false dans config.toml : le citoyen n'est pas forcément connecté).
+// Protections : origine du portail, corps ≤ 8 Ko, commune pilote uniquement (CHAT_COMMUNES), limitation par appelant ET par commune
+// (public.assistant_chat_limiter, fail-closed), instructions construites côté serveur depuis les données PUBLIQUES de la commune,
+// aucune donnée de citoyen lue, rien n'est enregistré (ni question ni réponse). Journaux : état technique uniquement.
+// Secrets : ANTHROPIC_API_KEY (obligatoire), ANTHROPIC_MODEL (facultatif), CHAT_COMMUNES (facultatif, « fimela » par défaut), ALLOWED_ORIGIN.
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { MAX_BODY, communesActives, construireSysteme, lireRequete } from "./lib.mjs";
+
+const PORTAIL = "https://mairie-connectee.callmecmd9-916.workers.dev";
+const ORIGINES = [PORTAIL, Deno.env.get("ALLOWED_ORIGIN") ?? ""].filter(Boolean);
+const LIMITE_APPELANT = 20; // messages par 10 minutes et par appelant
+const LIMITE_COMMUNE = 600; // messages par jour et par commune (plafond de coût)
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("Origin") ?? "";
+  const cors = {
+    "Access-Control-Allow-Origin": ORIGINES.includes(origin) ? origin : ORIGINES[0],
+    "Access-Control-Allow-Headers": "content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+  const j = (b: unknown, s = 200) =>
+    new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (!ORIGINES.includes(origin)) return j({ error: "Origine refusée" }, 403);
+  if (req.method !== "POST") return j({ error: "Méthode refusée" }, 405);
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return j({ error: "Requête trop grande" }, 413);
+
+  try {
+    const corps = await req.text();
+    if (corps.length > MAX_BODY) return j({ error: "Requête trop grande" }, 413);
+    const q = lireRequete(corps);
+    if (!q.ok) return j({ error: q.error }, q.status);
+
+    const cle = Deno.env.get("ANTHROPIC_API_KEY");
+    const actif = !!cle && communesActives(Deno.env.get("CHAT_COMMUNES")).includes(q.commune);
+    if (q.ping) return j({ actif });
+    if (!actif) return j({ error: "Assistant indisponible" }, 403);
+
+    const url = Deno.env.get("SUPABASE_URL");
+    const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !service) return j({ error: "Configuration incomplète" }, 500);
+    const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+
+    // Limitation : par appelant (adresse IP) puis par commune. En cas de doute (erreur de la base) on refuse : fail-closed.
+    const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for") ?? "inconnu").split(",")[0].trim();
+    const octets = new TextEncoder().encode("assistant-chat|" + ip);
+    const empreinte = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", octets)))
+      .slice(0, 12)
+      .map(x => x.toString(16).padStart(2, "0"))
+      .join("");
+    const jour = new Date().toISOString().slice(0, 10);
+    for (const [cleLimite, max, fenetre] of [
+      ["assistant-chat:ip:" + empreinte, LIMITE_APPELANT, "10 minutes"],
+      ["assistant-chat:commune:" + q.commune + ":" + jour, LIMITE_COMMUNE, "1 day"],
+    ] as const) {
+      const r = await admin.rpc("assistant_chat_limiter", { p_cle: cleLimite, p_max: max, p_fenetre: fenetre });
+      if (r.error) {
+        if (r.error.code === "54000") return j({ error: "Trop de questions pour le moment. Réessayez plus tard." }, 429);
+        return j({ error: "Assistant indisponible" }, 503);
+      }
+    }
+
+    // Données publiques de la commune uniquement.
+    const { data: com } = await admin.from("communes").select("id,nom,slug,statut").eq("slug", q.commune).in("statut", ["essai", "actif"]).maybeSingle();
+    if (!com) return j({ error: "Commune inconnue" }, 404);
+    const [ind, dem, tar] = await Promise.all([
+      admin.from("indicateurs").select("slogan,devise,horaires,contact_tel,contact_adresse,contact_email").eq("commune_id", com.id).maybeSingle(),
+      admin.from("demarches").select("titre,frais,delai,pieces,conditions").eq("commune_id", com.id).eq("actif", true).order("titre").limit(80),
+      admin.from("tarifs_demarches").select("type_service,montant").eq("commune_id", com.id).limit(80),
+    ]);
+    const i = ind.data ?? {};
+    const systeme = construireSysteme({
+      commune: com,
+      infos: { slogan: i.slogan, devise: i.devise, horaires: i.horaires, tel: i.contact_tel, adresse: i.contact_adresse, email: i.contact_email },
+      demarches: dem.data ?? [],
+      tarifs: tar.data ?? [],
+    });
+
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": cle!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({
+        model: Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5",
+        max_tokens: 500,
+        system: systeme,
+        messages: q.messages,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!r.ok) {
+      console.error("assistant-chat : fournisseur IA HTTP " + r.status);
+      return j({ error: "Assistant indisponible" }, 502);
+    }
+    const d = await r.json();
+    const reponse = (d.content ?? []).map((x: { text?: string }) => x.text ?? "").join("").trim().slice(0, 2000);
+    if (!reponse) return j({ error: "Réponse vide, réessayez." }, 502);
+    return j({ reponse });
+  } catch (_e) {
+    console.error("assistant-chat : erreur interne");
+    return j({ error: "Erreur serveur" }, 500);
+  }
+});

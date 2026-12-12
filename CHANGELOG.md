@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 2026-12-11 — Sécurité : journaux immuables et finances (revue « 5 erreurs de sécurité »)
+- Migration `20261211200000_securite_audit_immuable_et_finances.sql` (additive) : plus d'écriture directe dans `audit_log`, `journal_audit`, `platform_audit` depuis l'API ; ces journaux et `paiements_validations` deviennent en ajout seul (UPDATE, TRUNCATE et DELETE direct refusés ; la suppression en cascade reste permise).
+- `valider_paiement_especes` et `encaisser_especes` : limitation de débit par utilisateur (20 et 30 par minute). Séparation des tâches en OPTION par commune (`parametres_systeme.cle = 'separation_taches_paiements'`, valeur `true`) : on ne valide pas un paiement espèces enregistré par soi-même. Désactivée par défaut.
+- Tests : `tests/securite-paiements.test.js`.
+
+## 2026-12-11 — Assistant de chat sur le portail citoyen (commune pilote : Fimela)
+- Bulle de chat en bas à droite du portail citoyen (`index.html` seulement) : `js/assistant-chat.js` + `css/assistant-chat.css`. Elle n'apparaît que si le serveur confirme que l'assistant est actif pour la commune affichée ; au-dessus du bouton thème, sans masquer « Signaler ».
+- Nouvelle Edge Function `assistant-chat` (publique, `verify_jwt = false`) : instructions construites depuis les données PUBLIQUES de la commune (démarches actives, tarifs, délais, pièces, horaires, téléphone, adresse) ; rien n'est enregistré ; aucune donnée de citoyen lue ; limitation 20 messages / 10 min par appelant et 600 / jour par commune (fail-closed).
+- Migration `20261211190000_assistant_chat_limiter.sql` : `public.assistant_chat_limiter` (service_role uniquement) → `private.limiter`. Additive.
+- Secrets : `ANTHROPIC_API_KEY` (obligatoire), `CHAT_COMMUNES` (défaut `fimela`), `ANTHROPIC_MODEL` (facultatif). Sans clé : aucune bulle.
+- Tests : `tests/assistant-chat.test.js` ; `edge-function-config` et `migration-history-integrity` mis à jour.
+
 ## 2026-12-11 — Téléphone obligatoire pour faire une demande
 - **Production (fimela-vision-officiel)** : migrations 20261211160000, 170000 et 180000 appliquées le 2026-12-11 (versions 20261211031611, 031619, 031623) ; 20261211150000 non appliquée (fichier introuvable). Front à déployer.
 - Guichet : si le serveur refuse « Téléphone requis », l'agent voit « Dépôt refusé : numéro de téléphone du citoyen requis (9 à 15 chiffres…) », la saisie est conservée et aucun reçu n'est produit.

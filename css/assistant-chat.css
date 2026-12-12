@@ -1,0 +1,24 @@
+/* Assistant de chat du portail citoyen. La bulle se place au-dessus du bouton thème (css/theme.css, bas droite) sans le masquer. Couleurs héritées du portail (--g = couleur de la commune, --bg, --tx, --ln) : thème sombre inclus. */
+.ac-fab{position:fixed;right:8px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:91;width:60px;height:60px;border:0;border-radius:50%;background:var(--g,#0b5a2e);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.ac-fab svg{width:28px;height:28px}
+.ac-fab:focus-visible,.ac-x:focus-visible,.ac-go:focus-visible,.ac-pc:focus-visible,.ac-q:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.ac-box{position:fixed;right:16px;bottom:calc(146px + env(safe-area-inset-bottom,0px));z-index:92;width:min(390px,calc(100vw - 32px));height:min(560px,calc(100dvh - 170px));background:var(--bg,#fff);color:var(--tx,#14231a);border:1px solid var(--ln,#e0e8de);border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
+.ac-box[hidden],.ac-fab[hidden]{display:none}
+.ac-hd{background:var(--g,#0b5a2e);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.ac-ti{flex:1;min-width:0;line-height:1.25}.ac-ti b{display:block}.ac-ti span{font-size:12px;opacity:.85}
+.ac-bd{background:#fff;color:#0b5a2e;font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px}
+.ac-x{background:transparent;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px}
+.ac-fil{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ac-m{max-width:86%;padding:9px 13px;border-radius:16px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ac-m.bot{background:color-mix(in srgb,var(--g,#0b5a2e) 10%,var(--bg,#fff));align-self:flex-start;border-bottom-left-radius:4px}
+.ac-m.me{background:var(--g,#0b5a2e);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.ac-m.er{align-self:stretch;max-width:100%;font-size:13px;color:#b45309}
+.ac-ps{display:flex;flex-wrap:wrap;gap:6px}
+.ac-pc{border:1px solid var(--ln,#e0e8de);background:transparent;color:var(--g,#0b5a2e);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer}
+.ac-fm{border-top:1px solid var(--ln,#e0e8de);padding:10px 12px 6px;display:flex;gap:8px;align-items:flex-end}
+.ac-q{flex:1;min-width:0;resize:none;min-height:42px;max-height:96px;padding:9px 12px;border:1px solid var(--ln,#e0e8de);border-radius:12px;background:var(--bg,#fff);color:var(--tx,#14231a)}
+.ac-go{width:44px;min-height:42px;border:0;border-radius:12px;background:var(--g,#0b5a2e);color:#fff;font-size:18px;cursor:pointer;flex:none}
+.ac-go:disabled{opacity:.5;cursor:default}
+.ac-mn{font-size:11.5px;color:var(--mut,#566259);text-align:center;padding:0 12px 10px}
+@media (prefers-reduced-motion:no-preference){.ac-box{animation:ac-in .18s ease-out}@keyframes ac-in{from{opacity:0;transform:translateY(8px)}}}
+@media (max-width:480px){.ac-box{right:8px;width:calc(100vw - 16px)}}
