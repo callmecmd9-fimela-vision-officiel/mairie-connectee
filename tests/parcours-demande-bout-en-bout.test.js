@@ -11,7 +11,7 @@ function backend(){const B={rows:[],rpcs:[],updates:[],seq:0};
  B.rpc=async(n,a)=>{B.rpcs.push([n,a]);
   if(n=='commune_par_slug')return{data:[{id:'cid1',slug:'fimela',nom:'Fimela'}]};
   if(n=='infos_commune')return{data:[{nom:'Fimela'}]};
-  if(n=='creer_demande'){const k=++B.seq,numero='FIM-000'+k+'-'+String(k).repeat(8).slice(0,8).toUpperCase().replace(/[^A-Z0-9]/g,'A');
+  if(n=='creer_demande'){const k=++B.seq,numero='FIM-000'+k+'-'+String(k).repeat(32).slice(0,32).toUpperCase().replace(/[^A-Z0-9]/g,'A');
    B.rows.push({id:'dem-'+k,numero,num_suivi:'FIM-2026-00000'+k,commune:a.p_commune,type:a.p_type,nom:a.p_nom,message:a.p_message,objet:a.p_objet,contact:a.p_contact,statut:'nouvelle',service:null,reponse:null,created_at:'2026-11-28T08:00:00Z',updated_at:'2026-11-28T08:00:00Z'});
    return{data:numero}}
   if(n=='suivre_demande'||n=='suivre_demandes'){const nums=n=='suivre_demande'?[a.p_numero]:(a.p_numeros||[]);

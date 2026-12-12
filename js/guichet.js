@@ -137,7 +137,7 @@
         "Rechercher une demande",
         "doc",
         frm(
-          inp("gr_num", "Numéro de suivi", "text", "", "FIM-2026-000123", 'maxlength="20" autocapitalize="characters" autocomplete="off"')
+          inp("gr_num", "Numéro de suivi", "text", "", "FIM-2026-000123", 'maxlength="22" autocapitalize="characters" autocomplete="off"')
         ) + `<p>${gBtn("find", "Rechercher")}</p>`
       ) +
       (x
@@ -325,7 +325,7 @@
     const n = gV("gr_num").toUpperCase();
     G.ret = null;
     G.rf = {};
-    if (!/^FIM-[0-9]{4}-[0-9]{6}$/.test(n)) throw new Error("Numéro de suivi invalide (format FIM-AAAA-NNNNNN).");
+    if (!/^FIM-[0-9]{4}-[0-9]{6,9}$/.test(n)) throw new Error("Numéro de suivi invalide (format FIM-AAAA-NNNNNN).");
     const r = await sb
       .from("demandes")
       .select("id,num_suivi,nom,type,objet,statut,statut_paiement")

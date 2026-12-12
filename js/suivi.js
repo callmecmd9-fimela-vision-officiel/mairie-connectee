@@ -45,7 +45,7 @@
   /* Lien depuis le portail : /suivi.html?n=FIM-2026-000123 pré-remplit le numéro (le téléphone reste à saisir). */
   try {
     var pre = new URLSearchParams(location.search).get("n");
-    if (inNum && pre && /^FIM-[0-9]{4}-[0-9]{6}$/i.test(pre.trim())) {
+    if (inNum && pre && /^FIM-[0-9]{4}-[0-9]{6,9}$/i.test(pre.trim())) {
       inNum.value = pre.trim().toUpperCase();
       if (inTel) inTel.focus();
     }
@@ -126,7 +126,7 @@
       digits = tel.replace(/\D/g, "");
     inNum.value = num;
     /* Mêmes contrôles que la RPC : un format invalide ne part pas sur le réseau */
-    if (!/^FIM-[0-9]{4}-[0-9]{6}$/.test(num) || digits.length < 9 || digits.length > 15) return msg("al", NOT_FOUND);
+    if (!/^FIM-[0-9]{4}-[0-9]{6,9}$/.test(num) || digits.length < 9 || digits.length > 15) return msg("al", NOT_FOUND);
     btn.disabled = true;
     msg("mu", "Vérification en cours…");
     sb.rpc("suivi_public", { p_num: num, p_tel: tel }).then(

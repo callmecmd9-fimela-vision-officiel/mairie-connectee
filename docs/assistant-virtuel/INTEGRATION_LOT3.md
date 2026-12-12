@@ -11,7 +11,7 @@ Prérequis : lots 1 et 2 déjà appliqués. Décompresser à la racine du dépô
    - supprimer `ASSISTANT_ADMIN_ROLES` (les rôles sont maintenant dans la table `assistant_admin_roles`)
    - `ALLOWED_ORIGIN` devient OBLIGATOIRE (assistant-admin répond 500 sans lui)
    - `WA_GRAPH_VERSION` : version courante de l'API Graph (défaut du code : v24.0, à vérifier chez Meta)
-   - facultatifs : `ASSISTANT_REF_REGEX` (défaut `^FIM-\d{4}-\d{6}$`), `ASSISTANT_CURRENCY` (défaut `FCFA`)
+   - facultatifs : `ASSISTANT_REF_REGEX` (défaut `^FIM-\d{4}-\d{6,9}$`), `ASSISTANT_CURRENCY` (défaut `FCFA`)
 6. Déployer :
    supabase functions deploy whatsapp-assistant --no-verify-jwt
    supabase functions deploy assistant-admin

@@ -4,7 +4,7 @@
 const enc = new TextEncoder();
 export const MAX_BODY = 4096;
 export const MAX_REPLY = 160; // limite USSD, préfixe CON / END compris
-export const NUM_RE = /^FIM-[0-9]{4}-[0-9]{6}$/;
+export const NUM_RE = /^FIM-[0-9]{4}-[0-9]{6,9}$/;
 export const MAX_SEGMENTS = 6; // « 1*mauvais*mauvais*mauvais*bon » : au-delà, on coupe la session
 
 export const MSG = {
@@ -85,7 +85,7 @@ export function parseRequest(contentType, rawBody) {
    FIM-2026-000123 ; le format complet reste accepté (simulateurs, tests). */
 export function normalizeNum(v) {
   const s = String(v ?? "").replace(/\s+/g, "").toUpperCase();
-  const d = /^([0-9]{4})-?([0-9]{6})$/.exec(s);
+  const d = /^([0-9]{4})-?([0-9]{6,9})$/.exec(s);
   if (d) return `FIM-${d[1]}-${d[2]}`;
   return NUM_RE.test(s) ? s : null;
 }

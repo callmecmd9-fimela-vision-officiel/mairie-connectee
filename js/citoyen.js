@@ -2075,7 +2075,7 @@ const nnum = n => {
 };
 /* Numéro court FIM-AAAA-NNNNNN = ce que voit le citoyen. La clé interne (numero, longue) reste le secret des RPC de suivi :
    un numéro court n'est résolu qu'au profit du propriétaire connecté (demande_numero_par_suivi). */
-const FIM_RE = /^FIM-[0-9]{4}-[0-9]{6}$/;
+const FIM_RE = /^FIM-[0-9]{4}-[0-9]{6,9}$/;
 async function cleInterne(n) {
   if (!FIM_RE.test(n)) return n;
   try {
