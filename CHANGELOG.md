@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-12 — Assistant : liens cliquables
+- Les liens https:// des réponses (carte de la mairie…) sont cliquables, ouverts dans un nouvel onglet (noopener). Texte toujours inséré en nœuds texte, sans HTML.
+
 ## 2026-12-12 — Assistant de chat : fournisseur IA au choix
 - `assistant-chat` utilise Claude (ANTHROPIC_API_KEY) ou, sinon, Cloudflare Workers AI (CF_API_TOKEN + CF_ACCOUNT_ID, quota gratuit). `CHAT_FOURNISSEUR` force le choix. Plafond par commune : 600 messages/jour avec Claude, 100 avec Cloudflare (quota gratuit). Protections inchangées.
 

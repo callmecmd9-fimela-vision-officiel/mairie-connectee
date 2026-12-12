@@ -22,3 +22,4 @@
 .ac-mn{font-size:11.5px;color:var(--mut,#566259);text-align:center;padding:0 12px 10px}
 @media (prefers-reduced-motion:no-preference){.ac-box{animation:ac-in .18s ease-out}@keyframes ac-in{from{opacity:0;transform:translateY(8px)}}}
 @media (max-width:480px){.ac-box{right:8px;width:calc(100vw - 16px)}}
+.ac-m a{color:inherit;text-decoration:underline;font-weight:600}

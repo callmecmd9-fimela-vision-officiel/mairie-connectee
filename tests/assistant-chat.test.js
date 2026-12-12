@@ -80,6 +80,8 @@ const ok = (nom, fn) => Promise.resolve().then(fn).then(() => { n++; console.log
     const js = read("js/assistant-chat.js");
     assert.ok(!/innerHTML|insertAdjacentHTML|document\.write|eval\(|\.style\.|setAttribute\("style"/.test(js));
     assert.match(js, /functions\/v1\/assistant-chat/);
+    assert.match(js, /rel = "noopener noreferrer"/, "liens externes isolés");
+    assert.match(js, /https:\\\/\\\/\[\^\\s<>/, "seuls les liens https sont rendus cliquables");
     assert.ok(!/localStorage|sessionStorage|indexedDB/.test(js), "aucune conversation conservée");
     assert.match(js, /ping: true/);
     const html = read("index.html");

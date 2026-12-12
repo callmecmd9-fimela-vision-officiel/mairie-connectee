@@ -1,7 +1,7 @@
 /* Assistant de chat du portail citoyen (bulle en bas à droite). Additif et isolé : aucune dépendance au reste de l'application,
    toute erreur est absorbée. La bulle n'apparaît que si le serveur confirme que l'assistant est actif pour la commune affichée.
    Aucune question ni réponse n'est conservée : la conversation vit en mémoire et disparaît à la fermeture de la page.
-   CSP : aucun style en ligne, tout passe par css/assistant-chat.css ; texte inséré uniquement par textContent. */
+   CSP : aucun style en ligne, tout passe par css/assistant-chat.css ; texte inséré uniquement par nœuds texte, liens https cliquables (rel noopener). */
 (function () {
   "use strict";
   var URL_FN = "https://aiqegpijisspankpkwfj.supabase.co/functions/v1/assistant-chat";
@@ -45,8 +45,29 @@
     if (txt) e.textContent = txt;
     return e;
   }
+  /* Texte + liens https cliquables : le texte reste inséré par nœuds texte (jamais de HTML) ; seuls les liens https:// deviennent <a>. */
+  function remplir(e, txt) {
+    e.textContent = "";
+    var re = /https:\/\/[^\s<>"')]+/g,
+      i = 0,
+      m;
+    while ((m = re.exec(txt))) {
+      var url = m[0].replace(/[.,;:!?]+$/, "");
+      if (m.index > i) e.appendChild(document.createTextNode(txt.slice(i, m.index)));
+      var a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = url;
+      e.appendChild(a);
+      i = m.index + url.length;
+      re.lastIndex = i;
+    }
+    if (i < txt.length) e.appendChild(document.createTextNode(txt.slice(i)));
+  }
   function bulle(role, txt) {
-    var d = el("div", "ac-m " + role, txt);
+    var d = el("div", "ac-m " + role);
+    if (txt) remplir(d, txt);
     etat.ui.fil.appendChild(d);
     etat.ui.fil.scrollTop = etat.ui.fil.scrollHeight;
     return d;
@@ -89,7 +110,7 @@
     appeler({ commune: etat.slug, messages: etat.histo.slice(-10) })
       .then(function (r) {
         if (r.status === 200 && r.data.reponse) {
-          zone.textContent = r.data.reponse;
+          remplir(zone, r.data.reponse);
           etat.histo.push({ role: "assistant", content: r.data.reponse });
         } else {
           zone.remove();
