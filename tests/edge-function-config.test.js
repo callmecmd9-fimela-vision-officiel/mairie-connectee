@@ -17,6 +17,7 @@ const expected = {
   "paiement-webhook": false,
   ussd: false,
   "signaler-bug": false,
+  "assistant-chat": false,
 };
 
 for (const [slug, verifyJwt] of Object.entries(expected)) {

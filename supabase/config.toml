@@ -36,6 +36,9 @@ verify_jwt = false
 [functions.signaler-bug]
 verify_jwt = false
 
+[functions.assistant-chat]
+verify_jwt = false   # public (citoyen non connecté) : sécurité = origine, limitation de débit par appelant et par commune, commune pilote, rien d'enregistré
+
 [functions.whatsapp-assistant]
 verify_jwt = false   # le webhook Meta n'envoie pas de JWT : la sécurité repose sur la signature HMAC X-Hub-Signature-256
 
