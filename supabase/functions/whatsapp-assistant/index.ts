@@ -15,7 +15,7 @@ const VERIFY_TOKEN = Deno.env.get("WA_VERIFY_TOKEN")!;
 const GRAPH = graphBase();
 const MAX_BODY = 256 * 1024; // un webhook Meta fait quelques Ko : on refuse le reste avant tout calcul
 // ADAPTER : format de référence et devise propres à ton SaaS
-const REF_RE = new RegExp(Deno.env.get("ASSISTANT_REF_REGEX") ?? "^FIM-\\d{4}-\\d{6}$", "i");
+const REF_RE = new RegExp(Deno.env.get("ASSISTANT_REF_REGEX") ?? "^FIM-\\d{4}-\\d{6,9}$", "i");
 const CURRENCY = Deno.env.get("ASSISTANT_CURRENCY") ?? "FCFA";
 const RETOUR = "0";
 const enc = new TextEncoder();

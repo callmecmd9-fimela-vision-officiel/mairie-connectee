@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-12 — Numéro de suivi sans limite (plus de blocage à 999 999)
+- Migration `20261212010000_numero_suivi_sans_depassement.sql` : `private.num_fmt` ; `demandes_set_num_suivi` ne tronque plus (`lpad` coupait 1 000 000 en « 100000 » => doublon => création impossible). Inchangé jusqu'à `FIM-AAAA-999999`, puis `FIM-AAAA-1000000`. `suivi_public` et `assistant_suivi` acceptent 6 à 9 chiffres.
+- Contrôles de format élargis à 6–9 chiffres : `js/citoyen.js`, `js/suivi.js`, `js/guichet.js`, USSD (`lib.mjs`), assistant WhatsApp (`REF_RE`, valeur par défaut).
+- Rendez-vous : le numéro `RDV-<32 hex>` n'est pas un compteur, aucun dépassement possible.
+- Tests : `tests/numero-suivi-depassement.test.js`.
+
 ## 2026-12-11 — Sécurité : journaux immuables et finances (revue « 5 erreurs de sécurité »)
 - Migration `20261211200000_securite_audit_immuable_et_finances.sql` (additive) : plus d'écriture directe dans `audit_log`, `journal_audit`, `platform_audit` depuis l'API ; ces journaux et `paiements_validations` deviennent en ajout seul (UPDATE, TRUNCATE et DELETE direct refusés ; la suppression en cascade reste permise).
 - `valider_paiement_especes` et `encaisser_especes` : limitation de débit par utilisateur (20 et 30 par minute). Séparation des tâches en OPTION par commune (`parametres_systeme.cle = 'separation_taches_paiements'`, valeur `true`) : on ne valide pas un paiement espèces enregistré par soi-même. Désactivée par défaut.

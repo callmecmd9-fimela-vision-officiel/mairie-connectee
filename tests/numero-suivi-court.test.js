@@ -49,7 +49,7 @@ ok('Front citoyen : le numéro court est affiché au dépôt, dans les listes et
 });
 
 ok('Front citoyen : la clé interne (longue) reste celle des appels RPC ; un numéro court est résolu avant', () => {
-  assert.match(cit, /const FIM_RE = \/\^FIM-\[0-9\]\{4\}-\[0-9\]\{6\}\$\/;/);
+  assert.match(cit, /const FIM_RE = \/\^FIM-\[0-9\]\{4\}-\[0-9\]\{6,9\}\$\/;/);
   assert.match(cit, /demande_numero_par_suivi/);
   assert.match(cit, /const n = await cleInterne\(saisi\);/);
   assert.match(cit, /p_numero: n \}\)\)\.data : null/);
@@ -67,7 +67,7 @@ ok('Front mairie : écrans finances, notifications WhatsApp et état civil montr
 ok('Suivi sans compte (voulu) : numéro court sans session -> /suivi.html (numéro + téléphone), jamais d\'accès par le numéro court seul', () => {
   assert.match(cit, /if \(!n && FIM_RE\.test\(saisi\) && !S\.user\)/);
   assert.match(cit, /location\.href = "\/suivi\.html\?n=" \+ encodeURIComponent\(saisi\)/);
-  assert.match(read('js/suivi.js'), /\^FIM-\[0-9\]\{4\}-\[0-9\]\{6\}\$/i);
+  assert.match(read('js/suivi.js'), /\^FIM-\[0-9\]\{4\}-\[0-9\]\{6,9\}\$/i);
 });
 
 ok('SQL revoke triggers private : idempotent, ne cible que les fonctions de trigger', () => {

@@ -31,7 +31,8 @@ const fn = path.join(root, "supabase", "functions", "ussd");
   assert.deepEqual(lib.route("2*1"), { kind: "end", msg: lib.MSG.choixInvalide }, "2 n'a pas de sous-menu");
   assert.equal(lib.route("1*' or 1=1 --").kind, "con", "injection : simple saisie invalide");
   assert.equal(lib.normalizeNum("FIM-2026-00012"), null, "5 chiffres : refusé");
-  assert.equal(lib.normalizeNum("20260001234"), null, "11 chiffres : refusé");
+  assert.equal(lib.normalizeNum("20260001234"), "FIM-2026-0001234", "11 chiffres (7 après l'année) : accepté, le compteur peut dépasser 999999");
+  assert.equal(lib.normalizeNum("202600012345678901"), null, "18 chiffres : refusé");
 
   // --- Requête de la passerelle
   const form = new URLSearchParams({ sessionId: "ATUid_1", serviceCode: "*123#", phoneNumber: "+221 77 123 45 67", text: "1*2026000123" }).toString();
