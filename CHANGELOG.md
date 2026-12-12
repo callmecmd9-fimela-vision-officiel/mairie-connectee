@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-12 — Interface citoyen : plus de mode sombre
+- Bouton clair/sombre et feuille `css/citoyen-dark.css` retirés des pages citoyen (`index.html`, `suivi.html`) ; le portail reste toujours en clair. Les espaces mairie et SaaS gardent leur bouton.
+- La bulle de l'assistant descend en bas à droite (plus de bouton thème à éviter).
+
 ## 2026-12-12 — Toutes les numérotations sans troncature
 - Migration `20261212020000_numeros_sans_troncature.sql` : 13 fonctions (quittances, avis de taxe, régie, factures SaaS, actes, courriers, documents, dossiers, sessions, instructions, projets) passent par `private.num_fmt` au lieu de `lpad` (qui coupait le nombre au-delà de sa largeur et créait des doublons). Format inchangé sous la limite.
 - Webhook de paiement : la référence de taxe `PAY-TAXE-AAAA-NNNNNN` accepte 6 à 9 chiffres (`lib.mjs`), pour suivre `private.num_fmt`.
