@@ -3,7 +3,7 @@
 
 const enc = new TextEncoder();
 export const MAX_BODY = 65536;
-export const REF_RE = /^PAY-TAXE-[0-9]{4}-[0-9]{6}$/;
+export const REF_RE = /^PAY-TAXE-[0-9]{4}-[0-9]{6,9}$/;
 export const TX_RE = /^[A-Za-z0-9._:-]{3,100}$/;
 
 const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");

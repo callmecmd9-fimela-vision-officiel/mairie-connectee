@@ -2,6 +2,7 @@
 
 ## 2026-12-12 — Toutes les numérotations sans troncature
 - Migration `20261212020000_numeros_sans_troncature.sql` : 13 fonctions (quittances, avis de taxe, régie, factures SaaS, actes, courriers, documents, dossiers, sessions, instructions, projets) passent par `private.num_fmt` au lieu de `lpad` (qui coupait le nombre au-delà de sa largeur et créait des doublons). Format inchangé sous la limite.
+- Webhook de paiement : la référence de taxe `PAY-TAXE-AAAA-NNNNNN` accepte 6 à 9 chiffres (`lib.mjs`), pour suivre `private.num_fmt`.
 - Test : `tests/numeros-sans-troncature.test.js`.
 
 ## 2026-12-12 — Numéro de suivi sans limite (plus de blocage à 999 999)
