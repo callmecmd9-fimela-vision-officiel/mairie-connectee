@@ -60,6 +60,16 @@ const ok = (nom, fn) => Promise.resolve().then(fn).then(() => { n++; console.log
     assert.ok(!/\.insert\(|\.upsert\(|\.update\(|\.delete\(/.test(src));
     assert.ok(!/console\.(log|error)\([^)]*(messages|reponse|corps)/.test(src));
   });
+  await ok("fournisseur IA : Claude ou Cloudflare Workers AI (gratuit), plafond de messages réduit pour le quota gratuit", () => {
+    const src = read("supabase/functions/assistant-chat/index.ts");
+    assert.match(src, /ANTHROPIC_API_KEY/);
+    assert.match(src, /CF_API_TOKEN/);
+    assert.match(src, /CF_ACCOUNT_ID/);
+    assert.match(src, /api\.cloudflare\.com\/client\/v4\/accounts/);
+    assert.match(src, /LIMITE_COMMUNE = \{ anthropic: 600, cloudflare: 100 \}/);
+    assert.match(src, /CHAT_FOURNISSEUR/);
+    assert.ok(!/console\.(log|error)\([^)]*(CF_API_TOKEN|ANTHROPIC_API_KEY)/.test(src), "aucune clé dans les journaux");
+  });
   await ok("migration : fonction réservée à service_role, clé préfixée, délégation à private.limiter", () => {
     const m = read("supabase/migrations/20261211190000_assistant_chat_limiter.sql");
     assert.match(m, /revoke all on function public\.assistant_chat_limiter[^;]*from public, anon, authenticated/);

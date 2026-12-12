@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-12 — Assistant de chat : fournisseur IA au choix
+- `assistant-chat` utilise Claude (ANTHROPIC_API_KEY) ou, sinon, Cloudflare Workers AI (CF_API_TOKEN + CF_ACCOUNT_ID, quota gratuit). `CHAT_FOURNISSEUR` force le choix. Plafond par commune : 600 messages/jour avec Claude, 100 avec Cloudflare (quota gratuit). Protections inchangées.
+
 ## 2026-12-12 — Interface citoyen : plus de mode sombre
 - Bouton clair/sombre et feuille `css/citoyen-dark.css` retirés des pages citoyen (`index.html`, `suivi.html`) ; le portail reste toujours en clair. Les espaces mairie et SaaS gardent leur bouton.
 - La bulle de l'assistant descend en bas à droite (plus de bouton thème à éviter).

@@ -2,14 +2,26 @@
 // Protections : origine du portail, corps ≤ 8 Ko, commune pilote uniquement (CHAT_COMMUNES), limitation par appelant ET par commune
 // (public.assistant_chat_limiter, fail-closed), instructions construites côté serveur depuis les données PUBLIQUES de la commune,
 // aucune donnée de citoyen lue, rien n'est enregistré (ni question ni réponse). Journaux : état technique uniquement.
-// Secrets : ANTHROPIC_API_KEY (obligatoire), ANTHROPIC_MODEL (facultatif), CHAT_COMMUNES (facultatif, « fimela » par défaut), ALLOWED_ORIGIN.
+// Fournisseur IA (au choix, selon les secrets présents) : Claude si ANTHROPIC_API_KEY (ANTHROPIC_MODEL facultatif), sinon Cloudflare Workers AI
+// (gratuit dans la limite du quota) si CF_API_TOKEN et CF_ACCOUNT_ID (CF_MODEL facultatif). CHAT_FOURNISSEUR = "anthropic" | "cloudflare" force le choix.
+// Autres secrets : CHAT_COMMUNES (facultatif, « fimela » par défaut), ALLOWED_ORIGIN.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { MAX_BODY, communesActives, construireSysteme, lireRequete } from "./lib.mjs";
 
 const PORTAIL = "https://mairie-connectee.callmecmd9-916.workers.dev";
 const ORIGINES = [PORTAIL, Deno.env.get("ALLOWED_ORIGIN") ?? ""].filter(Boolean);
 const LIMITE_APPELANT = 20; // messages par 10 minutes et par appelant
-const LIMITE_COMMUNE = 600; // messages par jour et par commune (plafond de coût)
+const LIMITE_COMMUNE = { anthropic: 600, cloudflare: 100 }; // messages par jour et par commune (plafond de coût ; 100 = quota gratuit Cloudflare)
+
+type Fournisseur = "anthropic" | "cloudflare";
+function choisirFournisseur(): Fournisseur | null {
+  const cle = !!Deno.env.get("ANTHROPIC_API_KEY");
+  const cf = !!Deno.env.get("CF_API_TOKEN") && !!Deno.env.get("CF_ACCOUNT_ID");
+  const force = Deno.env.get("CHAT_FOURNISSEUR");
+  if (force === "anthropic") return cle ? "anthropic" : null;
+  if (force === "cloudflare") return cf ? "cloudflare" : null;
+  return cle ? "anthropic" : cf ? "cloudflare" : null;
+}
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") ?? "";
@@ -34,8 +46,8 @@ Deno.serve(async (req: Request) => {
     const q = lireRequete(corps);
     if (!q.ok) return j({ error: q.error }, q.status);
 
-    const cle = Deno.env.get("ANTHROPIC_API_KEY");
-    const actif = !!cle && communesActives(Deno.env.get("CHAT_COMMUNES")).includes(q.commune);
+    const fournisseur = choisirFournisseur();
+    const actif = !!fournisseur && communesActives(Deno.env.get("CHAT_COMMUNES")).includes(q.commune);
     if (q.ping) return j({ actif });
     if (!actif) return j({ error: "Assistant indisponible" }, 403);
 
@@ -54,7 +66,7 @@ Deno.serve(async (req: Request) => {
     const jour = new Date().toISOString().slice(0, 10);
     for (const [cleLimite, max, fenetre] of [
       ["assistant-chat:ip:" + empreinte, LIMITE_APPELANT, "10 minutes"],
-      ["assistant-chat:commune:" + q.commune + ":" + jour, LIMITE_COMMUNE, "1 day"],
+      ["assistant-chat:commune:" + q.commune + ":" + jour, LIMITE_COMMUNE[fournisseur!], "1 day"],
     ] as const) {
       const r = await admin.rpc("assistant_chat_limiter", { p_cle: cleLimite, p_max: max, p_fenetre: fenetre });
       if (r.error) {
@@ -79,23 +91,40 @@ Deno.serve(async (req: Request) => {
       tarifs: tar.data ?? [],
     });
 
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": cle!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({
-        model: Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5",
-        max_tokens: 500,
-        system: systeme,
-        messages: q.messages,
-      }),
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!r.ok) {
-      console.error("assistant-chat : fournisseur IA HTTP " + r.status);
-      return j({ error: "Assistant indisponible" }, 502);
+    let reponse = "";
+    if (fournisseur === "anthropic") {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({
+          model: Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5",
+          max_tokens: 500,
+          system: systeme,
+          messages: q.messages,
+        }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!r.ok) {
+        console.error("assistant-chat : fournisseur IA HTTP " + r.status);
+        return j({ error: "Assistant indisponible" }, 502);
+      }
+      const d = await r.json();
+      reponse = (d.content ?? []).map((x: { text?: string }) => x.text ?? "").join("").trim().slice(0, 2000);
+    } else {
+      const modele = Deno.env.get("CF_MODEL") ?? "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${Deno.env.get("CF_ACCOUNT_ID")}/ai/run/${modele}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${Deno.env.get("CF_API_TOKEN")}`, "content-type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "system", content: systeme }, ...q.messages], max_tokens: 500 }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!r.ok) {
+        console.error("assistant-chat : fournisseur IA HTTP " + r.status);
+        return j({ error: "Assistant indisponible" }, 502);
+      }
+      const d = await r.json();
+      reponse = String(d?.result?.response ?? "").trim().slice(0, 2000);
     }
-    const d = await r.json();
-    const reponse = (d.content ?? []).map((x: { text?: string }) => x.text ?? "").join("").trim().slice(0, 2000);
     if (!reponse) return j({ error: "Réponse vide, réessayez." }, 502);
     return j({ reponse });
   } catch (_e) {
