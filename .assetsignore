@@ -35,6 +35,7 @@ CODEOWNERS
 !/quittance.html
 !/suivi.html
 !/status.html
+!/sunutaxe.html
 !/sw.js
 !/_headers
 !/manifest-*.webmanifest
