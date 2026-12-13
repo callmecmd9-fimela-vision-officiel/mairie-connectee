@@ -43,7 +43,8 @@ assert.ok(!/style=/.test(html + js), "CSP : pas de style en ligne");
 assert.match(js, /storageKey: "mc-cab"/);
 assert.ok(!/(commission|pourcentage)/i.test(js + html), "jamais de % sur les taxes");
 console.log("OK   sunutaxe");
-const on = R("js/sunutaxe-onglet.js"), mh = R("mairie.html");
+const on = R("js/sunutaxe-onglet.js"),
+  mh = R("mairie.html");
 assert.match(on, /rpc\("module_actif"/, "entrée de menu : seulement si le module est activé");
 assert.match(on, /RP\.sunutaxe = on \? ROLES : \[\]/);
 assert.ok(!/innerHTML/.test(on));
@@ -53,3 +54,10 @@ assert.match(js, /vueCarte/);
 assert.match(html, /\/js\/leaflet\.js/);
 assert.ok(!/innerHTML/.test(js), "carte : aucun HTML brut");
 console.log("OK   sunutaxe-carte");
+assert.match(js, /vueRelances/);
+assert.match(js, /injection de formule/, "export CSV : neutralisation des formules");
+assert.ok(
+  !/functions\.invoke|fetch\(|\.rpc\(/.test(js.slice(js.indexOf("function messageRelance"), js.indexOf("Carte des commerces"))),
+  "relances manuelles : aucun envoi automatique"
+);
+console.log("OK   sunutaxe-relances");

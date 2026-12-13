@@ -94,6 +94,7 @@
       ["resume", "Résumé"],
       ["encaisser", "À encaisser"],
       ["commerces", "Commerces"],
+      ["relances", "Relances"],
       ["carte", "Carte"],
       ["recus", "Reçus"]
     ];
@@ -378,6 +379,129 @@
       });
   }
 
+  /* Relances manuelles : liste des impayés (du plus ancien au plus récent), message prêt à copier, export CSV. Aucun envoi automatique. */
+  function messageRelance(e) {
+    var c = e.st_commerces || {},
+      t = e.taxes_locales || {};
+    return (
+      "Bonjour" +
+      (c.exploitant ? " " + c.exploitant : "") +
+      ", la mairie de " +
+      (ctx.commune || "votre commune").replace(/^Commune de /i, "") +
+      " vous rappelle que la taxe « " +
+      (t.libelle || "taxe locale") +
+      " » de " +
+      e.periode +
+      " (" +
+      fcfa(e.montant) +
+      ") pour " +
+      (c.nom || "votre commerce") +
+      " reste à régler. Merci de passer à la mairie ou de contacter l’agent de collecte. Si vous avez déjà payé, ignorez ce message."
+    );
+  }
+  function copier(texte, bouton) {
+    var ok = function () {
+      bouton.textContent = "Copié ✓";
+    };
+    var secours = function () {
+      var t = h("textarea", { "aria-label": "Message à copier" });
+      t.value = texte;
+      bouton.parentNode.appendChild(t);
+      t.select();
+      try {
+        document.execCommand("copy");
+        ok();
+      } catch (x) {
+        /* sélection manuelle */
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(ok, secours);
+    else secours();
+  }
+  function csvCell(v) {
+    var s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; /* neutralise l’injection de formule (tableur) */
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function vueRelances(z) {
+    sb.from("st_echeances")
+      .select("id,periode,montant,created_at,st_commerces(nom,exploitant,telephone,adresse),taxes_locales(libelle)")
+      .eq("statut", "due")
+      .order("created_at")
+      .limit(1000)
+      .then(function (r) {
+        if (r.error) return aff(z, "ko", erreur(r.error));
+        var d = r.data || [],
+          tot = d.reduce(function (s, e) {
+            return s + Number(e.montant);
+          }, 0),
+          now = Date.now();
+        if (!d.length) return z.appendChild(h("p", { class: "mut", text: "Aucun impayé." }));
+        z.appendChild(
+          h("p", {
+            class: "mut",
+            text: d.length + " impayé(s) · " + fcfa(tot) + ". Les messages sont à envoyer vous-même (WhatsApp, SMS, appel)."
+          })
+        );
+        z.appendChild(
+          h("button", {
+            class: "sec",
+            text: "Exporter en CSV",
+            on: {
+              click: function () {
+                var lignes = [["Commerce", "Exploitant", "Téléphone", "Taxe", "Période", "Montant", "Jours de retard"]];
+                d.forEach(function (e) {
+                  var c = e.st_commerces || {};
+                  lignes.push([
+                    c.nom,
+                    c.exploitant,
+                    c.telephone,
+                    (e.taxes_locales || {}).libelle,
+                    e.periode,
+                    e.montant,
+                    Math.floor((now - new Date(e.created_at)) / 864e5)
+                  ]);
+                });
+                var blob = new Blob(
+                  [
+                    "\ufeff" +
+                      lignes
+                        .map(function (l) {
+                          return l.map(csvCell).join(";");
+                        })
+                        .join("\r\n")
+                  ],
+                  { type: "text/csv;charset=utf-8" }
+                );
+                var a = h("a", { href: URL.createObjectURL(blob), download: "impayes-sunutaxe.csv" });
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+              }
+            }
+          })
+        );
+        d.forEach(function (e) {
+          var c = e.st_commerces || {},
+            jours = Math.floor((now - new Date(e.created_at)) / 864e5),
+            msgTxt = messageRelance(e);
+          var ligne = h("div", { class: "row" }, [
+            h("div", {}, [
+              h("b", { text: c.nom || "Commerce" }),
+              h("div", { class: "mut", text: [c.exploitant, c.telephone, e.periode, jours + " j"].filter(Boolean).join(" · ") })
+            ]),
+            h("b", { text: fcfa(e.montant) })
+          ]);
+          var b = h("button", { class: "sm", text: "Copier le message" });
+          b.addEventListener("click", function () {
+            copier(msgTxt, b);
+          });
+          ligne.appendChild(b);
+          z.appendChild(ligne);
+        });
+      });
+  }
+
   /* Carte des commerces géolocalisés : rouge = au moins une échéance due, vert = à jour, gris = aucune échéance. Fond satellite (CSP : server.arcgisonline.com). */
   function vueCarte(z) {
     Promise.all([
@@ -556,7 +680,14 @@
   }
 
   function rendre() {
-    var vues = { resume: vueResume, encaisser: vueEncaisser, commerces: vueCommerces, carte: vueCarte, recus: vueRecus };
+    var vues = {
+      resume: vueResume,
+      encaisser: vueEncaisser,
+      commerces: vueCommerces,
+      relances: vueRelances,
+      carte: vueCarte,
+      recus: vueRecus
+    };
     carcasse(vues[ctx.tab]);
   }
 
@@ -566,11 +697,24 @@
     sb.auth.getSession().then(function (s) {
       var u = s.data && s.data.session && s.data.session.user;
       if (!u) return msg("ko", "Connectez-vous d’abord à l’espace mairie (mairie.html), puis revenez ici.");
-      Promise.all([sb.rpc("module_actif", { p_code: "sunutaxe" }), sb.from("profiles").select("role").eq("id", u.id).maybeSingle()]).then(
+      Promise.all([
+        sb.rpc("module_actif", { p_code: "sunutaxe" }),
+        sb.from("profiles").select("role,commune_id").eq("id", u.id).maybeSingle()
+      ]).then(
         function (a) {
           if (!a[0].data) return msg("ko", "Le module SunuTaxe n’est pas activé pour votre commune. Contactez l’équipe Mairie Connectée.");
           ctx.role = (a[1].data && a[1].data.role) || "";
-          rendre();
+          var cid = a[1].data && a[1].data.commune_id;
+          (cid ? sb.from("communes").select("nom").eq("id", cid).maybeSingle() : Promise.resolve({})).then(
+            function (c) {
+              ctx.commune = (c && c.data && c.data.nom) || "la mairie";
+              rendre();
+            },
+            function () {
+              ctx.commune = "la mairie";
+              rendre();
+            }
+          );
         },
         function () {
           msg("ko", "Chargement impossible. Réessayez.");

@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-13 — SunuTaxe : relances manuelles
+- Onglet « Relances » : impayés triés du plus ancien, message prêt à copier, export CSV (formules neutralisées). Aucun envoi automatique, aucune migration.
+
 ## 2026-12-13 — SunuTaxe phase 2 : carte des commerces
 - Onglet « Carte » de `/sunutaxe.html` : commerces géolocalisés (rouge impayé, vert à jour, gris sans échéance), fond satellite. Aucune migration.
 
