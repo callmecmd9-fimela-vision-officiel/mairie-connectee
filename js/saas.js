@@ -197,6 +197,14 @@ async function loadAll() {
     sb.from("paiements").select("facture_id,montant").limit(3000)
   ]);
   try {
+    S.mo = {};
+    ((await rpc("saas_modules_liste")) || []).forEach(m => {
+      if (m.actif) S.mo[m.commune_id + ":" + m.code] = true;
+    });
+  } catch (e) {
+    S.mo = {};
+  }
+  try {
     S.am = await rpc("saas_admins_mairie");
   } catch (e) {
     S.am = [];
@@ -603,7 +611,7 @@ const V = {
               const ex = x.statut == "essai" && x.fin_essai && x.fin_essai < new Date().toISOString().slice(0, 10);
               return rw(
                 `<b>${esc(x.nom)}</b><div class="sub">${x.plan ? esc(x.plan) + " · " + fmt(x.mensuel) + " FCFA/mois" : "Aucun abonnement"} · échéance ${fd(x.echeance)}${x.fin_essai ? " · essai jusqu’au " + fd(x.fin_essai) : ""}</div>${(x.options || []).length ? `<div class="sub">Options : ${x.options.map(o => esc(o.nom) + " (" + fmt(o.prix) + ")").join(", ")}</div>` : ""}`,
-                `<div class="ra">${x.statut ? tg(ex ? "Essai expiré" : AB[x.statut], ex || x.statut == "impaye" || x.statut == "suspendu" || x.statut == "resilie" ? "rd" : x.statut == "essai" ? "or" : "ok") : ""}<div class="sa-ac">${tg(x.plan ? "Modifier" : "Créer", "", "eab", `data-id="${x.id}"`)}${x.plan ? tg("Facturer", "or", "fact", `data-id="${x.id}"`) : ""}</div></div>`
+                `<div class="ra">${x.statut ? tg(ex ? "Essai expiré" : AB[x.statut], ex || x.statut == "impaye" || x.statut == "suspendu" || x.statut == "resilie" ? "rd" : x.statut == "essai" ? "or" : "ok") : ""}<div class="sa-ac">${tg(x.plan ? "Modifier" : "Créer", "", "eab", `data-id="${x.id}"`)}${tg("SunuTaxe : " + (S.mo && S.mo[x.id + ":sunutaxe"] ? "activé" : "désactivé"), S.mo && S.mo[x.id + ":sunutaxe"] ? "ok" : "", "mod", `data-id="${x.id}"`)}${x.plan ? tg("Facturer", "or", "fact", `data-id="${x.id}"`) : ""}</div></div>`
               );
             })
             .join("") || em("Aucune mairie.")
@@ -978,6 +986,14 @@ const A = {
     S.ea = null;
     await loadAll();
     S.ok = "Abonnement enregistré.";
+  },
+  async mod(t) {
+    const x = S.ab.find(y => y.id == t.dataset.id),
+      on = !(S.mo && S.mo[x.id + ":sunutaxe"]);
+    if (!confirm((on ? "Activer" : "Désactiver") + " SunuTaxe pour " + x.nom + " ?")) return;
+    await rpc("saas_module_set", { p_commune: x.id, p_code: "sunutaxe", p_actif: on });
+    await loadAll();
+    S.ok = "SunuTaxe " + (on ? "activé" : "désactivé") + " pour " + x.nom + ". Pensez à l’option facturée dans l’abonnement.";
   },
   async fact(t) {
     const x = S.ab.find(y => y.id == t.dataset.id),
