@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-13 — SunuTaxe phase 2 : carte des commerces
+- Onglet « Carte » de `/sunutaxe.html` : commerces géolocalisés (rouge impayé, vert à jour, gris sans échéance), fond satellite. Aucune migration.
+
 ## 2026-12-13 — Entrée « SunuTaxe » dans le menu mairie
 - `js/sunutaxe-onglet.js` : lien vers la console SunuTaxe, visible seulement si le module est activé pour la commune et selon le rôle (maire, finances, comptable, agent ; adjoint et admin mairie dans leur navigation).
 
