@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-13 — Entrée « SunuTaxe » dans le menu mairie
+- `js/sunutaxe-onglet.js` : lien vers la console SunuTaxe, visible seulement si le module est activé pour la commune et selon le rôle (maire, finances, comptable, agent ; adjoint et admin mairie dans leur navigation).
+
 ## 2026-12-13 — SunuTaxe activable depuis l'espace SaaS
 - Onglet Abonnements : bouton « SunuTaxe : activé/désactivé » par commune (confirmation, compte plateforme + MFA). Migration `20261213200000_saas_modules_liste.sql` (lecture seule).
 
