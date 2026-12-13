@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-13 — SunuTaxe activable depuis l'espace SaaS
+- Onglet Abonnements : bouton « SunuTaxe : activé/désactivé » par commune (confirmation, compte plateforme + MFA). Migration `20261213200000_saas_modules_liste.sql` (lecture seule).
+
 ## 2026-12-13 — Module optionnel SunuTaxe (collecte terrain des taxes sur commerces)
 - Option payante à forfait fixe (jamais de % sur les taxes), activée par commune par l'équipe plateforme (`saas_module_set`, MFA). Sans activation : rien n'est visible ni accessible.
 - Migration `20261213100000_module_sunutaxe.sql` (additive) : `commune_modules`, `st_commerces`, `st_echeances`, `st_recus`, RPC `st_*` ; réutilise rôles, taxes locales, régisseurs, numérotation `private.regie_num`, journal de régie, limiteur.
