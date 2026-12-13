@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-13 — Module optionnel SunuTaxe (collecte terrain des taxes sur commerces)
+- Option payante à forfait fixe (jamais de % sur les taxes), activée par commune par l'équipe plateforme (`saas_module_set`, MFA). Sans activation : rien n'est visible ni accessible.
+- Migration `20261213100000_module_sunutaxe.sql` (additive) : `commune_modules`, `st_commerces`, `st_echeances`, `st_recus`, RPC `st_*` ; réutilise rôles, taxes locales, régisseurs, numérotation `private.regie_num`, journal de régie, limiteur.
+- Règles : espèces réservées au régisseur nommé (plafond), sinon n° de quittance du Trésor ; encaissement idempotent ; annulation demandée par l'agent et validée par une autre personne ; versement par un autre que l'encaisseur ; reçus non modifiables ni supprimables.
+- Page `/sunutaxe.html` (console terrain + vérification publique `?v=code`, QR). Test : `tests/sunutaxe.test.js`. Doc : `docs/SUNUTAXE.md`.
+
 ## 2026-12-12 — Assistant : liens cliquables
 - Les liens https:// des réponses (carte de la mairie…) sont cliquables, ouverts dans un nouvel onglet (noopener). Texte toujours inséré en nœuds texte, sans HTML.
 
