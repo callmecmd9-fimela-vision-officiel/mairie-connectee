@@ -94,6 +94,7 @@
       ["resume", "Résumé"],
       ["encaisser", "À encaisser"],
       ["commerces", "Commerces"],
+      ["carte", "Carte"],
       ["recus", "Reçus"]
     ];
     return h(
@@ -377,6 +378,59 @@
       });
   }
 
+  /* Carte des commerces géolocalisés : rouge = au moins une échéance due, vert = à jour, gris = aucune échéance. Fond satellite (CSP : server.arcgisonline.com). */
+  function vueCarte(z) {
+    Promise.all([
+      sb
+        .from("st_commerces")
+        .select("id,nom,exploitant,adresse,latitude,longitude")
+        .eq("statut", "actif")
+        .not("latitude", "is", null)
+        .limit(1000),
+      sb.from("st_echeances").select("commerce_id,statut,montant").limit(5000)
+    ]).then(function (a) {
+      if (a[0].error) return aff(z, "ko", erreur(a[0].error));
+      var pts = a[0].data || [],
+        du = {},
+        tous = {};
+      ((a[1] && a[1].data) || []).forEach(function (e) {
+        tous[e.commerce_id] = true;
+        if (e.statut === "due") du[e.commerce_id] = (du[e.commerce_id] || 0) + Number(e.montant);
+      });
+      if (!pts.length || !window.L)
+        return z.appendChild(
+          h("p", {
+            class: "mut",
+            text: pts.length ? "Carte indisponible." : "Aucun commerce géolocalisé : relevez la position à l’enregistrement."
+          })
+        );
+      z.appendChild(
+        h("p", { class: "mut", text: "Rouge : impayé · Vert : à jour · Gris : aucune échéance. " + pts.length + " commerce(s)." })
+      );
+      var box = h("div", { class: "carte", role: "img", "aria-label": "Carte des commerces" });
+      z.appendChild(box);
+      var map = window.L.map(box),
+        lg = [];
+      window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Esri"
+      }).addTo(map);
+      pts.forEach(function (c) {
+        var col = du[c.id] ? "#B91C1C" : tous[c.id] ? "#166534" : "#6B7280";
+        var pop = h("div", {}, [
+          h("b", { text: c.nom }),
+          h("div", { text: [c.exploitant, c.adresse].filter(Boolean).join(" · ") }),
+          h("div", { text: du[c.id] ? "Impayé : " + fcfa(du[c.id]) : "À jour" })
+        ]);
+        window.L.circleMarker([c.latitude, c.longitude], { radius: 9, color: "#fff", weight: 2, fillColor: col, fillOpacity: 0.95 })
+          .bindPopup(pop)
+          .addTo(map);
+        lg.push([c.latitude, c.longitude]);
+      });
+      map.fitBounds(lg, { padding: [30, 30], maxZoom: 17 });
+    });
+  }
+
   function vueRecus(z) {
     sb.from("st_recus")
       .select("id,numero,montant,mode,statut,verse_le,agent_id,created_at,annul_motif")
@@ -502,7 +556,7 @@
   }
 
   function rendre() {
-    var vues = { resume: vueResume, encaisser: vueEncaisser, commerces: vueCommerces, recus: vueRecus };
+    var vues = { resume: vueResume, encaisser: vueEncaisser, commerces: vueCommerces, carte: vueCarte, recus: vueRecus };
     carcasse(vues[ctx.tab]);
   }
 

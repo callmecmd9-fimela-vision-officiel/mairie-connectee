@@ -49,3 +49,7 @@ assert.match(on, /RP\.sunutaxe = on \? ROLES : \[\]/);
 assert.ok(!/innerHTML/.test(on));
 assert.ok(mh.indexOf("sunutaxe-onglet.js") > mh.indexOf("assistant-onglet.js"), "chargé après assistant-onglet");
 console.log("OK   sunutaxe-onglet");
+assert.match(js, /vueCarte/);
+assert.match(html, /\/js\/leaflet\.js/);
+assert.ok(!/innerHTML/.test(js), "carte : aucun HTML brut");
+console.log("OK   sunutaxe-carte");
