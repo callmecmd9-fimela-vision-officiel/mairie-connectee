@@ -184,3 +184,4 @@ Historique réaligné en lecture/écriture sur supabase_migrations uniquement (a
 
 - `20261215090000_signalements_naissances_deces.sql` : appliquée en production le 2026-12-14 (migration `signalements_naissances_deces`).
 - `20261215100000_signalements_ec_multicommune_statut.sql` : **proposée, en attente de « applique »** : unicité des relais par (commune, téléphone) au lieu de globale, connexion mobile par numéro + code, refus des signalements pour les communes suspendues ou résiliées. Testée en transaction annulée.
+- `20261215110000_signalements_ec_durcissement.sql` : **proposée, en attente de « applique »** (à appliquer après la précédente) : « Ajouter le relais » réactive un relais désactivé de la même commune avec un nouveau code, et connexion mobile à temps de réponse constant (plus de déduction des numéros enregistrés). Testée en transaction annulée.
