@@ -182,4 +182,5 @@ Historique réaligné en lecture/écriture sur supabase_migrations uniquement (a
 | 20261214100000_messagerie_interne.sql | (non appliquée) | **proposée le 2026-12-14, en attente de « applique »** : colonnes `groupe_id`/`groupe_libelle` sur `messages`, RPC `messagerie_annuaire` et `messagerie_envoyer`, politique d'insertion resserrée, notification adaptée. Testée en transaction annulée. |
 | 20261214200000_visite_guidee.sql | (non appliquée) | **proposée le 2026-12-14, en attente de « applique »** : table `visite_guidee` (lecture de sa propre ligne) et RPC `visite_guidee_marquer`, pour la visite guidée de première connexion. |
 
-- `20261215090000_signalements_naissances_deces.sql` : en attente d’application.
+- `20261215090000_signalements_naissances_deces.sql` : appliquée en production le 2026-12-14 (migration `signalements_naissances_deces`).
+- `20261215100000_signalements_ec_multicommune_statut.sql` : **proposée, en attente de « applique »** : unicité des relais par (commune, téléphone) au lieu de globale, connexion mobile par numéro + code, refus des signalements pour les communes suspendues ou résiliées. Testée en transaction annulée.
