@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Signaler une naissance ou un décès</title><link rel="stylesheet" href="/css/signaler.css?v=4d61495b66"></head>
+<body><main><h1>Naissance ou décès</h1>
+<p>Réservé aux chefs de village et délégués de quartier. Ce signalement <b>ne remplace pas la déclaration</b> à l’état civil : la famille doit déclarer dans le délai d’un mois.</p>
+<form id="f">
+<label>Votre téléphone<input id="tel" type="tel" required autocomplete="tel"></label>
+<label>Votre code<input id="code" type="password" inputmode="numeric" maxlength="8" required></label>
+<label>Événement<select id="type"><option value="naissance">Naissance</option><option value="deces">Décès</option></select></label>
+<label>Date<input id="date_fait" type="date" required></label>
+<label>Lieu<input id="lieu" maxlength="160" required></label>
+<label>Nom de l’enfant ou du défunt (si connu)<input id="personne" maxlength="160"></label>
+<label>Sexe<select id="sexe"><option value="">Non précisé</option><option value="M">Masculin</option><option value="F">Féminin</option></select></label>
+<label>Parent ou proche à contacter<input id="contact_nom" maxlength="160" required></label>
+<label>Son téléphone<input id="contact_tel" type="tel" maxlength="20"></label>
+<button>Envoyer au centre d’état civil</button><p id="msg" role="status"></p></form>
+<p><small>Données transmises à la seule mairie pour l’état civil (loi n° 2008-12).</small></p></main>
+<script src="/js/supabase.js?v=8596965fe9"></script><script src="/js/signaler.js?v=bbaf45c434"></script></body></html>

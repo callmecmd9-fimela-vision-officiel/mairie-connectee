@@ -181,3 +181,5 @@ Historique réaligné en lecture/écriture sur supabase_migrations uniquement (a
 | 20261213300000_marches_conformite.sql | (non appliquée) | **proposée le 2026-12-14, en attente de « applique »** : `marches_plan_publication`, `marches_plan_publication_set`, `marches_controle_conformite` (arrêté 7119). Testée en transaction annulée. |
 | 20261214100000_messagerie_interne.sql | (non appliquée) | **proposée le 2026-12-14, en attente de « applique »** : colonnes `groupe_id`/`groupe_libelle` sur `messages`, RPC `messagerie_annuaire` et `messagerie_envoyer`, politique d'insertion resserrée, notification adaptée. Testée en transaction annulée. |
 | 20261214200000_visite_guidee.sql | (non appliquée) | **proposée le 2026-12-14, en attente de « applique »** : table `visite_guidee` (lecture de sa propre ligne) et RPC `visite_guidee_marquer`, pour la visite guidée de première connexion. |
+
+- `20261215090000_signalements_naissances_deces.sql` : en attente d’application.

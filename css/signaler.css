@@ -1,0 +1,7 @@
+:root{color-scheme:light dark}
+body{font:17px/1.45 system-ui,sans-serif;margin:0;padding:16px}
+main{max-width:480px;margin:auto}
+h1{color:#16834a;font-size:24px}
+label{display:block;margin:12px 0;font-weight:600}
+input,select,button{display:block;width:100%;box-sizing:border-box;padding:13px;font:inherit;margin-top:4px;border:1px solid #889;border-radius:10px}
+button{background:#073a1e;color:#fff;font-weight:700}
