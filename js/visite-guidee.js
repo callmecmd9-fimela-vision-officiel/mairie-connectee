@@ -341,6 +341,13 @@
     /* Navigateur piloté par un robot (tests automatiques) : ni fenêtre ni bouton, pour ne pas masquer l'interface testée. */
     if (navigator.webdriver) return;
     placerBouton();
+    if (!document.querySelector(".vg-btn")) {
+      const b = el("button", "Visite guidée", "vg-btn");
+      b.type = "button";
+      b.setAttribute("aria-label", "Revoir la visite guidée de votre espace");
+      b.onclick = ouvrir;
+      document.body.append(b);
+    }
     if (verifie === S.uid) return;
     verifie = S.uid;
     try {
