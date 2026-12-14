@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-14 — Messagerie interne (maire ↔ agents)
+- Onglet « Messagerie interne » : le maire écrit à un agent, à un groupe (tous, adjoints, un rôle, un service) ; chaque agent répond au maire uniquement. Un message de groupe = une ligne par destinataire (lecture individuelle, aucun partage). Annuaire limité (nom, rôle, service) : les agents ne voient que le maire. Migration `20261214100000_messagerie_interne.sql`.
+
 ## 2026-12-14 — Contrôle de conformité des marchés (arrêté 7119)
 - Onglet « Conformité marchés » (maire, finances, secrétariat) : plan et avis général avant le 30 avril, publicité, gré à gré sans justification, seuils 50 M / 25 M FCFA, fractionnement, dépassement du plan. Migration `20261213300000_marches_conformite.sql` (lecture + dates de publication).
 
