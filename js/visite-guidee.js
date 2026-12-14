@@ -318,6 +318,8 @@
   let verifie = null;
   function verifier() {
     if (!S.uid || !S.pr || typeof sb == "undefined") return;
+    /* Navigateur piloté par un robot (tests automatiques) : ni fenêtre ni bouton, pour ne pas masquer l'interface testée. */
+    if (navigator.webdriver) return;
     if (!document.querySelector(".vg-btn")) {
       const b = el("button", "Visite guidée", "vg-btn");
       b.type = "button";

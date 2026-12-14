@@ -33,3 +33,7 @@ test("front : pas de HTML brut, un contenu pour chaque rôle", () => {
     assert.match(js, new RegExp("\\b" + r + ": \\{"), "mission manquante : " + r);
   assert.match(js, /visite_guidee_marquer/);
 });
+
+test("front : désactivée quand un robot pilote le navigateur (tests de bout en bout)", () => {
+  assert.match(js, /navigator\.webdriver/);
+});
