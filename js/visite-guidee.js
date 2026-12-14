@@ -315,11 +315,32 @@
     bSuiv.focus();
   }
 
+  /* Bouton « Visite guidée » du menu, juste au-dessus de « Mon mot de passe » (recréé après chaque affichage du menu). */
+  function placerBouton() {
+    const mdp = document.querySelector("aside [data-mdp]");
+    if (!mdp || document.querySelector("aside [data-vg]")) return;
+    const b = mdp.cloneNode(false);
+    b.removeAttribute("data-mdp");
+    b.setAttribute("data-vg", "1");
+    b.type = "button";
+    b.setAttribute("aria-label", "Revoir la visite guidée de votre espace");
+    if (typeof ic == "function") {
+      const svg = new DOMParser().parseFromString(ic("info", 22), "text/html").body.firstElementChild;
+      if (svg) b.append(svg);
+    }
+    b.append(el("span", "Visite guidée"));
+    mdp.before(b);
+  }
+  document.addEventListener("click", e => {
+    if (e.target && e.target.closest && e.target.closest("[data-vg]")) ouvrir();
+  });
+
   let verifie = null;
   function verifier() {
     if (!S.uid || !S.pr || typeof sb == "undefined") return;
     /* Navigateur piloté par un robot (tests automatiques) : ni fenêtre ni bouton, pour ne pas masquer l'interface testée. */
     if (navigator.webdriver) return;
+    placerBouton();
     if (!document.querySelector(".vg-btn")) {
       const b = el("button", "Visite guidée", "vg-btn");
       b.type = "button";
