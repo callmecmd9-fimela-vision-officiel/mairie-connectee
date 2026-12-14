@@ -87,27 +87,8 @@ html[data-theme="dark"] .vg h2 {
   flex-wrap: wrap;
   gap: 8px;
 }
-.vg-btn {
-  position: fixed;
-  left: 12px;
-  bottom: 12px;
-  z-index: 800;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 99px;
-  border: 2px solid var(--g, #0b5a2e);
-  background: var(--sur, #fff);
-  color: var(--g, #0b5a2e);
-  font-weight: 800;
-  cursor: pointer;
-}
-html[data-theme="dark"] .vg-btn {
-  color: var(--gtx, #7fdba5);
-  border-color: var(--gtx, #7fdba5);
-}
 @media print {
-  .vg-fond,
-  .vg-btn {
+  .vg-fond {
     display: none;
   }
 }
