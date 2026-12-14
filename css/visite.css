@@ -1,0 +1,113 @@
+.vg-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(7, 20, 12, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.vg {
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  overflow: auto;
+  background: var(--sur, #fff);
+  color: var(--tx, #14231a);
+  border-radius: var(--r, 14px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+}
+.vg-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--mut, #5b6b62);
+}
+.vg-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--ln, #e3e9e1);
+  overflow: hidden;
+}
+.vg-bar i {
+  display: block;
+  height: 100%;
+  background: var(--g, #0b5a2e);
+  transition: width 0.25s;
+}
+.vg h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--g, #0b5a2e);
+}
+html[data-theme="dark"] .vg h2 {
+  color: var(--gtx, #7fdba5);
+}
+.vg p {
+  margin: 0;
+  font-size: 16px;
+}
+.vg ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+.vg li {
+  font-size: 15px;
+}
+.vg-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vg-sub span {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--bg, #f3f6f1);
+  border: 1px solid var(--ln, #e3e9e1);
+  font-size: 13px;
+  font-weight: 700;
+}
+.vg-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+.vg-act div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vg-btn {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 800;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 2px solid var(--g, #0b5a2e);
+  background: var(--sur, #fff);
+  color: var(--g, #0b5a2e);
+  font-weight: 800;
+  cursor: pointer;
+}
+html[data-theme="dark"] .vg-btn {
+  color: var(--gtx, #7fdba5);
+  border-color: var(--gtx, #7fdba5);
+}
+@media print {
+  .vg-fond,
+  .vg-btn {
+    display: none;
+  }
+}
