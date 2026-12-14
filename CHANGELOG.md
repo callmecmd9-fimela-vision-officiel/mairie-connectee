@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-14 — Visite guidée de première connexion
+- Présentation de la mission du poste et de l'interface, adaptée au rôle (rubriques lues dans le menu réellement accessible), avec lecture vocale facultative, bouton « Visite guidée » pour la revoir. Mémorisation par utilisateur (`20261214200000_visite_guidee.sql`).
+
 ## 2026-12-14 — Messagerie interne (maire ↔ agents)
 - Onglet « Messagerie interne » : le maire écrit à un agent, à un groupe (tous, adjoints, un rôle, un service) ; chaque agent répond au maire uniquement. Un message de groupe = une ligne par destinataire (lecture individuelle, aucun partage). Annuaire limité (nom, rôle, service) : les agents ne voient que le maire. Migration `20261214100000_messagerie_interne.sql`.
 
