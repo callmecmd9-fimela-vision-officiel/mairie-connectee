@@ -210,7 +210,8 @@ const pendingFiles = [
   '20261212020000_numeros_sans_troncature.sql',
   '20261213100000_module_sunutaxe.sql',
   '20261213200000_saas_modules_liste.sql',
-  '20261213300000_marches_conformite.sql'
+  '20261213300000_marches_conformite.sql',
+  '20261214100000_messagerie_interne.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();
