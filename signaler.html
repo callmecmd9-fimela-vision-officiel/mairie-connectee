@@ -5,7 +5,7 @@
 <p>Réservé aux chefs de village et délégués de quartier. Ce signalement <b>ne remplace pas la déclaration</b> à l’état civil : la famille doit déclarer dans le délai d’un mois.</p>
 <form id="f">
 <label>Votre téléphone<input id="tel" type="tel" required autocomplete="tel"></label>
-<label>Votre code<input id="code" type="password" inputmode="numeric" maxlength="8" required></label>
+<label>Votre code<input id="code" type="password" inputmode="numeric" maxlength="8" required autocomplete="off"></label>
 <label>Événement<select id="type"><option value="naissance">Naissance</option><option value="deces">Décès</option></select></label>
 <label>Date<input id="date_fait" type="date" required></label>
 <label>Lieu<input id="lieu" maxlength="160" required></label>
@@ -13,6 +13,6 @@
 <label>Sexe<select id="sexe"><option value="">Non précisé</option><option value="M">Masculin</option><option value="F">Féminin</option></select></label>
 <label>Parent ou proche à contacter<input id="contact_nom" maxlength="160" required></label>
 <label>Son téléphone<input id="contact_tel" type="tel" maxlength="20"></label>
-<button>Envoyer au centre d’état civil</button><p id="msg" role="status"></p></form>
+<button>Envoyer au centre d’état civil</button><p id="msg" role="status"></p><p id="att" role="status"></p></form>
 <p><small>Données transmises à la seule mairie pour l’état civil (loi n° 2008-12).</small></p></main>
-<script src="/js/supabase.js?v=8596965fe9"></script><script src="/js/signaler.js?v=c48fc0d6be"></script></body></html>
+<script src="/js/supabase.js?v=8596965fe9"></script><script src="/js/signaler.js?v=f2667b4917"></script></body></html>

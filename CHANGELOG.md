@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-15 — Signalements de naissances et décès : vérification et corrections
+- **Page mobile publiée** : `signaler.html` n'était pas dans la liste blanche `.assetsignore`, donc absente du site en ligne (404). Ajoutée (+ tests `assets-ignore` et `predeploy`).
+- Envoi différé sans réseau : le signalement est gardé sur le téléphone (sans le code) et part au retour du réseau.
+- Migration `20261215120000_signalements_ec_suivi_alertes.sql` : notification du personnel (état civil, secrétariat, maire), journal d'audit, statut sans retour en arrière (sauf maire), téléphone du contact contrôlé.
+- Documentation `docs/SIGNALEMENTS_NAISSANCES_DECES.md` et ligne au registre des traitements.
+
 ## 2026-12-14 — Visite guidée de première connexion
 - Présentation de la mission du poste et de l'interface, adaptée au rôle (rubriques lues dans le menu réellement accessible), avec lecture vocale facultative, bouton « Visite guidée » pour la revoir. Mémorisation par utilisateur (`20261214200000_visite_guidee.sql`).
 
