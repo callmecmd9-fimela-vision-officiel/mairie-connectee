@@ -211,7 +211,7 @@ SQL
 
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215144652_mairie_lexicon_role_management.sql
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215144707_mairie_lexicon_security_hardening.sql
-psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215150300_mairie_lexicon_contribution_status_serialization.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215150947_mairie_lexicon_contribution_status_serialization.sql
 
 # Vérifier les transitions séquentielles, UPDATE/DELETE et la sérialisation des validations.
 psql -v ON_ERROR_STOP=1 <<'SQL'
