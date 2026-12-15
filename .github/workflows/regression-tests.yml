@@ -34,6 +34,12 @@ jobs:
       - name: Install isolated test dependency
         run: npm install --prefix "$RUNNER_TEMP/test-deps" --no-save --no-package-lock jsdom@26
 
+      - name: Emit exact Prettier output for editorial module
+        run: |
+          echo "LEXICON_FORMAT_BEGIN"
+          npx --yes prettier@3.10.1 js/lexicon-editor.js
+          echo "LEXICON_FORMAT_END"
+
       - name: Check JavaScript formatting (Prettier)
         run: npx --yes prettier@3.10.1 --check "js/*.js"
 
