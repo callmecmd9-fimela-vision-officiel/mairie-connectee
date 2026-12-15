@@ -19,7 +19,7 @@ const H = require('./harness');
   }
   t = await admin.txt();
   check('Lexicon admin AAL2 : écran d’administration chargé', /Administration du lexique/.test(t));
-  check('Lexicon admin : affectations de la commune uniquement', /Admin Lexicon/.test(t) && /Agent Lexicon/.test(t) && !/Admin sans Lexicon/.test(t));
+  check('Lexicon admin : affectations limitées à sa commune', /Admin Lexicon/.test(t) && /Agent Lexicon/.test(t) && !/Profil commune B/.test(t));
   check('Lexicon admin : auto-révocation protégée et révocation d’un autre rôle proposée',
     /Compte courant/.test(t) && await admin.locator('[data-lx="revoke"]').count() === 1);
 
