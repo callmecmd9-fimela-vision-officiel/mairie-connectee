@@ -35,7 +35,8 @@ STABLE
 AS $jwt$
   SELECT jsonb_build_object(
     'sub', auth.uid(),
-    'aal', COALESCE(NULLIF(current_setting('request.jwt.claim.aal', true), ''), 'aal2')
+    'aal', COALESCE(NULLIF(current_setting('request.jwt.claim.aal', true), ''), 'aal2'),
+    'is_anonymous', COALESCE(NULLIF(current_setting('request.jwt.claim.is_anonymous', true), ''), 'false')::boolean
   );
 $jwt$;
 GRANT USAGE ON SCHEMA auth TO anon, authenticated;
@@ -166,6 +167,24 @@ BEGIN
   END IF;
 END;
 $aal$;
+ROLLBACK;
+
+-- Une session Supabase anonyme (JWT is_anonymous=true) ne peut pas lire les rôles.
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+SELECT set_config('request.jwt.claim.aal', 'aal2', true);
+SELECT set_config('request.jwt.claim.is_anonymous', 'true', true);
+DO $anon$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.lex_user_roles
+    WHERE user_id = auth.uid()
+  ) THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: session anonyme a lu les rôles Lexicon';
+  END IF;
+END;
+$anon$;
 ROLLBACK;
 
 -- Le répertoire est accessible au lex_admin de sa commune, pas au gestionnaire.
