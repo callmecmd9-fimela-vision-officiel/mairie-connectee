@@ -1,5 +1,5 @@
 /* MAIRIE LEXICON — administration des rôles et permissions.
-   Accès via la console Super Admin ; autorisation métier vérifiée par lex_user_roles + RLS.
+   Accès conditionné au rôle lex_admin ; autorisation métier vérifiée par lex_user_roles + RLS.
    Le client n'accorde aucun privilège : PostgreSQL reste l'autorité. */
 Object.assign(IC, {
   lexicon: '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5z"/><path d="M4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h6"/>'
@@ -221,7 +221,7 @@ const lxRolesView = () => `
     </ul>
   </section>`;
 const lxPage = () => {
-  if (!S.sa && !S.lexAdmin) return page("MAIRIE LEXICON", '<div class="al">Accès réservé aux administrateurs MAIRIE LEXICON.</div>');
+  if (!S.lexAdmin) return page("MAIRIE LEXICON", '<div class="al">Accès réservé aux administrateurs MAIRIE LEXICON.</div>');
   if (!S.cid) return page("MAIRIE LEXICON", '<div class="al">Aucune commune sélectionnée.</div>');
   if (!lxEnsure() || LXADM.busy) {
     return page("MAIRIE LEXICON", '<div class="lx-loading">Chargement des autorisations et des profils…</div>');
