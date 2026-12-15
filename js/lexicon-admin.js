@@ -1,6 +1,6 @@
 /* MAIRIE LEXICON — administration des rôles et permissions.
    Accès via la console Super Admin ; autorisation métier vérifiée par lex_user_roles + RLS.
-   Aucun privilège n'est accordé côté client : PostgreSQL reste l'autorité. */
+   Le client n'accorde aucun privilège : PostgreSQL reste l'autorité. */
 Object.assign(IC, {
   lexicon: '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5z"/><path d="M4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h6"/>'
 });
