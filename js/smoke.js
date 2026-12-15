@@ -23,6 +23,7 @@ for(const [role,sa] of [['maire',0],['adjoint',0],['secretariat',0],['cabinet',0
  v.forEach(k=>{S.view=k;if(!okv(k))return;const h=V[k]();if(typeof h!=="string"||h.includes("undefined</")||h.includes("[object"))throw new Error("vue "+k);n++});
  for(const k in SP){if(!espAll().includes(SP[k]))continue;for(const s of SP[k].subs){if(!can(s[0])||!SUB[s[0]])continue;S.view=SP[k].v;S.tab[k]=s[0];const h=V[SP[k].v]();if(typeof h!=="string"||h.includes("[object")||h.includes("NaN FCFA"))throw new Error("onglet "+s[0]);n++}}
  render();n`,c))}
+ok('lex_admin: navigation indépendante du super admin',()=>vm.runInContext(`S.sa=false;S.lexAdmin=true;S.pr="agent";NAV().some(x=>x[0]==="sa_lex")&&okv("sa_lex")&&typeof V.sa_lex==="function"`,c));
 // saas
 c=ctx();run(c,['saas']);
 ok('saas: login+vues',()=>vm.runInContext(`let n=0;render();S.st="app";S.d={mairies:1,par_statut:{},inscriptions:[]};S.me="x";for(const k of NAV.map(x=>x[0])){S.v=k;if(V[k]().length<10)throw new Error(k);n++}S.tb="fac";S.v="abos";V.abos();S.tb="off";V.abos();n`,c));
