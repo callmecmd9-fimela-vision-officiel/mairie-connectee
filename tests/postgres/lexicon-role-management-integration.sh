@@ -32,12 +32,12 @@ CREATE OR REPLACE FUNCTION auth.jwt()
 RETURNS jsonb
 LANGUAGE sql
 STABLE
-AS $
+AS $jwt$
   SELECT jsonb_build_object(
     'sub', auth.uid(),
     'aal', COALESCE(NULLIF(current_setting('request.jwt.claim.aal', true), ''), 'aal2')
   );
-$;
+$jwt$;
 GRANT USAGE ON SCHEMA auth TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated;
