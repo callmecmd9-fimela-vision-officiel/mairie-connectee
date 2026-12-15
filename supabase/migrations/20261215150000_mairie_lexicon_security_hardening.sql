@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS private.lex_commune_admin_counts (
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 
+ALTER TABLE private.lex_commune_admin_counts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE private.lex_commune_admin_counts FROM PUBLIC, anon, authenticated;
 
 -- Évite qu'une écriture concurrente modifie les rôles ou profils pendant la
