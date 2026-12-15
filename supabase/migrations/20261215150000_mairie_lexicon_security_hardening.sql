@@ -166,6 +166,19 @@ DECLARE
   v_new_active boolean := false;
 BEGIN
   IF TG_OP = 'INSERT' THEN
+    -- Le verrou du profil sérialise une attribution avec sa désactivation
+    -- ou son transfert communal, y compris via service_role.
+    SELECT p.commune_id, p.actif, p.role
+      INTO v_target_commune, v_target_active, v_target_role
+    FROM public.profiles AS p
+    WHERE p.id = NEW.user_id
+    FOR UPDATE;
+
+    IF NOT FOUND OR v_target_commune IS DISTINCT FROM NEW.commune_id OR v_target_active IS DISTINCT FROM true THEN
+      RAISE EXCEPTION 'Le compte cible doit avoir un profil actif dans cette commune'
+        USING ERRCODE = '23514';
+    END IF;
+
     IF NEW.role = 'lex_admin' AND NEW.expires_at IS NOT NULL THEN
       RAISE EXCEPTION 'Le rôle lex_admin ne peut pas expirer ; utilisez une révocation explicite'
         USING ERRCODE = '22023';
@@ -184,17 +197,6 @@ BEGIN
          AND NEW.role NOT IN ('lex_reader', 'lex_contributor', 'lex_validator', 'lex_arbitrator') THEN
         RAISE EXCEPTION 'Un gestionnaire ne peut pas attribuer ce rôle'
           USING ERRCODE = '42501';
-      END IF;
-
-      SELECT p.commune_id, p.actif, p.role
-        INTO v_target_commune, v_target_active, v_target_role
-      FROM public.profiles AS p
-      WHERE p.id = NEW.user_id
-      FOR UPDATE;
-
-      IF NOT FOUND OR v_target_commune IS DISTINCT FROM NEW.commune_id OR v_target_active IS DISTINCT FROM true THEN
-        RAISE EXCEPTION 'Le compte cible doit avoir un profil actif dans cette commune'
-          USING ERRCODE = '23514';
       END IF;
 
       IF NEW.reason IS NULL OR length(btrim(NEW.reason)) = 0 THEN
