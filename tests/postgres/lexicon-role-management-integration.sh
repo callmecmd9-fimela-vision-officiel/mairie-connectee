@@ -65,6 +65,10 @@ CREATE OR REPLACE FUNCTION public.lex_guard_validation()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public
 AS $stub$ BEGIN RETURN NEW; END; $stub$;
+CREATE OR REPLACE FUNCTION public.lex_can_validate(p_commune_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $stub$ SELECT false; $stub$;
 CREATE OR REPLACE FUNCTION public.lex_refresh_contribution_status()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public
@@ -489,6 +493,22 @@ BEGIN
     RAISE EXCEPTION 'ASSERTION_FAILED: DELETE encore accordé à authenticated';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc
+    WHERE oid = 'public.lex_guard_entry_mutation()'::regprocedure
+      AND coalesce(proconfig, ARRAY[]::text[]) @> ARRAY['search_path=""']
+  ) THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: search_path non épinglé sur le trigger SECURITY DEFINER';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_proc
+    WHERE oid = 'public.lex_can_validate(uuid)'::regprocedure
+      AND coalesce(proconfig, ARRAY[]::text[]) @> ARRAY['search_path=""']
+  ) THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: search_path non épinglé sur lex_can_validate';
+  END IF;
+
   FOREACH v_function IN ARRAY ARRAY[
     'public.lex_audit_row()',
     'public.lex_guard_child_editorial_status()',
@@ -522,6 +542,7 @@ DROP FUNCTION public.lex_guard_child_editorial_status();
 DROP FUNCTION public.lex_guard_child_tenant();
 DROP FUNCTION public.lex_guard_entry_mutation();
 DROP FUNCTION public.lex_guard_validation();
+DROP FUNCTION public.lex_can_validate(uuid);
 DROP FUNCTION public.lex_refresh_contribution_status();
 DROP FUNCTION public.lex_validation_immutable();
 DROP TABLE public.profiles;
