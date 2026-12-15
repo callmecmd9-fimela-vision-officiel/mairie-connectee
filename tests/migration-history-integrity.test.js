@@ -217,9 +217,9 @@ const pendingFiles = [
   '20261215100000_signalements_ec_multicommune_statut.sql',
   '20261215110000_signalements_ec_durcissement.sql',
   '20261215120000_signalements_ec_suivi_alertes.sql',
-  // MAIRIE LEXICON — migrations proposées, non appliquées en production.
-  '20261215140000_mairie_lexicon_role_management.sql',
-  '20261215150000_mairie_lexicon_security_hardening.sql'
+  // MAIRIE LEXICON — migrations appliquées en production ; versions exactes du journal Supabase.
+  '20261215144652_mairie_lexicon_role_management.sql',
+  '20261215144707_mairie_lexicon_security_hardening.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();
