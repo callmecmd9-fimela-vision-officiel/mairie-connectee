@@ -182,7 +182,7 @@ const lxAssignmentView = () => {
         </label>
         <div class="lx-full"><button class="bt" data-lx="grant" ${options ? "" : "disabled"}>Attribuer le rôle</button></div>
       </div>
-      <p class="lx-note">Une affectation révoquée ou expirée peut être réactivée. Toute attribution est journalisée.</p>
+      <p class="lx-note">Une affectation révoquée ou expirée peut être réactivée. Toute attribution est journalisée. Les rôles administrateur et gestionnaire sont réservés aux comptes du personnel municipal.</p>
     </section>
     <section class="lx-panel">
       <div class="lx-panel-title">
