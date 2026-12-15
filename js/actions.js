@@ -1137,7 +1137,7 @@ sb.auth.onAuthStateChange((ev, ses) => {
           S.role = null;
           S.cid = null;
           S.sa = false;
-      S.lexAdmin = false;
+          S.lexAdmin = false;
           S.uid = null;
           S.err = "Votre session a expiré ou a changé (" + ev + "). Reconnectez-vous.";
           render();
