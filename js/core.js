@@ -157,6 +157,7 @@ const E0 = {
 let S = {
   cs: [],
   sa: false,
+  lexAdmin: false,
   co: "",
   role: null,
   pr: "",
@@ -522,15 +523,16 @@ const espAll = () =>
     .map(e => e[1]);
 const espV = () => espAll().filter(x => !x.h);
 const okv = v =>
-  S.sa
-    ? SANAV.some(n => n[0] == v)
+  (v === "sa_lex" && S.lexAdmin) ||
+  (S.sa
+    ? SANAV.some(n => n[0] == v) && (v !== "sa_lex" || S.lexAdmin)
     : isA()
       ? ANAV.some(n => n[0] == v)
       : isS()
         ? SNAV.some(n => n[0] == v)
         : (typeof amOn == "function" && amOn() && AMNAV.some(n => n[0] == v)) ||
           v == "dash" ||
-          (v == "cabinet" ? can("cabinet") : espAll().some(x => x.v == v));
+          (v == "cabinet" ? can("cabinet") : espAll().some(x => x.v == v)));
 const cmp = (a, b) => (a.d + (a.h || "")).localeCompare(b.d + (b.h || ""));
 const IC = {
   home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
@@ -627,8 +629,7 @@ async function profil() {
     await sb.auth.signOut();
     return false;
   }
-  /* Double authentification (TOTP) obligatoire pour le super admin ET les admins municipaux (accès aux comptes et aux données de la mairie). */
-  if ((p.role === "super_admin" || p.role === "admin_mairie") && !(await exigerMfaSuperAdmin())) return false;
+  S.lexAdmin = false;
   await lcm();
   const c = S.cs.find(x => x.id == p.commune_id) || (p.role == "super_admin" ? S.cs[0] : null);
   if (!c) {
@@ -636,6 +637,18 @@ async function profil() {
     await sb.auth.signOut();
     return false;
   }
+  const lr = await sb
+    .from("lex_user_roles")
+    .select("expires_at")
+    .eq("commune_id", c.id)
+    .eq("user_id", u.id)
+    .eq("role", "lex_admin")
+    .is("revoked_at", null);
+  const hasLexAdmin =
+    !lr.error && (lr.data || []).some(r => !r.expires_at || new Date(r.expires_at).getTime() > Date.now());
+  /* MFA obligatoire pour tout administrateur Lexicon, en plus des admins mairie et plateforme. */
+  if ((p.role === "super_admin" || p.role === "admin_mairie" || hasLexAdmin) && !(await exigerMfaSuperAdmin())) return false;
+  S.lexAdmin = hasLexAdmin;
   await loadSys(c.id);
   if (
     ((S.sys.maintenance || {}).actif && p.role != "super_admin") ||
@@ -1270,13 +1283,14 @@ const tb = t => {
 const page = (t, b) =>
   S.inS ? b : `<div class="tbw">${tb(t)}</div><div class="ct">${S.err ? `<div class="${alCls(S.err)} tst" role="alert">${esc(S.err)}</div>` : ""}${b}</div>`;
 const NAV = () => {
-  if (S.sa) return SANAV;
-  if (isA()) return ANAV;
-  if (isS()) return SNAV;
+  const lexNav = items => (S.lexAdmin ? items.concat([["sa_lex", "MAIRIE LEXICON", "lexicon"]]) : items);
+  if (S.sa) return S.lexAdmin ? SANAV : SANAV.filter(n => n[0] !== "sa_lex");
+  if (isA()) return lexNav(ANAV);
+  if (isS()) return lexNav(SNAV);
   const n = [["dash", "Accueil", "home"]];
   if (can("cabinet") && S.pr != "maire") n.push(["cabinet", "Cabinet du Maire", "user"]);
   espV().forEach(x => n.push([x.v, x.n, x.i]));
-  return typeof amOn == "function" && amOn() ? AMNAV.concat(n) : n;
+  return lexNav(typeof amOn == "function" && amOn() ? AMNAV.concat(n) : n);
 };
 const brand = () =>
   `<div class="br">${url("blason") ? `<img src="${esc(url("blason"))}" alt="Blason">` : ic("shield", 86)}<div class="bn">MAIRIE DE ${esc((S.co || "").toUpperCase())}</div><div class="bs">${esc(S.ind.slogan || "")}</div></div>`;
