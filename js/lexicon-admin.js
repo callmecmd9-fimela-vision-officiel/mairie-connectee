@@ -89,7 +89,7 @@ async function lxLoad() {
         .select("id,commune_id,user_id,role,granted_by,granted_at,expires_at,revoked_at,reason")
         .eq("commune_id", S.cid)
         .order("granted_at", { ascending: false }),
-      sb.from("profiles").select("id,nom,role,service,actif").eq("commune_id", S.cid).order("nom", { ascending: true })
+      sb.rpc("lex_list_commune_profiles", { p_commune_id: S.cid })
     ]);
     if (rr.error) throw rr.error;
     if (pr.error) throw pr.error;
@@ -221,7 +221,7 @@ const lxRolesView = () => `
     </ul>
   </section>`;
 const lxPage = () => {
-  if (!S.sa) return page("MAIRIE LEXICON", '<div class="al">Accès réservé à la console d’administration.</div>');
+  if (!S.sa && !S.lexAdmin) return page("MAIRIE LEXICON", '<div class="al">Accès réservé aux administrateurs MAIRIE LEXICON.</div>');
   if (!S.cid) return page("MAIRIE LEXICON", '<div class="al">Aucune commune sélectionnée.</div>');
   if (!lxEnsure() || LXADM.busy) {
     return page("MAIRIE LEXICON", '<div class="lx-loading">Chargement des autorisations et des profils…</div>');
