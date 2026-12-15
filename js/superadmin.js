@@ -17,7 +17,8 @@ const SANAV = [
   ["sa_audit", "Journal d\u2019audit", "doc"],
   ["sa_mods", "Gestion des modules", "sliders"],
   ["sa_rep", "Rapports syst\u00e8me", "chart"],
-  ["sa_maint", "Maintenance", "wrench"]
+  ["sa_maint", "Maintenance", "wrench"],
+  ["sa_lex", "MAIRIE LEXICON", "lexicon"]
 ];
 const MODS = [
   ["cabinet", "Cabinet du Maire", "Agenda et courrier du cabinet"],
