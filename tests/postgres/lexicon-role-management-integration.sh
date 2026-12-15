@@ -3,10 +3,18 @@ set -euo pipefail
 
 # Test d'intégration isolé : aucun accès à Supabase de production.
 psql -v ON_ERROR_STOP=1 <<'SQL'
-CREATE ROLE anon NOLOGIN;
-CREATE ROLE authenticated NOLOGIN;
-CREATE SCHEMA auth;
-CREATE SCHEMA private;
+DO $roles$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    CREATE ROLE anon NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    CREATE ROLE authenticated NOLOGIN;
+  END IF;
+END;
+$roles$;
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE SCHEMA IF NOT EXISTS private;
 
 CREATE OR REPLACE FUNCTION auth.uid()
 RETURNS uuid
