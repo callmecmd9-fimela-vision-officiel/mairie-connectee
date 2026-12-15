@@ -229,33 +229,33 @@ INSERT INTO public.lex_contributions (id) VALUES
 -- Une décision place la contribution en revue ; deux validations indépendantes l'approuvent.
 INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
 VALUES ('10000000-0000-4000-8000-000000000001','55555555-5555-4555-8555-555555555555','approve');
-DO $ BEGIN
+DO $assert$ BEGIN
  IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000001') <> 'in_review'
  THEN RAISE EXCEPTION 'ASSERTION_FAILED: une approbation doit placer la contribution en revue'; END IF;
-END $;
+END $assert$;
 INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
 VALUES ('10000000-0000-4000-8000-000000000001','33333333-3333-4333-8333-333333333333','approve');
-DO $ BEGIN
+DO $assert$ BEGIN
  IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000001') <> 'approved'
  THEN RAISE EXCEPTION 'ASSERTION_FAILED: deux approbations indépendantes doivent approuver'; END IF;
-END $;
+END $assert$;
 
 -- Une décision de rejet ouvre l'arbitrage.
 INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
 VALUES ('10000000-0000-4000-8000-000000000002','55555555-5555-4555-8555-555555555555','reject');
-DO $ BEGIN
+DO $assert$ BEGIN
  IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000002') <> 'arbitration'
  THEN RAISE EXCEPTION 'ASSERTION_FAILED: rejet non routé vers arbitrage'; END IF;
-END $;
+END $assert$;
 
 -- La suppression de la dernière décision réinitialise un état éditorial non terminal.
 INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
 VALUES ('10000000-0000-4000-8000-000000000003','55555555-5555-4555-8555-555555555555','approve');
 DELETE FROM public.lex_validations WHERE contribution_id='10000000-0000-4000-8000-000000000003';
-DO $ BEGIN
+DO $assert$ BEGIN
  IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000003') <> 'submitted'
  THEN RAISE EXCEPTION 'ASSERTION_FAILED: DELETE n''a pas réinitialisé le statut'; END IF;
-END $;
+END $assert$;
 
 -- Déplacer une validation recalcule l'ancienne et la nouvelle contribution.
 INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
@@ -263,32 +263,32 @@ VALUES ('10000000-0000-4000-8000-000000000004','55555555-5555-4555-8555-55555555
 UPDATE public.lex_validations
 SET contribution_id='10000000-0000-4000-8000-000000000005'
 WHERE contribution_id='10000000-0000-4000-8000-000000000004';
-DO $ BEGIN
+DO $assert$ BEGIN
  IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000004') <> 'submitted'
  THEN RAISE EXCEPTION 'ASSERTION_FAILED: ancienne contribution non recalculée après UPDATE'; END IF;
  IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000005') <> 'in_review'
  THEN RAISE EXCEPTION 'ASSERTION_FAILED: nouvelle contribution non recalculée après UPDATE'; END IF;
-END $;
+END $assert$;
 
 -- Déplacer une validation vers une autre ronde recalcule les deux états.
 INSERT INTO public.lex_validations (contribution_id,validator_id,decision,validation_round)
 VALUES ('10000000-0000-4000-8000-000000000006','55555555-5555-4555-8555-555555555555','approve',1);
 UPDATE public.lex_validations SET validation_round=2
 WHERE contribution_id='10000000-0000-4000-8000-000000000006';
-DO $ BEGIN
+DO $assert$ BEGIN
  IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000006') <> 'in_review'
  THEN RAISE EXCEPTION 'ASSERTION_FAILED: changement de ronde non recalculé'; END IF;
-END $;
+END $assert$;
 
 -- Les états terminaux restent immuables.
 UPDATE public.lex_contributions SET status='published'
 WHERE id='10000000-0000-4000-8000-000000000008';
 INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
 VALUES ('10000000-0000-4000-8000-000000000008','55555555-5555-4555-8555-555555555555','reject');
-DO $ BEGIN
+DO $assert$ BEGIN
  IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000008') <> 'published'
  THEN RAISE EXCEPTION 'ASSERTION_FAILED: statut terminal modifié'; END IF;
-END $;
+END $assert$;
 
 -- Le délai est placé avant le trigger de recalcul (ordre alphabétique des triggers AFTER).
 CREATE OR REPLACE FUNCTION public.lex_test_delay_validation_insert()
