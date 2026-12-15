@@ -58,7 +58,7 @@ CREATE OR REPLACE FUNCTION private.lex_adjust_commune_admin_count(
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = pg_catalog, public, private
+SET search_path = ''
 AS $function$
 DECLARE
   v_count bigint;
@@ -105,6 +105,22 @@ $function$;
 REVOKE ALL ON FUNCTION private.lex_adjust_commune_admin_count(uuid, integer)
 FROM PUBLIC, anon, authenticated;
 
+-- Les fonctions SECURITY DEFINER restent isolées du search_path utilisateur.
+CREATE OR REPLACE FUNCTION public.lex_current_user_is_active()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.profiles AS p
+    WHERE p.id = (SELECT auth.uid())
+      AND p.actif IS TRUE
+  );
+$function$;
+
 -- AAL2 est vérifié par PostgreSQL pour toute autorisation lex_admin.
 -- Le front peut toujours lire sa propre affectation à AAL1 afin de déclencher
 -- le parcours MFA ; aucune opération privilégiée ne passe sans aal2.
@@ -123,7 +139,7 @@ RETURNS boolean
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = pg_catalog, public
+SET search_path = ''
 AS $function$
   SELECT auth.uid() IS NOT NULL
     AND public.lex_current_user_is_active()
@@ -149,11 +165,48 @@ AS $function$
     );
 $function$;
 
+CREATE OR REPLACE FUNCTION public.lex_can_manage(p_commune_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT public.lex_has_role(
+    p_commune_id,
+    ARRAY['lex_manager', 'lex_admin']::text[]
+  );
+$function$;
+
+CREATE OR REPLACE FUNCTION public.lex_list_commune_profiles(p_commune_id uuid)
+RETURNS TABLE (
+  id uuid,
+  nom text,
+  role text,
+  service text,
+  actif boolean
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT p.id, p.nom, p.role, p.service, p.actif
+  FROM public.profiles AS p
+  WHERE p.commune_id = p_commune_id
+    AND p.actif IS TRUE
+    AND public.lex_has_role(p_commune_id, ARRAY['lex_admin']::text[])
+  ORDER BY p.nom NULLS LAST;
+$function$;
+
+REVOKE ALL ON FUNCTION public.lex_list_commune_profiles(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.lex_list_commune_profiles(uuid) TO authenticated;
+
 CREATE OR REPLACE FUNCTION private.lex_guard_user_role_mutation()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = pg_catalog, public, private
+SET search_path = ''
 AS $function$
 DECLARE
   v_actor uuid := auth.uid();
@@ -338,7 +391,7 @@ CREATE OR REPLACE FUNCTION private.lex_guard_profile_admin_count()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = pg_catalog, public, private
+SET search_path = ''
 AS $function$
 DECLARE
   v_role record;
