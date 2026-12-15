@@ -293,7 +293,7 @@ END $assert$;
 -- Le délai est placé avant le trigger de recalcul (ordre alphabétique des triggers AFTER).
 CREATE OR REPLACE FUNCTION public.lex_test_delay_validation_insert()
 RETURNS trigger LANGUAGE plpgsql
-AS $ BEGIN PERFORM pg_sleep(0.4); RETURN NEW; END; $;
+AS $test_delay$ BEGIN PERFORM pg_sleep(0.4); RETURN NEW; END; $test_delay$;
 CREATE TRIGGER a_lex_test_delay_after_insert
 AFTER INSERT ON public.lex_validations
 FOR EACH ROW EXECUTE FUNCTION public.lex_test_delay_validation_insert();
