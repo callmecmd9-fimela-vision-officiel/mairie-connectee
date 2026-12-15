@@ -186,8 +186,8 @@ INSERT INTO public.lex_user_roles (commune_id, user_id, role, reason) VALUES
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '22222222-2222-4222-8222-222222222222', 'lex_manager', 'Bootstrap test manager');
 SQL
 
-psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215140000_mairie_lexicon_role_management.sql
-psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215150000_mairie_lexicon_security_hardening.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215144652_mairie_lexicon_role_management.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215144707_mairie_lexicon_security_hardening.sql
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
 -- AAL1 ne doit jamais autoriser lex_admin, même en appelant directement la fonction SQL.
