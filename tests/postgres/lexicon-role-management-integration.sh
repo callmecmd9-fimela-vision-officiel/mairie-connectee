@@ -404,8 +404,32 @@ BEGIN
 END;
 $;
 
+-- Le profil du dernier administrateur ne peut pas être désactivé non plus.
+DO $
+DECLARE
+  v_last_admin uuid;
+BEGIN
+  SELECT user_id INTO v_last_admin
+  FROM public.lex_user_roles
+  WHERE commune_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    AND role = 'lex_admin' AND revoked_at IS NULL AND expires_at IS NULL
+  LIMIT 1;
+
+  BEGIN
+    UPDATE public.profiles SET actif = false WHERE id = v_last_admin;
+    RAISE EXCEPTION 'ASSERTION_FAILED: désactivation du dernier profil admin acceptée';
+  EXCEPTION
+    WHEN check_violation THEN NULL;
+  END;
+
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = v_last_admin AND actif IS TRUE) THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: profil du dernier admin devenu inactif';
+  END IF;
+END;
+$;
+
 -- Les clients authentifiés ne disposent pas du privilège DELETE.
-DO $$
+DO $
 BEGIN
   IF has_table_privilege('authenticated', 'public.lex_user_roles', 'DELETE') THEN
     RAISE EXCEPTION 'ASSERTION_FAILED: DELETE encore accordé à authenticated';
