@@ -451,6 +451,32 @@ $function$;
 REVOKE ALL ON FUNCTION private.lex_guard_profile_admin_count()
 FROM PUBLIC, anon, authenticated;
 
+-- Les fonctions appelées exclusivement par des triggers ne sont pas des RPC.
+REVOKE ALL ON FUNCTION public.lex_audit_row() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.lex_guard_child_editorial_status() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.lex_guard_child_tenant() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.lex_guard_entry_mutation() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.lex_guard_validation() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.lex_refresh_contribution_status() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.lex_validation_immutable() FROM PUBLIC, anon, authenticated;
+
+-- Une session anonyme Supabase utilise aussi le rôle PostgreSQL authenticated.
+-- On la bloque explicitement sur les affectations Lexicon.
+DROP POLICY IF EXISTS lex_user_roles_reject_anonymous_signins ON public.lex_user_roles;
+CREATE POLICY lex_user_roles_reject_anonymous_signins
+ON public.lex_user_roles
+AS RESTRICTIVE
+FOR ALL
+TO authenticated
+USING (
+  (SELECT auth.uid()) IS NOT NULL
+  AND coalesce((SELECT auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+)
+WITH CHECK (
+  (SELECT auth.uid()) IS NOT NULL
+  AND coalesce((SELECT auth.jwt() ->> 'is_anonymous'), 'false') <> 'true'
+);
+
 DROP TRIGGER IF EXISTS lex_profiles_admin_count_guard ON public.profiles;
 CREATE TRIGGER lex_profiles_admin_count_guard
 BEFORE UPDATE OF actif, commune_id OR DELETE
