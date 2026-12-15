@@ -10,11 +10,14 @@ assert.match(core, /\["lex_editor", "Atelier éditorial MAIRIE LEXICON", "lexico
   "Le menu municipal doit exposer l'atelier éditorial.");
 assert.match(
   editor,
-  /Object\\.assign\\(V,\\s*\\{\\s*lex_editor:\\s*lxePage\\s*\\}\\)/,
+  /Object\.assign\(V,\s*\{\s*lex_editor:\s*lxePage\s*\}\)/,
   "La route de l'atelier doit correspondre au menu."
 );
-assert.match(editor, /x\.status==="arbitration"\?"Arbitrage requis"/,
-  "Une contribution en arbitrage ne doit pas être validée par le circuit ordinaire.");
+assert.match(
+  editor,
+  /x\.status\s*===\s*"arbitration"\s*\?\s*"Arbitrage requis"/,
+  "Une contribution en arbitrage ne doit pas être validée par le circuit ordinaire."
+);
 assert.doesNotMatch(editor, /\["submitted","in_review","arbitration"\]\.includes\(x\.status\)/,
   "Le circuit ordinaire ne doit pas accepter les contributions en arbitrage.");
 
