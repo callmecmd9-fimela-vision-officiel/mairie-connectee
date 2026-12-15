@@ -2,7 +2,7 @@
    Accès via la console Super Admin ; autorisation métier vérifiée par lex_user_roles + RLS.
    Aucun privilège n'est accordé côté client : PostgreSQL reste l'autorité. */
 Object.assign(IC, {
-  lexicon: "<path d=\"M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5z\"/><path d=\"M4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h6\"/>"
+  lexicon: '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5z"/><path d="M4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h6"/>'
 });
 
 const LX_ROLE_META = {
@@ -37,14 +37,7 @@ const LX_ROLE_META = {
     level: "Administration complète"
   }
 };
-const LX_ROLE_ORDER = [
-  "lex_reader",
-  "lex_contributor",
-  "lex_validator",
-  "lex_arbitrator",
-  "lex_manager",
-  "lex_admin"
-];
+const LX_ROLE_ORDER = ["lex_reader", "lex_contributor", "lex_validator", "lex_arbitrator", "lex_manager", "lex_admin"];
 const LXADM = {
   uid: null,
   cid: null,
@@ -62,8 +55,7 @@ const lxDate = value => {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("fr-FR");
 };
-const lxActive = row =>
-  !row.revoked_at && (!row.expires_at || new Date(row.expires_at).getTime() > Date.now());
+const lxActive = row => !row.revoked_at && (!row.expires_at || new Date(row.expires_at).getTime() > Date.now());
 const lxStatus = row =>
   row.revoked_at
     ? '<span class="lx-status lx-revoked">Révoqué</span>'
@@ -97,19 +89,13 @@ async function lxLoad() {
         .select("id,commune_id,user_id,role,granted_by,granted_at,expires_at,revoked_at,reason")
         .eq("commune_id", S.cid)
         .order("granted_at", { ascending: false }),
-      sb
-        .from("profiles")
-        .select("id,nom,role,service,actif")
-        .eq("commune_id", S.cid)
-        .order("nom", { ascending: true })
+      sb.from("profiles").select("id,nom,role,service,actif").eq("commune_id", S.cid).order("nom", { ascending: true })
     ]);
     if (rr.error) throw rr.error;
     if (pr.error) throw pr.error;
     LXADM.roles = rr.data || [];
     LXADM.profiles = pr.data || [];
-    LXADM.denied = !LXADM.roles.some(
-      r => r.user_id === S.uid && r.role === "lex_admin" && lxActive(r)
-    );
+    LXADM.denied = !LXADM.roles.some(r => r.user_id === S.uid && r.role === "lex_admin" && lxActive(r));
   } catch (error) {
     LXADM.error = error.message || "Impossible de charger les autorisations Lexicon.";
   } finally {
@@ -123,8 +109,7 @@ const lxEnsure = () => {
   if (!LXADM.loaded && !LXADM.busy) lxLoad();
   return LXADM.loaded;
 };
-const lxRoleCounts = role =>
-  LXADM.roles.filter(r => r.role === role && lxActive(r)).length;
+const lxRoleCounts = role => LXADM.roles.filter(r => r.role === role && lxActive(r)).length;
 const lxRoleCards = () =>
   LX_ROLE_ORDER.map(role => {
     const meta = LX_ROLE_META[role];
@@ -144,10 +129,11 @@ const lxAssignmentRows = () => {
   if (!rows.length) return '<p class="mut">Aucune affectation ne correspond à cette recherche.</p>';
   return `<div class="lx-table-wrap"><table class="lx-table">
     <thead><tr><th>Utilisateur</th><th>Rôle Lexicon</th><th>Attribué le</th><th>Expiration</th><th>État</th><th>Action</th></tr></thead>
-    <tbody>${rows.map(r => {
-      const p = lxProfile(r.user_id) || {};
-      const canRevoke = lxActive(r) && !(r.user_id === S.uid && r.role === "lex_admin");
-      return `<tr>
+    <tbody>${rows
+      .map(r => {
+        const p = lxProfile(r.user_id) || {};
+        const canRevoke = lxActive(r) && !(r.user_id === S.uid && r.role === "lex_admin");
+        return `<tr>
         <td>
           <b>${esc(p.nom || "Profil sans nom")}</b>
           <small>${esc([p.service, p.role].filter(Boolean).join(" · ") || "Profil communal")}</small>
@@ -166,7 +152,8 @@ const lxAssignmentRows = () => {
           }
         </td>
       </tr>`;
-    }).join("")}</tbody>
+      })
+      .join("")}</tbody>
   </table></div>`;
 };
 const lxAssignmentView = () => {
@@ -257,7 +244,9 @@ const lxPage = () => {
     <button class="${LXADM.tab === "roles" ? "on" : ""}" data-lx="tab" data-tab="roles">Rôles et permissions</button>
   </div>`;
   const content = LXADM.tab === "roles" ? lxRolesView() : lxAssignmentView();
-  return page("MAIRIE LEXICON", `
+  return page(
+    "MAIRIE LEXICON",
+    `
     <div class="lx-hero">
       <div>
         <span class="lx-eyebrow">GOUVERNANCE LINGUISTIQUE</span>
@@ -266,7 +255,8 @@ const lxPage = () => {
       </div>
       <div class="lx-counter"><b>${active}</b><span>affectation(s) active(s)</span></div>
     </div>
-    ${tabs}${content}`);
+    ${tabs}${content}`
+  );
 };
 Object.assign(V, { sa_lex: lxPage });
 if (typeof SANAV !== "undefined" && !SANAV.some(x => x[0] === "sa_lex")) {
