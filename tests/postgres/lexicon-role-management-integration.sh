@@ -141,7 +141,7 @@ psql -v ON_ERROR_STOP=1 <<'SQL'
 BEGIN;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
-DO $
+DO $$
 DECLARE v_count integer;
 BEGIN
   SELECT count(*) INTO v_count
@@ -150,13 +150,13 @@ BEGIN
     RAISE EXCEPTION 'ASSERTION_FAILED: répertoire communal incomplet (% profils)', v_count;
   END IF;
 END;
-$;
+$$;
 COMMIT;
 
 BEGIN;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
-DO $
+DO $$
 DECLARE v_count integer;
 BEGIN
   SELECT count(*) INTO v_count
@@ -165,14 +165,14 @@ BEGIN
     RAISE EXCEPTION 'ASSERTION_FAILED: lex_manager a accès au répertoire admin';
   END IF;
 END;
-$;
+$$;
 ROLLBACK;
 
 -- Un profil citoyen ne peut pas recevoir un rôle d'administration du module.
 BEGIN;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
-DO $
+DO $$
 BEGIN
   BEGIN
     INSERT INTO public.lex_user_roles (commune_id, user_id, role, reason)
@@ -182,7 +182,7 @@ BEGIN
     WHEN check_violation THEN NULL;
   END;
 END;
-$;
+$$;
 ROLLBACK;
 
 -- L'administrateur attribue un rôle inférieur à un profil de sa commune.
