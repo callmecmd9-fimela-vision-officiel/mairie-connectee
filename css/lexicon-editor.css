@@ -1,0 +1,6 @@
+/* Atelier éditorial MAIRIE LEXICON — styles isolés. */
+#app .lx-form-grid textarea{width:100%;min-height:84px;border:1px solid var(--bd,#cbd5e1);border-radius:9px;padding:10px 11px;background:var(--card,#fff);color:inherit;font:inherit;font-size:14px;resize:vertical}
+#app .lx-form-grid button:disabled{opacity:.55;cursor:not-allowed}
+#app .lx-table td{white-space:normal}
+#app .lx-table td small{white-space:normal;max-width:260px}
+@media(max-width:760px){#app .lx-table{font-size:12px}#app .lx-table th,#app .lx-table td{padding:9px 7px}}
