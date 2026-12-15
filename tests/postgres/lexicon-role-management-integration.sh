@@ -195,7 +195,7 @@ BEGIN
     WHERE commune_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
       AND user_id = '33333333-3333-4333-8333-333333333333'
       AND role = 'lex_contributor';
-    RAISE EXCEPTION 'ASSERTION_FAILED: identité d'affectation modifiée';
+    RAISE EXCEPTION 'ASSERTION_FAILED: identité affectation modifiée';
   EXCEPTION
     WHEN insufficient_privilege THEN NULL;
   END;
