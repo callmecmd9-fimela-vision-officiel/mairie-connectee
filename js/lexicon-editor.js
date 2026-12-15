@@ -38,8 +38,9 @@ const lxeContributionRows=()=>{
  if(!rows.length)return '<p class="mut">Aucune contribution enregistrée.</p>';
  return '<div class="lx-table-wrap"><table class="lx-table"><thead><tr><th>Type</th><th>Proposition</th><th>Origine</th><th>État</th><th>Action</th></tr></thead><tbody>'+rows.map(x=>{
  const p=x.payload||{},term=p.lemma||p.term||p.variant||p.target_text||"Proposition";
- const own=x.submitter_id===S.uid,can=lxeCanValidate()&&!own&&["submitted","in_review","arbitration"].includes(x.status);
- return '<tr><td>'+lxeEsc(x.contribution_type)+'</td><td><b>'+lxeEsc(term)+'</b><small>'+(x.ai_generated?"Suggestion IA":"Contribution humaine")+'</small></td><td>'+ (own?"Vous":"Autre contributeur")+'</td><td>'+lxeEsc(x.status)+'</td><td>'+(can?'<button class="lx-action" data-lxe="review" data-id="'+lxeEsc(x.id)+'">Examiner</button>':"—")+'</td></tr>';
+ const own=x.submitter_id===S.uid,can=lxeCanValidate()&&!own&&["submitted","in_review"].includes(x.status);
+ const action=x.status==="arbitration"?"Arbitrage requis":can?'<button class="lx-action" data-lxe="review" data-id="'+lxeEsc(x.id)+'">Examiner</button>':"—";
+ return '<tr><td>'+lxeEsc(x.contribution_type)+'</td><td><b>'+lxeEsc(term)+'</b><small>'+(x.ai_generated?"Suggestion IA":"Contribution humaine")+'</small></td><td>'+ (own?"Vous":"Autre contributeur")+'</td><td>'+lxeEsc(x.status)+'</td><td>'+action+'</td></tr>';
  }).join("")+'</tbody></table></div>';
 };
 const lxeForm=()=>'<section class="lx-panel"><div class="lx-panel-title"><div><h2>Nouvelle proposition lexicale</h2><p>Une proposition reste soumise à validation humaine indépendante avant publication.</p></div></div><form id="lxe-new" class="lx-form-grid"><label>Terme wolof<input name="lemma" required maxlength="180"></label><label>Langue<select name="language_code" required>'+lxeOptions(LXE.languages,"code","name")+'</select></label><label>Classe grammaticale<input name="part_of_speech" maxlength="60" placeholder="nom, verbe, adjectif…"></label><label>Registre<select name="register"><option value="neutral">Neutre</option><option value="formal">Formel</option><option value="informal">Informel</option><option value="colloquial">Familier</option><option value="technical">Technique</option><option value="religious">Religieux</option><option value="archaic">Ancien</option><option value="unknown">À déterminer</option></select></label><label>Prononciation IPA<input name="pronunciation_ipa" maxlength="180"></label><label>Guide de prononciation<input name="pronunciation_guide" maxlength="300"></label><label class="lx-full">Définition en français<textarea name="definition" rows="3" required maxlength="3000"></textarea></label><label>Traduction française<input name="target_text" maxlength="1000"></label><label>Localité d’usage<select name="locality_name"><option value="">Non précisée</option>'+LXE_LOCALITIES.map(x=>'<option>'+lxeEsc(x)+'</option>').join("")+'</select></label><label class="lx-full">Exemple d’emploi<input name="example" maxlength="1500"></label><label class="lx-full">Source / référence<input name="source_note" maxlength="1500" placeholder="Locuteur, entretien, ouvrage, document…"></label><div class="lx-full"><button class="bt" type="submit">Soumettre pour validation</button></div></form></section>';
@@ -53,10 +54,10 @@ const lxePage=()=>{
  let content=LXE.tab==="new"?(lxeCanEdit()?lxeForm():'<div class="al">Droit de contribution requis.</div>'):LXE.tab==="contributions"?'<section class="lx-panel"><div class="lx-panel-title"><div><h2>Flux éditorial</h2><p>Contributions, provenance et état du processus de validation.</p></div><button class="bo" data-lxe="refresh">Actualiser</button></div>'+lxeContributionRows()+'</section>':'<section class="lx-panel"><div class="lx-panel-title"><div><h2>Entrées du dictionnaire</h2><p>Consultation des entrées de la commune, sans publication automatique.</p></div><button class="bo" data-lxe="refresh">Actualiser</button></div><label class="lx-search">Rechercher<input id="lxe-q" value="'+lxeEsc(LXE.query)+'" placeholder="Terme, langue, classe grammaticale…"></label>'+lxeEntryRows()+'</section>';
  return page("MAIRIE LEXICON",'<div class="lx-hero"><div><span class="lx-eyebrow">MAIRIE LEXICON · ATELIER ÉDITORIAL</span><h2>Dictionnaire municipal</h2><p>'+lxeEsc(S.co)+' · Wolof – français · corpus traçable et validé humainement</p></div><div class="lx-counter"><b>'+LXE.entries.length+'</b><span>entrée(s) consultable(s)</span></div></div>'+tabs+content);
 };
-Object.assign(V,{sa_lex_editor:lxePage});
-if(typeof SANAV!=="undefined"&&!SANAV.some(x=>x[0]==="sa_lex_editor"))SANAV.push(["sa_lex_editor","Atelier éditorial","lexicon"]);
+Object.assign(V,{lex_editor:lxePage});
+if(typeof SANAV!=="undefined"&&!SANAV.some(x=>x[0]==="lex_editor"))SANAV.push(["lex_editor","Atelier éditorial","lexicon"]);
 document.addEventListener("click",async e=>{
- const b=e.target.closest("[data-lxe]");if(!b||S.view!=="sa_lex_editor")return;
+ const b=e.target.closest("[data-lxe]");if(!b||S.view!=="lex_editor")return;
  try{
   if(b.dataset.lxe==="tab"){LXE.tab=b.dataset.tab;lxePage();render();return}
   if(b.dataset.lxe==="refresh"){lxeRefresh();return}
@@ -73,7 +74,7 @@ document.addEventListener("click",async e=>{
  }catch(err){LXE.error=err.message||"Action impossible.";LXE.busy=false;LXE.loaded=true;render()}
 });
 document.addEventListener("submit",async e=>{
- if(e.target.id!=="lxe-new"||S.view!=="sa_lex_editor")return;
+ if(e.target.id!=="lxe-new"||S.view!=="lex_editor")return;
  e.preventDefault();if(!lxeCanEdit())return;
  const f=new FormData(e.target),get=k=>String(f.get(k)||"").trim();
  const lemma=get("lemma"),definition=get("definition");
@@ -85,4 +86,4 @@ document.addEventListener("submit",async e=>{
   LXE.tab="contributions";lxeRefresh();
  }catch(err){LXE.error=err.message||"Soumission impossible.";LXE.loaded=true;render()}
 });
-document.addEventListener("input",e=>{if(e.target.id==="lxe-q"&&S.view==="sa_lex_editor"){LXE.query=e.target.value||"";const pos=e.target.selectionStart;render();const q=document.querySelector("#lxe-q");if(q){q.focus();if(pos!=null)q.setSelectionRange(pos,pos)}}});
+document.addEventListener("input",e=>{if(e.target.id==="lxe-q"&&S.view==="lex_editor"){LXE.query=e.target.value||"";const pos=e.target.selectionStart;render();const q=document.querySelector("#lxe-q");if(q){q.focus();if(pos!=null)q.setSelectionRange(pos,pos)}}});
