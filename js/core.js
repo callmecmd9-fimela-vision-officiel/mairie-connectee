@@ -615,6 +615,7 @@ async function exigerMfaSuperAdmin() {
   return false;
 }
 async function profil() {
+  S.lexAdmin = false;
   const u = (await sb.auth.getUser()).data.user;
   if (!u) {
     S.err = "Connexion impossible : session introuvable. Réessayez.";
