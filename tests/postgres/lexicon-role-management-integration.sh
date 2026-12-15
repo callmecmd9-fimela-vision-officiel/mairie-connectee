@@ -159,13 +159,13 @@ BEGIN;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
 SELECT set_config('request.jwt.claim.aal', 'aal1', true);
-DO $
+DO $aal$
 BEGIN
   IF public.lex_has_role('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', ARRAY['lex_admin']::text[]) THEN
     RAISE EXCEPTION 'ASSERTION_FAILED: lex_admin autorisé avec AAL1';
   END IF;
 END;
-$;
+$aal$;
 ROLLBACK;
 
 -- Le répertoire est accessible au lex_admin de sa commune, pas au gestionnaire.
@@ -387,7 +387,7 @@ if ! { [[ $race_status1 -eq 0 && $race_status2 -ne 0 ]] || [[ $race_status2 -eq 
 fi
 rm -rf "$race_tmp"
 
-DO $
+DO $race$
 DECLARE actual_count bigint; cached_count bigint;
 BEGIN
   SELECT count(*) INTO actual_count
@@ -402,10 +402,10 @@ BEGIN
     RAISE EXCEPTION 'ASSERTION_FAILED: compteur admin incohérent (réel %, compteur %)', actual_count, cached_count;
   END IF;
 END;
-$;
+$race$;
 
 -- Le profil du dernier administrateur ne peut pas être désactivé non plus.
-DO $
+DO $profile$
 DECLARE
   v_last_admin uuid;
 BEGIN
@@ -426,16 +426,16 @@ BEGIN
     RAISE EXCEPTION 'ASSERTION_FAILED: profil du dernier admin devenu inactif';
   END IF;
 END;
-$;
+$profile$;
 
 -- Les clients authentifiés ne disposent pas du privilège DELETE.
-DO $
+DO $delete$
 BEGIN
   IF has_table_privilege('authenticated', 'public.lex_user_roles', 'DELETE') THEN
     RAISE EXCEPTION 'ASSERTION_FAILED: DELETE encore accordé à authenticated';
   END IF;
 END;
-$$;
+$delete$;
 
 -- Nettoyage obligatoire : les scripts PostgreSQL suivants réutilisent public.profiles
 -- avec un contrat différent. Le test ne laisse aucun objet Lexicon dans leur base partagée.
