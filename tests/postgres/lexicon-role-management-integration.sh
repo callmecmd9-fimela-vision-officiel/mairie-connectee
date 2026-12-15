@@ -43,6 +43,37 @@ GRANT USAGE ON SCHEMA auth TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated;
 
+-- Stubs des fonctions trigger du schéma Lexicon existant, uniquement pour
+-- vérifier que la migration retire leur exposition RPC.
+CREATE OR REPLACE FUNCTION public.lex_audit_row()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $stub$ BEGIN RETURN NEW; END; $stub$;
+CREATE OR REPLACE FUNCTION public.lex_guard_child_editorial_status()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $stub$ BEGIN RETURN NEW; END; $stub$;
+CREATE OR REPLACE FUNCTION public.lex_guard_child_tenant()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $stub$ BEGIN RETURN NEW; END; $stub$;
+CREATE OR REPLACE FUNCTION public.lex_guard_entry_mutation()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $stub$ BEGIN RETURN NEW; END; $stub$;
+CREATE OR REPLACE FUNCTION public.lex_guard_validation()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $stub$ BEGIN RETURN NEW; END; $stub$;
+CREATE OR REPLACE FUNCTION public.lex_refresh_contribution_status()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $stub$ BEGIN RETURN NEW; END; $stub$;
+CREATE OR REPLACE FUNCTION public.lex_validation_immutable()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $stub$ BEGIN RETURN NEW; END; $stub$;
+
 CREATE TABLE public.profiles (
   id uuid PRIMARY KEY,
   commune_id uuid,
@@ -451,10 +482,26 @@ $profile$;
 
 -- Les clients authentifiés ne disposent pas du privilège DELETE.
 DO $delete$
+DECLARE
+  v_function text;
 BEGIN
   IF has_table_privilege('authenticated', 'public.lex_user_roles', 'DELETE') THEN
     RAISE EXCEPTION 'ASSERTION_FAILED: DELETE encore accordé à authenticated';
   END IF;
+
+  FOREACH v_function IN ARRAY ARRAY[
+    'public.lex_audit_row()',
+    'public.lex_guard_child_editorial_status()',
+    'public.lex_guard_child_tenant()',
+    'public.lex_guard_entry_mutation()',
+    'public.lex_guard_validation()',
+    'public.lex_refresh_contribution_status()',
+    'public.lex_validation_immutable()'
+  ] LOOP
+    IF has_function_privilege('authenticated', v_function, 'EXECUTE') THEN
+      RAISE EXCEPTION 'ASSERTION_FAILED: fonction trigger exposée en RPC: %', v_function;
+    END IF;
+  END LOOP;
 END;
 $delete$;
 
