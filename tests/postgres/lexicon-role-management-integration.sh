@@ -73,6 +73,29 @@ CREATE OR REPLACE FUNCTION public.lex_refresh_contribution_status()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public
 AS $stub$ BEGIN RETURN NEW; END; $stub$;
+
+CREATE TYPE public.lex_contribution_status AS ENUM
+  ('draft','submitted','in_review','approved','rejected','arbitration','published','withdrawn');
+CREATE TYPE public.lex_validation_decision AS ENUM
+  ('approve','reject','request_changes','abstain');
+CREATE TABLE public.lex_contributions (
+  id uuid PRIMARY KEY,
+  status public.lex_contribution_status NOT NULL DEFAULT 'submitted',
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE public.lex_validations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  contribution_id uuid NOT NULL REFERENCES public.lex_contributions(id) ON DELETE CASCADE,
+  commune_id uuid,
+  validator_id uuid NOT NULL,
+  decision public.lex_validation_decision NOT NULL,
+  validation_round smallint NOT NULL DEFAULT 1,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (contribution_id, validator_id, validation_round)
+);
+CREATE TRIGGER lex_validations_refresh_status
+AFTER INSERT OR UPDATE OR DELETE ON public.lex_validations
+FOR EACH ROW EXECUTE FUNCTION public.lex_refresh_contribution_status();
 CREATE OR REPLACE FUNCTION public.lex_validation_immutable()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, public
@@ -188,6 +211,132 @@ SQL
 
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215144652_mairie_lexicon_role_management.sql
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215144707_mairie_lexicon_security_hardening.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215150300_mairie_lexicon_contribution_status_serialization.sql
+
+# Vérifier les transitions séquentielles, UPDATE/DELETE et la sérialisation des validations.
+psql -v ON_ERROR_STOP=1 <<'SQL'
+INSERT INTO public.lex_contributions (id) VALUES
+ ('10000000-0000-4000-8000-000000000001'),
+ ('10000000-0000-4000-8000-000000000002'),
+ ('10000000-0000-4000-8000-000000000003'),
+ ('10000000-0000-4000-8000-000000000004'),
+ ('10000000-0000-4000-8000-000000000005'),
+ ('10000000-0000-4000-8000-000000000006'),
+ ('10000000-0000-4000-8000-000000000007'),
+ ('10000000-0000-4000-8000-000000000008'),
+ ('10000000-0000-4000-8000-000000000009');
+
+-- Une décision place la contribution en revue ; deux validations indépendantes l'approuvent.
+INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
+VALUES ('10000000-0000-4000-8000-000000000001','55555555-5555-4555-8555-555555555555','approve');
+DO $ BEGIN
+ IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000001') <> 'in_review'
+ THEN RAISE EXCEPTION 'ASSERTION_FAILED: une approbation doit placer la contribution en revue'; END IF;
+END $;
+INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
+VALUES ('10000000-0000-4000-8000-000000000001','33333333-3333-4333-8333-333333333333','approve');
+DO $ BEGIN
+ IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000001') <> 'approved'
+ THEN RAISE EXCEPTION 'ASSERTION_FAILED: deux approbations indépendantes doivent approuver'; END IF;
+END $;
+
+-- Une décision de rejet ouvre l'arbitrage.
+INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
+VALUES ('10000000-0000-4000-8000-000000000002','55555555-5555-4555-8555-555555555555','reject');
+DO $ BEGIN
+ IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000002') <> 'arbitration'
+ THEN RAISE EXCEPTION 'ASSERTION_FAILED: rejet non routé vers arbitrage'; END IF;
+END $;
+
+-- La suppression de la dernière décision réinitialise un état éditorial non terminal.
+INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
+VALUES ('10000000-0000-4000-8000-000000000003','55555555-5555-4555-8555-555555555555','approve');
+DELETE FROM public.lex_validations WHERE contribution_id='10000000-0000-4000-8000-000000000003';
+DO $ BEGIN
+ IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000003') <> 'submitted'
+ THEN RAISE EXCEPTION 'ASSERTION_FAILED: DELETE n''a pas réinitialisé le statut'; END IF;
+END $;
+
+-- Déplacer une validation recalcule l'ancienne et la nouvelle contribution.
+INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
+VALUES ('10000000-0000-4000-8000-000000000004','55555555-5555-4555-8555-555555555555','approve');
+UPDATE public.lex_validations
+SET contribution_id='10000000-0000-4000-8000-000000000005'
+WHERE contribution_id='10000000-0000-4000-8000-000000000004';
+DO $ BEGIN
+ IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000004') <> 'submitted'
+ THEN RAISE EXCEPTION 'ASSERTION_FAILED: ancienne contribution non recalculée après UPDATE'; END IF;
+ IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000005') <> 'in_review'
+ THEN RAISE EXCEPTION 'ASSERTION_FAILED: nouvelle contribution non recalculée après UPDATE'; END IF;
+END $;
+
+-- Déplacer une validation vers une autre ronde recalcule les deux états.
+INSERT INTO public.lex_validations (contribution_id,validator_id,decision,validation_round)
+VALUES ('10000000-0000-4000-8000-000000000006','55555555-5555-4555-8555-555555555555','approve',1);
+UPDATE public.lex_validations SET validation_round=2
+WHERE contribution_id='10000000-0000-4000-8000-000000000006';
+DO $ BEGIN
+ IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000006') <> 'in_review'
+ THEN RAISE EXCEPTION 'ASSERTION_FAILED: changement de ronde non recalculé'; END IF;
+END $;
+
+-- Les états terminaux restent immuables.
+UPDATE public.lex_contributions SET status='published'
+WHERE id='10000000-0000-4000-8000-000000000008';
+INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
+VALUES ('10000000-0000-4000-8000-000000000008','55555555-5555-4555-8555-555555555555','reject');
+DO $ BEGIN
+ IF (SELECT status FROM public.lex_contributions WHERE id='10000000-0000-4000-8000-000000000008') <> 'published'
+ THEN RAISE EXCEPTION 'ASSERTION_FAILED: statut terminal modifié'; END IF;
+END $;
+
+-- Le délai est placé avant le trigger de recalcul (ordre alphabétique des triggers AFTER).
+CREATE OR REPLACE FUNCTION public.lex_test_delay_validation_insert()
+RETURNS trigger LANGUAGE plpgsql
+AS $ BEGIN PERFORM pg_sleep(0.4); RETURN NEW; END; $;
+CREATE TRIGGER a_lex_test_delay_after_insert
+AFTER INSERT ON public.lex_validations
+FOR EACH ROW EXECUTE FUNCTION public.lex_test_delay_validation_insert();
+SQL
+
+approval_tmp=$(mktemp -d)
+psql -v ON_ERROR_STOP=1 -q >"$approval_tmp/validator1.log" 2>&1 <<'SQL' &
+INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
+VALUES ('10000000-0000-4000-8000-000000000009','55555555-5555-4555-8555-555555555555','approve');
+SQL
+approval_pid1=$!
+sleep 0.05
+psql -v ON_ERROR_STOP=1 -q >"$approval_tmp/validator2.log" 2>&1 <<'SQL' &
+INSERT INTO public.lex_validations (contribution_id,validator_id,decision)
+VALUES ('10000000-0000-4000-8000-000000000009','33333333-3333-4333-8333-333333333333','approve');
+SQL
+approval_pid2=$!
+approval_status1=0; wait "$approval_pid1" || approval_status1=$?
+approval_status2=0; wait "$approval_pid2" || approval_status2=$?
+if [[ $approval_status1 -ne 0 || $approval_status2 -ne 0 ]]; then
+  cat "$approval_tmp/validator1.log" "$approval_tmp/validator2.log"
+  rm -rf "$approval_tmp"
+  echo "ASSERTION_FAILED: validations concurrentes en erreur"
+  exit 1
+fi
+rm -rf "$approval_tmp"
+
+psql -v ON_ERROR_STOP=1 <<'SQL'
+DO $concurrent$
+DECLARE v_status public.lex_contribution_status; v_count integer;
+BEGIN
+ SELECT status INTO v_status FROM public.lex_contributions
+ WHERE id='10000000-0000-4000-8000-000000000009';
+ SELECT count(*) INTO v_count FROM public.lex_validations
+ WHERE contribution_id='10000000-0000-4000-8000-000000000009' AND decision='approve';
+ IF v_count <> 2 OR v_status <> 'approved' THEN
+   RAISE EXCEPTION 'ASSERTION_FAILED: validations concurrentes perdues (count %, status %)',v_count,v_status;
+ END IF;
+END;
+$concurrent$;
+DROP TRIGGER a_lex_test_delay_after_insert ON public.lex_validations;
+DROP FUNCTION public.lex_test_delay_validation_insert();
+SQL
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
 -- AAL1 ne doit jamais autoriser lex_admin, même en appelant directement la fonction SQL.
@@ -527,6 +676,10 @@ $delete$;
 
 -- Nettoyage obligatoire : les scripts PostgreSQL suivants réutilisent public.profiles
 -- avec un contrat différent. Le test ne laisse aucun objet Lexicon dans leur base partagée.
+DROP TABLE public.lex_validations;
+DROP TABLE public.lex_contributions;
+DROP TYPE public.lex_validation_decision;
+DROP TYPE public.lex_contribution_status;
 DROP TABLE public.lex_user_roles;
 DROP TRIGGER IF EXISTS lex_profiles_admin_count_guard ON public.profiles;
 DROP FUNCTION private.lex_guard_profile_admin_count();
