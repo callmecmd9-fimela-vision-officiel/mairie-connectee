@@ -7,7 +7,7 @@ const H = require('./harness');
   const admin = await open(12, 'aal2');
   let t = await admin.txt();
   check('Lexicon admin AAL2 : accès au portail municipal', /MAIRIE DE COMMUNE A/i.test(t));
-  const nav = admin.getByRole('button', { name: /MAIRIE LEXICON/ });
+  const nav = admin.getByRole('button', { name: 'MAIRIE LEXICON', exact: true });
   check('Lexicon admin AAL2 : entrée MAIRIE LEXICON visible', await nav.count() > 0);
   if (await nav.count()) {
     await nav.first().click();
