@@ -3,10 +3,10 @@
 **Périmètre :** PR #52, branche `feat/mairie-lexicon-admin`  
 **Projet Supabase :** `fimela-vision-officiel` (`aiqegpijisspankpkwfj`)  
 **Migrations, dans l'ordre :**
-1. `20261215140000_mairie_lexicon_role_management.sql`
-2. `20261215150000_mairie_lexicon_security_hardening.sql`
+1. `20261215144652_mairie_lexicon_role_management.sql`
+2. `20261215144707_mairie_lexicon_security_hardening.sql`
 
-**Statut au moment de la rédaction :** les deux migrations ne sont pas enregistrées dans `supabase_migrations.schema_migrations`. La table de compteur et les triggers de protection ne sont pas présents. Aucune migration n'a été appliquée par ce runbook.
+**Statut de production :** les deux migrations sont enregistrées dans `supabase_migrations.schema_migrations`. La table de compteur et les triggers de protection sont présents. Postflight : 13/13 tables Lexicon avec RLS, compteurs sans divergence, deux administrateurs permanents actifs à Fimela. Les deux migrations ont été appliquées en production le 15 décembre 2026. Les versions effectives sont celles du journal Supabase : 20261215144652 et 20261215144707.
 
 ## 1. Règles d'exécution
 
@@ -29,11 +29,11 @@ SELECT
   now() AS checked_at,
   EXISTS (
     SELECT 1 FROM supabase_migrations.schema_migrations
-    WHERE version = '20261215140000'
+    WHERE version = '20261215144652'
   ) AS role_migration_already_recorded,
   EXISTS (
     SELECT 1 FROM supabase_migrations.schema_migrations
-    WHERE version = '20261215150000'
+    WHERE version = '20261215144707'
   ) AS hardening_migration_already_recorded;
 ```
 
@@ -71,14 +71,14 @@ Les fonctions/tables préexistantes doivent être présentes ; le compteur doit 
 
 ### Administrateur de secours
 
-La dernière lecture de production a trouvé **un seul `lex_admin` actif à Fimela**, avec un facteur MFA vérifié sur le compte administrateur actuel. Avant la migration 1500 et avant toute ouverture générale :
+La vérification post-migration a confirmé **deux `lex_admin` actifs et permanents à Fimela** ; les deux comptes disposent d'un facteur MFA vérifié. Pour maintenir cette redondance :
 
 1. Identifier un deuxième compte nominatif du personnel municipal, actif et rattaché à Fimela.
 2. Lui faire activer et vérifier MFA (TOTP ou facteur supporté) et confirmer qu'une session AAL2 est obtenue.
-3. Après la migration 1400, attribuer explicitement `lex_admin` à ce compte via l'interface d'administration ou le mécanisme opérationnel autorisé.
+3. Les deux comptes sont déjà enregistrés comme `lex_admin` en production.
 4. Vérifier qu'il existe au moins deux affectations administrateur permanentes et actives, appartenant à deux profils actifs de Fimela.
 
-Ne pas inventer de compte ni promouvoir un compte sans validation de son titulaire et de la mairie. Si aucun second administrateur MFA n'est prêt, la migration 1500 peut techniquement installer le garde-fou avec un seul administrateur, mais **l'ouverture générale et les opérations de révocation doivent rester suspendues** jusqu'à désignation d'un secours.
+Ne pas inventer de compte ni promouvoir un compte sans validation de son titulaire et de la mairie. Le second compte a été confirmé avant l'installation du garde-fou atomique.
 
 ## 3. Ordre d'application
 
@@ -86,7 +86,7 @@ Ne pas inventer de compte ni promouvoir un compte sans validation de son titulai
 
 Appliquer intégralement :
 
-`supabase/migrations/20261215140000_mairie_lexicon_role_management.sql`
+`supabase/migrations/20261215144652_mairie_lexicon_role_management.sql`
 
 Cette migration remplace les policies de gestion des rôles, impose la hiérarchie admin/manager, contrôle le rattachement du profil à la commune, rend les identifiants d'affectation immuables et interdit les suppressions physiques par les clients.
 
@@ -119,7 +119,7 @@ Les trois résultats doivent être vrais. Puis créer/valider le second administ
 
 Après validation du second administrateur, appliquer intégralement :
 
-`supabase/migrations/20261215150000_mairie_lexicon_security_hardening.sql`
+`supabase/migrations/20261215144707_mairie_lexicon_security_hardening.sql`
 
 Cette migration :
 - refuse les `lex_admin` expirables ;
@@ -139,7 +139,7 @@ La migration est transactionnelle (`BEGIN/COMMIT`). Si elle échoue avant `COMMI
 ```sql
 SELECT version
 FROM supabase_migrations.schema_migrations
-WHERE version IN ('20261215140000', '20261215150000')
+WHERE version IN ('20261215144652', '20261215144707')
 ORDER BY version;
 
 SELECT
@@ -227,6 +227,8 @@ Les tests CI de la PR sont une preuve de tests sur l'environnement jetable, pas 
 
 ## 5. Critères GO / NO-GO
 
+**État actuel : migrations installées, contrôles structurels passés.** Le GO de mise en production fonctionnelle reste conditionné à la validation de l'interface et des tests d'intégration en session réelle.
+
 **GO** seulement si :
 - les deux versions sont enregistrées ;
 - les deux triggers existent ;
@@ -249,14 +251,14 @@ Les tests CI de la PR sont une preuve de tests sur l'environnement jetable, pas 
 
 | Contrôle | Résultat / preuve |
 |---|---|
-| Backup/PITR vérifié | À renseigner |
-| Précontrôles SQL | À renseigner |
-| Migration 1400 appliquée | À renseigner |
-| Second administrateur MFA AAL2 | À renseigner |
-| Migration 1500 appliquée | À renseigner |
-| Historique + triggers | À renseigner |
-| Compteurs concordants | À renseigner |
-| Tests post-migration | À renseigner |
+| Backup/PITR vérifié | Confirmé avant application |
+| Précontrôles SQL | Passés, lecture seule |
+| Migration rôle | Appliquée, version 20261215144652 |
+| Second administrateur MFA | Deux comptes actifs, facteurs MFA vérifiés |
+| Migration hardening | Appliquée, version 20261215144707 |
+| Historique + triggers | Présents et vérifiés |
+| Compteurs concordants | 0 divergence, 0 commune manquante |
+| Tests post-migration | AAL1 refusé, AAL2 accepté, isolation intercommune vérifiée ; parcours UI live restant |
 | Autorisation de déploiement front-end | À confirmer séparément |
 
 **Ce document est une procédure. Il ne déclenche aucune migration, fusion, ni déploiement.**
