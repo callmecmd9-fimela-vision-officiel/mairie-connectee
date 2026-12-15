@@ -461,6 +461,17 @@ REVOKE ALL ON FUNCTION public.lex_guard_validation() FROM PUBLIC, anon, authenti
 REVOKE ALL ON FUNCTION public.lex_refresh_contribution_status() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.lex_validation_immutable() FROM PUBLIC, anon, authenticated;
 
+-- Épingler aussi le search_path des fonctions SECURITY DEFINER historiques
+-- du dictionnaire : leurs références métier sont déjà qualifiées par schéma.
+ALTER FUNCTION public.lex_audit_row() SET search_path = '';
+ALTER FUNCTION public.lex_can_validate(uuid) SET search_path = '';
+ALTER FUNCTION public.lex_guard_child_editorial_status() SET search_path = '';
+ALTER FUNCTION public.lex_guard_child_tenant() SET search_path = '';
+ALTER FUNCTION public.lex_guard_entry_mutation() SET search_path = '';
+ALTER FUNCTION public.lex_guard_validation() SET search_path = '';
+ALTER FUNCTION public.lex_refresh_contribution_status() SET search_path = '';
+ALTER FUNCTION public.lex_validation_immutable() SET search_path = '';
+
 -- Une session anonyme Supabase utilise aussi le rôle PostgreSQL authenticated.
 -- On la bloque explicitement sur les affectations Lexicon.
 DROP POLICY IF EXISTS lex_user_roles_reject_anonymous_signins ON public.lex_user_roles;
