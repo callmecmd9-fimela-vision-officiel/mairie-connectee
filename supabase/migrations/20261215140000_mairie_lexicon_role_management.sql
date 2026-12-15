@@ -56,6 +56,45 @@ WITH CHECK (
   )
 );
 
+-- L'identité de commune du profil fait partie de l'autorisation, pas seulement
+-- la présence d'une ligne de rôle. Un rôle d'une autre commune ne donne aucun accès.
+CREATE OR REPLACE FUNCTION public.lex_has_role(
+  p_commune_id uuid,
+  p_roles text[] DEFAULT ARRAY[
+    'lex_reader',
+    'lex_contributor',
+    'lex_validator',
+    'lex_arbitrator',
+    'lex_manager',
+    'lex_admin'
+  ]::text[]
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+  SELECT auth.uid() IS NOT NULL
+    AND public.lex_current_user_is_active()
+    AND EXISTS (
+      SELECT 1
+      FROM public.profiles AS p
+      WHERE p.id = auth.uid()
+        AND p.actif IS TRUE
+        AND p.commune_id = p_commune_id
+    )
+    AND EXISTS (
+      SELECT 1
+      FROM public.lex_user_roles AS r
+      WHERE r.commune_id = p_commune_id
+        AND r.user_id = auth.uid()
+        AND r.role = ANY (p_roles)
+        AND r.revoked_at IS NULL
+        AND (r.expires_at IS NULL OR r.expires_at > now())
+    );
+$function$;
+
 -- Les affectations sont révoquées logiquement, jamais supprimées depuis le client.
 GRANT SELECT, INSERT, UPDATE ON TABLE public.lex_user_roles TO authenticated;
 REVOKE DELETE ON TABLE public.lex_user_roles FROM authenticated;
@@ -106,6 +145,11 @@ BEGIN
 
     IF NOT FOUND OR v_target_commune IS DISTINCT FROM NEW.commune_id OR v_target_active IS DISTINCT FROM true THEN
       RAISE EXCEPTION 'Le compte cible doit avoir un profil actif dans cette commune'
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF NEW.reason IS NULL OR length(btrim(NEW.reason)) = 0 THEN
+      RAISE EXCEPTION 'Le motif de l''attribution est obligatoire'
         USING ERRCODE = '23514';
     END IF;
 
