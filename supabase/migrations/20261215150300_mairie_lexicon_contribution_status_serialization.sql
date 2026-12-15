@@ -42,12 +42,13 @@ BEGIN
       AND x.validation_round IS NOT NULL
     ORDER BY x.contribution_id, x.validation_round
   LOOP
-    -- Le verrou force deux validateurs concurrents à recalculer successivement.
-    -- Le second recalcul voit donc la décision validée par le premier.
+    -- FOR NO KEY UPDATE sérialise les recalculs mais reste compatible avec
+    -- le verrou KEY SHARE posé par la FK de lex_validations vers lex_contributions.
+    -- FOR UPDATE provoquerait un deadlock lors de deux INSERT concurrents.
     PERFORM c.id
     FROM public.lex_contributions AS c
     WHERE c.id = v_target.contribution_id
-    FOR UPDATE;
+    FOR NO KEY UPDATE;
 
     SELECT
       count(*) FILTER (WHERE decision = 'approve'),
