@@ -172,10 +172,10 @@ const lxAssignmentRows = () => {
 const lxAssignmentView = () => {
   const options = LXADM.profiles
     .filter(p => p.actif)
-    .map(
-      p =>
-        `<option value="${esc(p.id)}">${esc(p.nom || "Profil sans nom")}${p.service ? " — " + esc(p.service) : ""} (${esc(p.role || "profil")})</option>`
-    )
+    .map(p => {
+      const label = [p.nom || "Profil sans nom", p.service].filter(Boolean).join(" — ");
+      return `<option value="${esc(p.id)}">${esc(label)} (${esc(p.role || "profil")})</option>`;
+    })
     .join("");
   const roles = LX_ROLE_ORDER.map(r => `<option value="${r}">${esc(lxRoleLabel(r))}</option>`).join("");
   return `
