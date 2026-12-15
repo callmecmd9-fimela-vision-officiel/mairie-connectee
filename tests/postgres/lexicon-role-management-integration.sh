@@ -29,6 +29,9 @@ GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
 CREATE TABLE public.profiles (
   id uuid PRIMARY KEY,
   commune_id uuid,
+  nom text,
+  role text NOT NULL,
+  service text,
   actif boolean NOT NULL DEFAULT true
 );
 
@@ -117,12 +120,13 @@ FOR SELECT
 TO authenticated
 USING (user_id = auth.uid() OR public.lex_can_manage(commune_id));
 
-INSERT INTO public.profiles (id, commune_id, actif) VALUES
-  ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true),
-  ('22222222-2222-4222-8222-222222222222', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true),
-  ('33333333-3333-4333-8333-333333333333', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true),
-  ('44444444-4444-4444-8444-444444444444', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', true),
-  ('55555555-5555-4555-8555-555555555555', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true);
+INSERT INTO public.profiles (id, commune_id, nom, role, service, actif) VALUES
+  ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Administrateur', 'super_admin', 'Administration', true),
+  ('22222222-2222-4222-8222-222222222222', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Gestionnaire', 'agent', 'Administration', true),
+  ('33333333-3333-4333-8333-333333333333', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Contributeur', 'agent', 'Culture', true),
+  ('44444444-4444-4444-8444-444444444444', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Profil externe', 'agent', 'Culture', true),
+  ('55555555-5555-4555-8555-555555555555', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Validateur', 'agent', 'Culture', true),
+  ('66666666-6666-4666-8666-666666666666', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Citoyen', 'citoyen', NULL, true);
 
 -- Bootstrap des deux habilitations initiales dans le rôle SQL propriétaire.
 INSERT INTO public.lex_user_roles (commune_id, user_id, role, reason) VALUES
@@ -133,6 +137,54 @@ SQL
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215140000_mairie_lexicon_role_management.sql
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
+-- Le répertoire est accessible au lex_admin de sa commune, pas au gestionnaire.
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+DO $
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count
+  FROM public.lex_list_commune_profiles('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+  IF v_count <> 5 THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: répertoire communal incomplet (% profils)', v_count;
+  END IF;
+END;
+$;
+COMMIT;
+
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
+DO $
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count
+  FROM public.lex_list_commune_profiles('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: lex_manager a accès au répertoire admin';
+  END IF;
+END;
+$;
+ROLLBACK;
+
+-- Un profil citoyen ne peut pas recevoir un rôle d'administration du module.
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+DO $
+BEGIN
+  BEGIN
+    INSERT INTO public.lex_user_roles (commune_id, user_id, role, reason)
+    VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '66666666-6666-4666-8666-666666666666', 'lex_admin', 'Tentative admin citoyen');
+    RAISE EXCEPTION 'ASSERTION_FAILED: lex_admin attribué à un profil citoyen';
+  EXCEPTION
+    WHEN check_violation THEN NULL;
+  END;
+END;
+$;
+ROLLBACK;
+
 -- L'administrateur attribue un rôle inférieur à un profil de sa commune.
 BEGIN;
 SET LOCAL ROLE authenticated;
@@ -269,6 +321,7 @@ $$;
 -- avec un contrat différent. Le test ne laisse aucun objet Lexicon dans leur base partagée.
 DROP TABLE public.lex_user_roles;
 DROP FUNCTION private.lex_guard_user_role_mutation();
+DROP FUNCTION public.lex_list_commune_profiles(uuid);
 DROP FUNCTION public.lex_can_manage(uuid);
 DROP FUNCTION public.lex_has_role(uuid, text[]);
 DROP FUNCTION public.lex_current_user_is_active();
