@@ -16,6 +16,11 @@ $roles$;
 CREATE SCHEMA IF NOT EXISTS auth;
 CREATE SCHEMA IF NOT EXISTS private;
 
+CREATE TABLE public.communes (id uuid PRIMARY KEY);
+INSERT INTO public.communes (id) VALUES
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+
 CREATE OR REPLACE FUNCTION auth.uid()
 RETURNS uuid
 LANGUAGE sql
@@ -23,8 +28,19 @@ STABLE
 AS $$
   SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid;
 $$;
+CREATE OR REPLACE FUNCTION auth.jwt()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+AS $
+  SELECT jsonb_build_object(
+    'sub', auth.uid(),
+    'aal', COALESCE(NULLIF(current_setting('request.jwt.claim.aal', true), ''), 'aal2')
+  );
+$;
 GRANT USAGE ON SCHEMA auth TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated;
 
 CREATE TABLE public.profiles (
   id uuid PRIMARY KEY,
@@ -135,8 +151,23 @@ INSERT INTO public.lex_user_roles (commune_id, user_id, role, reason) VALUES
 SQL
 
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215140000_mairie_lexicon_role_management.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261215150000_mairie_lexicon_security_hardening.sql
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
+-- AAL1 ne doit jamais autoriser lex_admin, même en appelant directement la fonction SQL.
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+SELECT set_config('request.jwt.claim.aal', 'aal1', true);
+DO $
+BEGIN
+  IF public.lex_has_role('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', ARRAY['lex_admin']::text[]) THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: lex_admin autorisé avec AAL1';
+  END IF;
+END;
+$;
+ROLLBACK;
+
 -- Le répertoire est accessible au lex_admin de sa commune, pas au gestionnaire.
 BEGIN;
 SET LOCAL ROLE authenticated;
@@ -308,6 +339,71 @@ END;
 $$;
 ROLLBACK;
 
+-- Test de concurrence réel : deux sessions révoquent simultanément deux admins.
+-- Une seule transaction doit réussir ; l'autre doit constater le compteur à 1.
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '55555555-5555-4555-8555-555555555555', true);
+SELECT set_config('request.jwt.claim.aal', 'aal2', true);
+INSERT INTO public.lex_user_roles (commune_id, user_id, role, reason)
+VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '22222222-2222-4222-8222-222222222222', 'lex_admin', 'Test de concurrence');
+COMMIT;
+
+race_tmp=$(mktemp -d)
+psql -v ON_ERROR_STOP=1 >"$race_tmp/admin1.log" 2>&1 <<'SQL' &
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '55555555-5555-4555-8555-555555555555', true);
+SELECT set_config('request.jwt.claim.aal', 'aal2', true);
+UPDATE public.lex_user_roles SET revoked_at = clock_timestamp()
+WHERE commune_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  AND user_id = '55555555-5555-4555-8555-555555555555'
+  AND role = 'lex_admin' AND revoked_at IS NULL;
+SELECT pg_sleep(1);
+COMMIT;
+SQL
+race_pid1=$!
+sleep 0.15
+psql -v ON_ERROR_STOP=1 >"$race_tmp/admin2.log" 2>&1 <<'SQL' &
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
+SELECT set_config('request.jwt.claim.aal', 'aal2', true);
+UPDATE public.lex_user_roles SET revoked_at = clock_timestamp()
+WHERE commune_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  AND user_id = '22222222-2222-4222-8222-222222222222'
+  AND role = 'lex_admin' AND revoked_at IS NULL;
+SELECT pg_sleep(1);
+COMMIT;
+SQL
+race_pid2=$!
+race_status1=0; wait "$race_pid1" || race_status1=$?
+race_status2=0; wait "$race_pid2" || race_status2=$?
+if ! { [[ $race_status1 -eq 0 && $race_status2 -ne 0 ]] || [[ $race_status2 -eq 0 && $race_status1 -ne 0 ]]; }; then
+  cat "$race_tmp/admin1.log" "$race_tmp/admin2.log"
+  rm -rf "$race_tmp"
+  echo "ASSERTION_FAILED: les deux révocations concurrentes n'ont pas produit exactement un succès"
+  exit 1
+fi
+rm -rf "$race_tmp"
+
+DO $
+DECLARE actual_count bigint; cached_count bigint;
+BEGIN
+  SELECT count(*) INTO actual_count
+  FROM public.lex_user_roles r
+  JOIN public.profiles p ON p.id = r.user_id AND p.commune_id = r.commune_id AND p.actif IS TRUE
+  WHERE r.commune_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    AND r.role = 'lex_admin' AND r.revoked_at IS NULL AND r.expires_at IS NULL;
+  SELECT active_admin_count INTO cached_count
+  FROM private.lex_commune_admin_counts
+  WHERE commune_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  IF actual_count <> cached_count OR cached_count <> 1 THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: compteur admin incohérent (réel %, compteur %)', actual_count, cached_count;
+  END IF;
+END;
+$;
+
 -- Les clients authentifiés ne disposent pas du privilège DELETE.
 DO $$
 BEGIN
@@ -320,12 +416,18 @@ $$;
 -- Nettoyage obligatoire : les scripts PostgreSQL suivants réutilisent public.profiles
 -- avec un contrat différent. Le test ne laisse aucun objet Lexicon dans leur base partagée.
 DROP TABLE public.lex_user_roles;
+DROP TRIGGER IF EXISTS lex_profiles_admin_count_guard ON public.profiles;
+DROP FUNCTION private.lex_guard_profile_admin_count();
 DROP FUNCTION private.lex_guard_user_role_mutation();
+DROP FUNCTION private.lex_adjust_commune_admin_count(uuid, integer);
+DROP TABLE private.lex_commune_admin_counts;
 DROP FUNCTION public.lex_list_commune_profiles(uuid);
 DROP FUNCTION public.lex_can_manage(uuid);
 DROP FUNCTION public.lex_has_role(uuid, text[]);
 DROP FUNCTION public.lex_current_user_is_active();
 DROP TABLE public.profiles;
+DROP TABLE public.communes;
+DROP FUNCTION auth.jwt();
 DROP FUNCTION auth.uid();
 
 SELECT 'PASS: MAIRIE LEXICON role management security tests' AS result;
