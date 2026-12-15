@@ -2,7 +2,7 @@
    Accès via la console Super Admin ; autorisation métier vérifiée par lex_user_roles + RLS.
    Aucun privilège n'est accordé côté client : PostgreSQL reste l'autorité. */
 Object.assign(IC, {
-  lexicon: '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5z"/><path d="M4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h6"/>'
+  lexicon: "<path d=\"M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5z\"/><path d=\"M4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h6\"/>"
 });
 
 const LX_ROLE_META = {
@@ -148,12 +148,23 @@ const lxAssignmentRows = () => {
       const p = lxProfile(r.user_id) || {};
       const canRevoke = lxActive(r) && !(r.user_id === S.uid && r.role === "lex_admin");
       return `<tr>
-        <td><b>${esc(p.nom || "Profil sans nom")}</b><small>${esc([p.service, p.role].filter(Boolean).join(" · ") || "Profil communal")}</small></td>
+        <td>
+          <b>${esc(p.nom || "Profil sans nom")}</b>
+          <small>${esc([p.service, p.role].filter(Boolean).join(" · ") || "Profil communal")}</small>
+        </td>
         <td>${esc(lxRoleLabel(r.role))}</td>
         <td>${esc(lxDate(r.granted_at))}</td>
         <td>${esc(lxDate(r.expires_at))}</td>
         <td>${lxStatus(r)}</td>
-        <td>${canRevoke ? `<button class="lx-action" data-lx="revoke" data-id="${esc(r.id)}">Révoquer</button>` : r.user_id === S.uid && r.role === "lex_admin" && lxActive(r) ? '<span class="mut">Compte courant</span>' : "—"}</td>
+        <td>
+          ${
+            canRevoke
+              ? `<button class="lx-action" data-lx="revoke" data-id="${esc(r.id)}">Révoquer</button>`
+              : r.user_id === S.uid && r.role === "lex_admin" && lxActive(r)
+                ? '<span class="mut">Compte courant</span>'
+                : "—"
+          }
+        </td>
       </tr>`;
     }).join("")}</tbody>
   </table></div>`;
@@ -161,29 +172,54 @@ const lxAssignmentRows = () => {
 const lxAssignmentView = () => {
   const options = LXADM.profiles
     .filter(p => p.actif)
-    .map(p => `<option value="${esc(p.id)}">${esc(p.nom || "Profil sans nom")}${p.service ? " — " + esc(p.service) : ""} (${esc(p.role || "profil")})</option>`)
+    .map(
+      p =>
+        `<option value="${esc(p.id)}">${esc(p.nom || "Profil sans nom")}${p.service ? " — " + esc(p.service) : ""} (${esc(p.role || "profil")})</option>`
+    )
     .join("");
   const roles = LX_ROLE_ORDER.map(r => `<option value="${r}">${esc(lxRoleLabel(r))}</option>`).join("");
   return `
     <section class="lx-panel">
-      <div class="lx-panel-title"><div><h2>Attribuer un rôle</h2><p>Seuls les profils actifs rattachés à cette commune sont proposés.</p></div></div>
+      <div class="lx-panel-title">
+        <div>
+          <h2>Attribuer un rôle</h2>
+          <p>Seuls les profils actifs rattachés à cette commune sont proposés.</p>
+        </div>
+      </div>
       <div class="lx-form-grid">
         <label>Utilisateur<select id="lx-user"><option value="">Choisir un profil communal</option>${options}</select></label>
         <label>Rôle<select id="lx-role">${roles}</select></label>
-        <label class="lx-full">Motif de l'attribution<input id="lx-reason" maxlength="500" placeholder="Ex. Désignation par la mairie / compétence linguistique"></label>
+        <label class="lx-full">
+          Motif de l'attribution
+          <input id="lx-reason" maxlength="500" placeholder="Ex. Désignation par la mairie / compétence linguistique">
+        </label>
         <div class="lx-full"><button class="bt" data-lx="grant" ${options ? "" : "disabled"}>Attribuer le rôle</button></div>
       </div>
       <p class="lx-note">Une affectation révoquée ou expirée peut être réactivée. Toute attribution est journalisée.</p>
     </section>
     <section class="lx-panel">
-      <div class="lx-panel-title"><div><h2>Affectations existantes</h2><p>Les révocations sont conservées dans l'historique.</p></div><button class="bo" data-lx="refresh">Actualiser</button></div>
-      <label class="lx-search">Rechercher une affectation<input id="lx-filter" value="${esc(LXADM.filter)}" placeholder="Nom, service ou rôle"></label>
+      <div class="lx-panel-title">
+        <div>
+          <h2>Affectations existantes</h2>
+          <p>Les révocations sont conservées dans l'historique.</p>
+        </div>
+        <button class="bo" data-lx="refresh">Actualiser</button>
+      </div>
+      <label class="lx-search">
+        Rechercher une affectation
+        <input id="lx-filter" value="${esc(LXADM.filter)}" placeholder="Nom, service ou rôle">
+      </label>
       ${lxAssignmentRows()}
     </section>`;
 };
 const lxRolesView = () => `
   <section class="lx-panel">
-    <div class="lx-panel-title"><div><h2>Catalogue des rôles</h2><p>Les capacités sont contrôlées côté PostgreSQL par RLS et fonctions d'autorisation.</p></div></div>
+    <div class="lx-panel-title">
+      <div>
+        <h2>Catalogue des rôles</h2>
+        <p>Les capacités sont contrôlées côté PostgreSQL par RLS et fonctions d'autorisation.</p>
+      </div>
+    </div>
     <div class="lx-role-grid">${lxRoleCards()}</div>
   </section>
   <section class="lx-panel">
@@ -200,9 +236,21 @@ const lxRolesView = () => `
 const lxPage = () => {
   if (!S.sa) return page("MAIRIE LEXICON", '<div class="al">Accès réservé à la console d’administration.</div>');
   if (!S.cid) return page("MAIRIE LEXICON", '<div class="al">Aucune commune sélectionnée.</div>');
-  if (!lxEnsure() || LXADM.busy) return page("MAIRIE LEXICON", '<div class="lx-loading">Chargement des autorisations et des profils…</div>');
-  if (LXADM.error) return page("MAIRIE LEXICON", `<div class="al" role="alert">${esc(LXADM.error)}</div><button class="bo" data-lx="refresh">Réessayer</button>`);
-  if (LXADM.denied) return page("MAIRIE LEXICON", '<div class="al" role="alert">Ce compte ne possède pas de rôle lex_admin actif pour la commune sélectionnée.</div>');
+  if (!lxEnsure() || LXADM.busy) {
+    return page("MAIRIE LEXICON", '<div class="lx-loading">Chargement des autorisations et des profils…</div>');
+  }
+  if (LXADM.error) {
+    return page(
+      "MAIRIE LEXICON",
+      `<div class="al" role="alert">${esc(LXADM.error)}</div><button class="bo" data-lx="refresh">Réessayer</button>`
+    );
+  }
+  if (LXADM.denied) {
+    return page(
+      "MAIRIE LEXICON",
+      '<div class="al" role="alert">Ce compte ne possède pas de rôle lex_admin actif pour la commune sélectionnée.</div>'
+    );
+  }
   const active = LXADM.roles.filter(lxActive).length;
   const tabs = `<div class="lx-tabs">
     <button class="${LXADM.tab === "assign" ? "on" : ""}" data-lx="tab" data-tab="assign">Affectations</button>
@@ -210,7 +258,14 @@ const lxPage = () => {
   </div>`;
   const content = LXADM.tab === "roles" ? lxRolesView() : lxAssignmentView();
   return page("MAIRIE LEXICON", `
-    <div class="lx-hero"><div><span class="lx-eyebrow">GOUVERNANCE LINGUISTIQUE</span><h2>Administration du lexique</h2><p>${esc(S.co)} · Gestion des habilitations et des responsabilités éditoriales.</p></div><div class="lx-counter"><b>${active}</b><span>affectation(s) active(s)</span></div></div>
+    <div class="lx-hero">
+      <div>
+        <span class="lx-eyebrow">GOUVERNANCE LINGUISTIQUE</span>
+        <h2>Administration du lexique</h2>
+        <p>${esc(S.co)} · Gestion des habilitations et des responsabilités éditoriales.</p>
+      </div>
+      <div class="lx-counter"><b>${active}</b><span>affectation(s) active(s)</span></div>
+    </div>
     ${tabs}${content}`);
 };
 Object.assign(V, { sa_lex: lxPage });
