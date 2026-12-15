@@ -6,6 +6,8 @@
 1. `20261215144652_mairie_lexicon_role_management.sql`
 2. `20261215144707_mairie_lexicon_security_hardening.sql`
 
+**AVERTISSEMENT — ne pas réexécuter ces migrations en production.** Les deux versions sont déjà appliquées ; ce runbook sert de trace et de référence d'incident.
+
 **Statut de production :** les deux migrations sont enregistrées dans `supabase_migrations.schema_migrations`. La table de compteur et les triggers de protection sont présents. Postflight : 13/13 tables Lexicon avec RLS, compteurs sans divergence, deux administrateurs permanents actifs à Fimela. Les deux migrations ont été appliquées en production le 15 décembre 2026. Les versions effectives sont celles du journal Supabase : 20261215144652 et 20261215144707.
 
 ## 1. Règles d'exécution
@@ -52,7 +54,7 @@ SELECT
 FROM public.lex_user_roles;
 ```
 
-`lex_admin_with_expiration` doit être égal à zéro dans toutes les communes. La migration 1500 s'arrête volontairement si elle trouve une affectation administrateur expirante. Ne pas modifier automatiquement ces lignes : toute régularisation doit être explicitement décidée et auditée.
+`lex_admin_with_expiration` doit être égal à zéro dans toutes les communes. La migration de durcissement s'arrête volontairement si elle trouve une affectation administrateur expirante. Ne pas modifier automatiquement ces lignes : toute régularisation doit être explicitement décidée et auditée.
 
 Vérifier également les fonctions et objets de base :
 
@@ -67,7 +69,7 @@ SELECT
   to_regclass('private.lex_commune_admin_counts') IS NULL AS counter_table_not_yet_created;
 ```
 
-Les fonctions/tables préexistantes doivent être présentes ; le compteur doit encore être absent avant la migration 1500.
+Les fonctions/tables préexistantes doivent être présentes ; le compteur doit encore être absent avant la migration de durcissement.
 
 ### Administrateur de secours
 
@@ -243,7 +245,7 @@ Les tests CI de la PR sont une preuve de tests sur l'environnement jetable, pas 
 ## 6. Retour arrière et gestion d'incident
 
 - **Échec avant COMMIT d'une migration :** la transaction est annulée. Capturer l'erreur, vérifier l'absence de la version dans l'historique et l'absence des objets partiellement créés avant toute nouvelle tentative.
-- **Migration 1400 validée, migration 1500 échouée :** ne pas appliquer de migration inverse improvisée. Garder les mutations administratives suspendues, conserver la migration 1400 et corriger/rejouer la migration 1500 après diagnostic. Le premier garde-fou de dernier administrateur n'est pas encore sérialisé contre la concurrence.
+- **Migration des rôles validée, migration de durcissement échouée :** ne pas appliquer de migration inverse improvisée. Garder les mutations administratives suspendues, conserver la migration des rôles et corriger/rejouer la migration de durcissement après diagnostic. Le premier garde-fou de dernier administrateur n'est pas encore sérialisé contre la concurrence.
 - **Deux migrations validées, incident front-end :** revenir à la version front-end précédente si nécessaire, mais conserver les protections de base. Le front-end ne doit pas pouvoir contourner les contrôles PostgreSQL.
 - **Besoin réel de revenir sur le schéma :** préparer une migration corrective distincte, revue et testée sur une copie restaurée. Ne pas supprimer la table de compteur, les triggers ou les policies en production comme procédure standard : cela retirerait les garanties de sécurité et pourrait rendre le dernier administrateur révocable.
 
