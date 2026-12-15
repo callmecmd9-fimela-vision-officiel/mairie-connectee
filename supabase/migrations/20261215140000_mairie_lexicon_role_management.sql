@@ -182,7 +182,7 @@ BEGIN
     END IF;
 
     IF NEW.role IN ('lex_admin', 'lex_manager')
-       AND v_target_role NOT IN (
+       AND coalesce(v_target_role, '') NOT IN (
          'maire', 'adjoint', 'cabinet', 'secretariat', 'finances',
          'rh', 'etat_civil', 'technique', 'agent', 'conseiller',
          'comptable', 'super_admin', 'admin_mairie'
