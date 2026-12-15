@@ -33,7 +33,7 @@ const LX_ROLE_META = {
   },
   lex_admin: {
     label: "Administrateur",
-    description: "Administrer tous les rôles et paramètres du module pour sa commune.",
+    description: "Attribuer, révoquer et superviser tous les rôles Lexicon de sa commune.",
     level: "Administration complète"
   }
 };
@@ -288,6 +288,12 @@ document.addEventListener("click", async event => {
       }
       const profile = lxProfile(userId);
       if (!profile || !profile.actif) throw new Error("Le profil sélectionné n'est pas actif dans cette commune.");
+      if (
+        role === "lex_admin" &&
+        !window.confirm("Ce rôle donne le contrôle complet des habilitations MAIRIE LEXICON de la commune. Continuer ?")
+      ) {
+        return;
+      }
       const existing = LXADM.roles.find(r => r.user_id === userId && r.role === role);
       target.disabled = true;
       if (existing) {
