@@ -348,6 +348,7 @@ SELECT set_config('request.jwt.claim.aal', 'aal2', true);
 INSERT INTO public.lex_user_roles (commune_id, user_id, role, reason)
 VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '22222222-2222-4222-8222-222222222222', 'lex_admin', 'Test de concurrence');
 COMMIT;
+SQL
 
 race_tmp=$(mktemp -d)
 psql -v ON_ERROR_STOP=1 >"$race_tmp/admin1.log" 2>&1 <<'SQL' &
@@ -387,6 +388,7 @@ if ! { [[ $race_status1 -eq 0 && $race_status2 -ne 0 ]] || [[ $race_status2 -eq 
 fi
 rm -rf "$race_tmp"
 
+psql -v ON_ERROR_STOP=1 <<'SQL'
 DO $race$
 DECLARE actual_count bigint; cached_count bigint;
 BEGIN
