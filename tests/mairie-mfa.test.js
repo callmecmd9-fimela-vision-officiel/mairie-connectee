@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const core = fs.readFileSync(require("node:path").join(__dirname, "..", "js", "core.js"), "utf8");
 
-function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", status: "verified" }], active = true } = {}) {
+function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", status: "verified" }], active = true, lexAdmin = false } = {}) {
   const calls = [];
   const profile = { role, commune_id: role === "super_admin" ? null : "c1", actif: active };
   const sb = {
@@ -42,9 +42,15 @@ function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", 
         select() { return q; },
         eq() { return q; },
         order() { return q; },
+        is() { return q; },
         maybeSingle: async () => ({ data: profile, error: null }),
         then(resolve, reject) {
-          const rows = table === "communes" ? [{ id: "c1", slug: "fimela", nom: "Fimela" }] : [];
+          const rows =
+            table === "communes"
+              ? [{ id: "c1", slug: "fimela", nom: "Fimela" }]
+              : table === "lex_user_roles" && lexAdmin
+                ? [{ expires_at: null, revoked_at: null }]
+                : [];
           return Promise.resolve({ data: rows, error: null }).then(resolve, reject);
         },
       };
@@ -116,6 +122,24 @@ function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", 
     await vm.runInContext("profil()", x.context);
     assert.ok(x.calls.some(c => Array.isArray(c) && c[0] === "unenroll" && c[1] === "pending-old"));
     assert.ok(x.calls.includes("enroll"));
+  });
+
+  await test("lex_admin AAL1 : MFA obligatoire avant ouverture du module", async () => {
+    const x = setup({ role: "agent", aal: "aal1", lexAdmin: true });
+    const ok = await vm.runInContext("profil()", x.context);
+    assert.equal(ok, false);
+    assert.equal(vm.runInContext("S.sa", x.context), false);
+    assert.equal(vm.runInContext("S.lexAdmin", x.context), false);
+    assert.ok(x.calls.some(c => Array.isArray(c) && c[0] === "challenge"));
+  });
+
+  await test("lex_admin AAL2 : accès module autorisé", async () => {
+    const x = setup({ role: "agent", aal: "aal2", lexAdmin: true });
+    const ok = await vm.runInContext("profil()", x.context);
+    assert.equal(ok, true);
+    assert.equal(vm.runInContext("S.sa", x.context), false);
+    assert.equal(vm.runInContext("S.lexAdmin", x.context), true);
+    assert.equal(vm.runInContext("S.pr", x.context), "agent");
   });
 
   await test("maire AAL1 : aucun défi MFA plateforme imposé", async () => {
