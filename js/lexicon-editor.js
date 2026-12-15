@@ -6,6 +6,7 @@ const LXE = {
 const LXE_LOCALITIES=["Fimela","Baboucar Toumbou","Djilor","Kobongoye","Kobongoye 2","Mar Fafaco","Mar Lothie","Mar Soulou","Mbissel","Ndangane village","Ndangane campement","Ndiédieng","Samba Dia","Samba Diallo","Simal","Yayème"];
 const lxeEsc=s=>esc(s==null?"":s);
 const lxeHas=role=>LXE.roles.some(r=>r.role===role&&!r.revoked_at&&(!r.expires_at||new Date(r.expires_at)>new Date()));
+const lxeCanRead=()=>["lex_reader","lex_contributor","lex_validator","lex_arbitrator","lex_manager","lex_admin"].some(lxeHas);
 const lxeCanEdit=()=>["lex_contributor","lex_validator","lex_arbitrator","lex_manager","lex_admin"].some(lxeHas);
 const lxeCanValidate=()=>["lex_validator","lex_arbitrator","lex_manager","lex_admin"].some(lxeHas);
 async function lxeLoad(){
@@ -47,7 +48,7 @@ const lxePage=()=>{
  if(!LXE.loaded&&!LXE.busy)lxeLoad();
  if(LXE.busy)return page("MAIRIE LEXICON",'<div class="lx-loading">Chargement de l’atelier éditorial…</div>');
  if(LXE.error)return page("MAIRIE LEXICON",'<div class="al" role="alert">'+lxeEsc(LXE.error)+'</div><button class="bo" data-lxe="refresh">Réessayer</button>');
- if(!lxeCanEdit()&&!lxeCanValidate())return page("MAIRIE LEXICON",'<div class="al">Aucun rôle éditorial actif n’est attribué à ce compte.</div>');
+ if(!lxeCanRead())return page("MAIRIE LEXICON",'<div class="al">Aucun rôle éditorial actif n’est attribué à ce compte.</div>');
  const tabs='<div class="lx-tabs"><button data-lxe="tab" data-tab="entries" class="'+(LXE.tab==="entries"?"on":"")+'">Dictionnaire</button><button data-lxe="tab" data-tab="contributions" class="'+(LXE.tab==="contributions"?"on":"")+'">Contributions</button><button data-lxe="tab" data-tab="new" class="'+(LXE.tab==="new"?"on":"")+'">Nouvelle proposition</button></div>';
  let content=LXE.tab==="new"?(lxeCanEdit()?lxeForm():'<div class="al">Droit de contribution requis.</div>'):LXE.tab==="contributions"?'<section class="lx-panel"><div class="lx-panel-title"><div><h2>Flux éditorial</h2><p>Contributions, provenance et état du processus de validation.</p></div><button class="bo" data-lxe="refresh">Actualiser</button></div>'+lxeContributionRows()+'</section>':'<section class="lx-panel"><div class="lx-panel-title"><div><h2>Entrées du dictionnaire</h2><p>Consultation des entrées de la commune, sans publication automatique.</p></div><button class="bo" data-lxe="refresh">Actualiser</button></div><label class="lx-search">Rechercher<input id="lxe-q" value="'+lxeEsc(LXE.query)+'" placeholder="Terme, langue, classe grammaticale…"></label>'+lxeEntryRows()+'</section>';
  return page("MAIRIE LEXICON",'<div class="lx-hero"><div><span class="lx-eyebrow">MAIRIE LEXICON · ATELIER ÉDITORIAL</span><h2>Dictionnaire municipal</h2><p>'+lxeEsc(S.co)+' · Wolof – français · corpus traçable et validé humainement</p></div><div class="lx-counter"><b>'+LXE.entries.length+'</b><span>entrée(s) consultable(s)</span></div></div>'+tabs+content);
