@@ -524,6 +524,7 @@ const espAll = () =>
 const espV = () => espAll().filter(x => !x.h);
 const okv = v =>
   (v === "sa_lex" && S.lexAdmin) ||
+  (v === "lex_editor" && !!S.role && !!S.cid) ||
   (S.sa
     ? SANAV.some(n => n[0] == v) && (v !== "sa_lex" || S.lexAdmin)
     : isA()
@@ -1284,8 +1285,11 @@ const tb = t => {
 const page = (t, b) =>
   S.inS ? b : `<div class="tbw">${tb(t)}</div><div class="ct">${S.err ? `<div class="${alCls(S.err)} tst" role="alert">${esc(S.err)}</div>` : ""}${b}</div>`;
 const NAV = () => {
-  const lexNav = items => (S.lexAdmin ? items.concat([["sa_lex", "MAIRIE LEXICON", "lexicon"]]) : items);
-  if (S.sa) return S.lexAdmin ? SANAV : SANAV.filter(n => n[0] !== "sa_lex");
+  const lexNav = items => items.concat(
+    ...(S.lexAdmin ? [["sa_lex", "MAIRIE LEXICON — Administration", "lexicon"]] : []),
+    [["lex_editor", "Atelier éditorial MAIRIE LEXICON", "lexicon"]]
+  );
+  if (S.sa) return SANAV.filter(n => n[0] !== "sa_lex" || S.lexAdmin);
   if (isA()) return lexNav(ANAV);
   if (isS()) return lexNav(SNAV);
   const n = [["dash", "Accueil", "home"]];
