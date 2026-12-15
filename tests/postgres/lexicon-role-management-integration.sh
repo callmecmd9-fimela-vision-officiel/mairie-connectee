@@ -265,5 +265,15 @@ BEGIN
 END;
 $$;
 
+-- Nettoyage obligatoire : les scripts PostgreSQL suivants réutilisent public.profiles
+-- avec un contrat différent. Le test ne laisse aucun objet Lexicon dans leur base partagée.
+DROP TABLE public.lex_user_roles;
+DROP FUNCTION private.lex_guard_user_role_mutation();
+DROP FUNCTION public.lex_can_manage(uuid);
+DROP FUNCTION public.lex_has_role(uuid, text[]);
+DROP FUNCTION public.lex_current_user_is_active();
+DROP TABLE public.profiles;
+DROP FUNCTION auth.uid();
+
 SELECT 'PASS: MAIRIE LEXICON role management security tests' AS result;
 SQL
