@@ -30,7 +30,7 @@ REVOKE ALL ON TABLE private.lex_commune_admin_counts FROM PUBLIC, anon, authenti
 -- Initialisation/reconciliation idempotente du compteur à partir des rôles
 -- non révoqués appartenant à un profil actif de la même commune.
 INSERT INTO private.lex_commune_admin_counts (commune_id, active_admin_count)
-SELECT c.id, count(r.id)::bigint
+SELECT c.id, count(p.id)::bigint
 FROM public.communes AS c
 LEFT JOIN public.lex_user_roles AS r
   ON r.commune_id = c.id
@@ -161,6 +161,11 @@ DECLARE
   v_new_active boolean := false;
 BEGIN
   IF TG_OP = 'INSERT' THEN
+    IF NEW.role = 'lex_admin' AND NEW.expires_at IS NOT NULL THEN
+      RAISE EXCEPTION 'Le rôle lex_admin ne peut pas expirer ; utilisez une révocation explicite'
+        USING ERRCODE = '22023';
+    END IF;
+
     IF v_actor IS NOT NULL THEN
       v_is_admin := public.lex_has_role(NEW.commune_id, ARRAY['lex_admin']::text[]);
       v_is_manager := public.lex_has_role(NEW.commune_id, ARRAY['lex_manager']::text[]);
@@ -226,6 +231,11 @@ BEGIN
   END IF;
 
   IF TG_OP = 'UPDATE' THEN
+    IF NEW.role = 'lex_admin' AND NEW.expires_at IS NOT NULL THEN
+      RAISE EXCEPTION 'Le rôle lex_admin ne peut pas expirer ; utilisez une révocation explicite'
+        USING ERRCODE = '22023';
+    END IF;
+
     IF v_actor IS NOT NULL THEN
       IF NEW.id IS DISTINCT FROM OLD.id
          OR NEW.commune_id IS DISTINCT FROM OLD.commune_id
