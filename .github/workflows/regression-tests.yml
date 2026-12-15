@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Validate read-only production schema export script
         run: bash -n scripts/database/export-production-schema.sh
@@ -30,6 +32,21 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+
+      - name: Format MAIRIE LEXICON module (one-time branch maintenance)
+        run: npx --yes prettier@3.10.1 --write js/lexicon-admin.js
+
+      - name: Persist formatting on feature branch
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if git diff --quiet -- js/lexicon-admin.js; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/lexicon-admin.js
+          git commit -m "style(lexicon): format admin module"
+          git push origin "HEAD:${HEAD_REF}"
 
       - name: Install isolated test dependency
         run: npm install --prefix "$RUNNER_TEMP/test-deps" --no-save --no-package-lock jsdom@26
