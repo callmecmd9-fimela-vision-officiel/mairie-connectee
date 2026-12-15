@@ -20,7 +20,7 @@ grant select on all tables in schema public to authenticated;
 
 insert into public.communes(id,nom,slug,statut) values
  ('aaaaaaaa-0000-0000-0000-00000000000a','Commune A','commune-a','actif'),('bbbbbbbb-0000-0000-0000-00000000000b','Commune B','commune-b','actif');
-insert into auth.users(id,email,email_confirmed_at) select test.uid(n),'u'||n||'@example.test',case when n=7 then null else now() end from generate_series(1,14) n;
+insert into auth.users(id,email,email_confirmed_at) select test.uid(n),'u'||n||'@example.test',case when n=7 then null else now() end from generate_series(1,15) n;
 update auth.users set email='superadmin@example.test' where id=test.uid(1);
 insert into public.platform_admins(user_id,email) values (test.uid(1),'superadmin@example.test');
 insert into public.plans values ('essentiel',true) on conflict do nothing;
@@ -126,7 +126,8 @@ GRANT EXECUTE ON FUNCTION public.lex_list_commune_profiles(uuid) TO authenticate
 INSERT INTO public.profiles(id,role,commune_id,actif,nom,service) VALUES
   (test.uid(12),'admin_mairie','aaaaaaaa-0000-0000-0000-00000000000a',true,'Admin Lexicon','Secrétariat'),
   (test.uid(13),'agent','aaaaaaaa-0000-0000-0000-00000000000a',true,'Agent Lexicon','Culture'),
-  (test.uid(14),'admin_mairie','aaaaaaaa-0000-0000-0000-00000000000a',true,'Admin sans Lexicon','Administration');
+  (test.uid(14),'admin_mairie','aaaaaaaa-0000-0000-0000-00000000000a',true,'Admin sans Lexicon','Administration'),
+  (test.uid(15),'admin_mairie','bbbbbbbb-0000-0000-0000-00000000000b',true,'Profil commune B','Secrétariat');
 
 INSERT INTO public.lex_user_roles(commune_id,user_id,role,granted_by,reason) VALUES
   ('aaaaaaaa-0000-0000-0000-00000000000a',test.uid(12),'lex_admin',test.uid(12),'Test navigateur'),
