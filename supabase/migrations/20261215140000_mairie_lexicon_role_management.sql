@@ -95,6 +95,33 @@ AS $function$
     );
 $function$;
 
+-- Répertoire des profils de la commune, exposé uniquement à son lex_admin.
+-- SECURITY DEFINER est nécessaire car les politiques profiles_lecture ne donnent
+-- pas aux agents un accès à la liste complète des profils.
+CREATE OR REPLACE FUNCTION public.lex_list_commune_profiles(p_commune_id uuid)
+RETURNS TABLE (
+  id uuid,
+  nom text,
+  role text,
+  service text,
+  actif boolean
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+  SELECT p.id, p.nom, p.role, p.service, p.actif
+  FROM public.profiles AS p
+  WHERE p.commune_id = p_commune_id
+    AND p.actif IS TRUE
+    AND public.lex_has_role(p_commune_id, ARRAY['lex_admin']::text[])
+  ORDER BY p.nom NULLS LAST;
+$function$;
+
+REVOKE ALL ON FUNCTION public.lex_list_commune_profiles(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.lex_list_commune_profiles(uuid) TO authenticated;
+
 -- Les affectations sont révoquées logiquement, jamais supprimées depuis le client.
 GRANT SELECT, INSERT, UPDATE ON TABLE public.lex_user_roles TO authenticated;
 REVOKE DELETE ON TABLE public.lex_user_roles FROM authenticated;
@@ -111,6 +138,7 @@ DECLARE
   v_is_manager boolean := false;
   v_target_commune uuid;
   v_target_active boolean;
+  v_target_role text;
   v_remaining_admins bigint;
   v_old_active boolean;
   v_new_active boolean;
@@ -138,8 +166,8 @@ BEGIN
         USING ERRCODE = '42501';
     END IF;
 
-    SELECT p.commune_id, p.actif
-      INTO v_target_commune, v_target_active
+    SELECT p.commune_id, p.actif, p.role
+      INTO v_target_commune, v_target_active, v_target_role
     FROM public.profiles AS p
     WHERE p.id = NEW.user_id;
 
@@ -150,6 +178,16 @@ BEGIN
 
     IF NEW.reason IS NULL OR length(btrim(NEW.reason)) = 0 THEN
       RAISE EXCEPTION 'Le motif de l''attribution est obligatoire'
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF NEW.role IN ('lex_admin', 'lex_manager')
+       AND v_target_role NOT IN (
+         'maire', 'adjoint', 'cabinet', 'secretariat', 'finances',
+         'rh', 'etat_civil', 'technique', 'agent', 'conseiller',
+         'comptable', 'super_admin', 'admin_mairie'
+       ) THEN
+      RAISE EXCEPTION 'Les rôles administrateur et gestionnaire sont réservés aux comptes du personnel municipal'
         USING ERRCODE = '23514';
     END IF;
 
