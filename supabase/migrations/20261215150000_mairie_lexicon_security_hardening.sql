@@ -27,6 +27,11 @@ CREATE TABLE IF NOT EXISTS private.lex_commune_admin_counts (
 
 REVOKE ALL ON TABLE private.lex_commune_admin_counts FROM PUBLIC, anon, authenticated;
 
+-- Évite qu'une écriture concurrente modifie les rôles ou profils pendant la
+-- construction initiale du compteur.
+LOCK TABLE public.lex_user_roles IN SHARE ROW EXCLUSIVE MODE;
+LOCK TABLE public.profiles IN SHARE ROW EXCLUSIVE MODE;
+
 -- Initialisation/reconciliation idempotente du compteur à partir des rôles
 -- non révoqués appartenant à un profil actif de la même commune.
 INSERT INTO private.lex_commune_admin_counts (commune_id, active_admin_count)
@@ -184,7 +189,8 @@ BEGIN
       SELECT p.commune_id, p.actif, p.role
         INTO v_target_commune, v_target_active, v_target_role
       FROM public.profiles AS p
-      WHERE p.id = NEW.user_id;
+      WHERE p.id = NEW.user_id
+      FOR UPDATE;
 
       IF NOT FOUND OR v_target_commune IS DISTINCT FROM NEW.commune_id OR v_target_active IS DISTINCT FROM true THEN
         RAISE EXCEPTION 'Le compte cible doit avoir un profil actif dans cette commune'
