@@ -1,0 +1,42 @@
+/* MAIRIE LEXICON — styles du module d'administration */
+.lx-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px;margin:0 0 18px;border:1px solid var(--bd,#dce5dc);border-radius:18px;background:linear-gradient(120deg,rgba(9,74,43,.08),rgba(255,255,255,.92))}
+.lx-eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--green,#17633b)}
+.lx-hero h2{margin:6px 0;font-size:clamp(20px,3vw,28px)}
+.lx-hero p{margin:0;color:var(--muted,#64748b)}
+.lx-counter{display:grid;min-width:110px;text-align:center;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.8);border:1px solid var(--bd,#dce5dc)}
+.lx-counter b{font-size:26px;line-height:1.2}
+.lx-counter span{font-size:11px;color:var(--muted,#64748b)}
+.lx-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.lx-tabs button{border:1px solid var(--bd,#dce5dc);background:var(--card,#fff);color:inherit;border-radius:999px;padding:9px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.lx-tabs button.on{background:#14532d;color:#fff;border-color:#14532d}
+.lx-panel{background:var(--card,#fff);border:1px solid var(--bd,#dce5dc);border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:0 4px 16px rgba(15,23,42,.035)}
+.lx-panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.lx-panel-title h2{font-size:17px;margin:0 0 4px}
+.lx-panel-title p{font-size:12px;color:var(--muted,#64748b);margin:0}
+.lx-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lx-form-grid label,.lx-search{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--muted,#64748b)}
+.lx-form-grid input,.lx-form-grid select,.lx-search input{width:100%;min-height:42px;border:1px solid var(--bd,#cbd5e1);border-radius:9px;padding:9px 11px;background:var(--card,#fff);color:inherit;font:inherit;font-size:14px}
+.lx-full{grid-column:1/-1}
+.lx-note{margin:12px 0 0;color:var(--muted,#64748b);font-size:12px}
+.lx-search{max-width:420px;margin:0 0 12px}
+.lx-table-wrap{overflow:auto;max-width:100%}
+.lx-table{width:100%;border-collapse:collapse;font-size:13px}
+.lx-table th,.lx-table td{padding:11px 10px;border-bottom:1px solid var(--bd,#e2e8f0);text-align:left;vertical-align:middle;white-space:nowrap}
+.lx-table th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b)}
+.lx-table td:first-child{white-space:normal;min-width:170px}
+.lx-table td small{display:block;margin-top:3px;color:var(--muted,#64748b);font-size:11px}
+.lx-status{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800}
+.lx-active{background:#dcfce7;color:#166534}
+.lx-revoked{background:#fee2e2;color:#991b1b}
+.lx-expired{background:#fef3c7;color:#92400e}
+.lx-action{border:1px solid #fecaca;background:#fff7f7;color:#991b1b;border-radius:8px;padding:7px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.lx-role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lx-role-card{padding:14px;border:1px solid var(--bd,#dce5dc);border-radius:12px;background:var(--card,#fff)}
+.lx-role-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lx-role-head b{font-size:14px}
+.lx-role-head span{font-size:11px;color:var(--green,#17633b);font-weight:800}
+.lx-role-card p{font-size:12px;line-height:1.5;color:var(--muted,#64748b);min-height:54px;margin:9px 0}
+.lx-role-card small{font-size:11px;font-weight:800;color:var(--green,#17633b)}
+.lx-rules{margin:0;padding-left:20px;display:grid;gap:9px;font-size:13px;line-height:1.5}
+.lx-loading{padding:28px;border:1px dashed var(--bd,#cbd5e1);border-radius:14px;color:var(--muted,#64748b);text-align:center}
+@media(max-width:760px){.lx-hero{align-items:flex-start;padding:17px;flex-direction:column}.lx-counter{display:flex;align-items:center;gap:8px;min-width:0}.lx-counter b{font-size:20px}.lx-form-grid,.lx-role-grid{grid-template-columns:1fr}.lx-full{grid-column:auto}.lx-panel{padding:14px}.lx-panel-title{align-items:flex-start}}

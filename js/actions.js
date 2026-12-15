@@ -161,6 +161,7 @@ document.addEventListener("click", async e => {
       S.cid = null;
       S.uid = null;
       S.sa = false;
+      S.lexAdmin = false;
       S.db = E0;
       S.ind = {};
       await sb.auth.signOut();
@@ -170,6 +171,7 @@ document.addEventListener("click", async e => {
       S.cid = null;
       S.uid = null;
       S.sa = false;
+      S.lexAdmin = false;
       S.db = E0;
       S.ind = {};
       await sb.auth.signOut();
@@ -1135,6 +1137,7 @@ sb.auth.onAuthStateChange((ev, ses) => {
           S.role = null;
           S.cid = null;
           S.sa = false;
+          S.lexAdmin = false;
           S.uid = null;
           S.err = "Votre session a expiré ou a changé (" + ev + "). Reconnectez-vous.";
           render();

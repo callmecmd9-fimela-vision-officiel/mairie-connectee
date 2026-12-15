@@ -11,14 +11,14 @@ exports.session = (user, aal='aal1') => { const t = exports.jwt(user.id, aal); r
 exports.create = async (cfg) => {
   const db = new Client(cfg); await db.connect(); const db0 = new Client(cfg); await db0.connect(); // db0 : lectures hors transaction
   const log = { writes: [], rpc: [], edge: [] }; let chain = Promise.resolve();
-  const run = (sub, fn) => { const p = chain.then(async () => { await db.query('begin'); try {
-    if (sub) { await db.query("select set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claim.role','authenticated',true)", [sub]); await db.query('set local role authenticated'); }
+  const run = (sub, fn, claims = {}) => { const p = chain.then(async () => { await db.query('begin'); try {
+    if (sub) { await db.query("select set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claim.role','authenticated',true),set_config('request.jwt.claim.aal',$2,true),set_config('request.jwt.claim.is_anonymous',$3,true)", [sub, claims.aal || 'aal1', claims.is_anonymous ? 'true' : 'false']); await db.query('set local role authenticated'); }
     const r = await fn(); await db.query('commit'); return r; } catch (e) { await db.query('rollback'); throw e; } }); chain = p.catch(() => {}); return p; };
-  const subOf = h => { const m = /^Bearer\s+(\S+)/.exec(h.authorization || ''); if (!m) return null; try { return JSON.parse(Buffer.from(m[1].split('.')[1], 'base64url')).sub || null; } catch { return null; } };
+  const claimsOf = h => { const m = /^Bearer\s+(\S+)/.exec(h.authorization || ''); if (!m) return {}; try { return JSON.parse(Buffer.from(m[1].split('.')[1], 'base64url')); } catch { return {}; } };
   const json = (route, status, body, extra = {}) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', ...extra }, body: JSON.stringify(body) });
   const pgErr = (route, e) => json(route, 400, { message: e.message, code: e.code || 'P0001' });
 
-  async function rest(route, req, u, sub) {
+  async function rest(route, req, u, sub, claims) {
     const parts = u.pathname.replace('/rest/v1/', '').split('/');
     if (parts[0] === 'rpc') {
       const fn = parts[1]; if (!ID.test(fn)) return json(route, 404, { message: 'fn' });
@@ -26,7 +26,7 @@ exports.create = async (cfg) => {
       const info = (await db0.query("select p.proretset from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname=$1 limit 1", [fn])).rows[0];
       if (!info) return json(route, 200, fn === 'sa_stats' ? {} : []); // RPC hors périmètre testé : réponse neutre
       const call = `public.${fn}(${ks.map((k, i) => `${k} => $${i + 1}`).join(',')})`;
-      try { const r = await run(sub, async () => (await db.query(info.proretset ? `select coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb) as r from ${call} t` : `select to_jsonb(${call}) as r`, ks.map(k => typeof args[k] === 'object' && args[k] !== null ? JSON.stringify(args[k]) : args[k]))).rows[0].r); return json(route, 200, r); }
+      try { const r = await run(sub, async () => (await db.query(info.proretset ? `select coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb) as r from ${call} t` : `select to_jsonb(${call}) as r`, ks.map(k => typeof args[k] === 'object' && args[k] !== null ? JSON.stringify(args[k]) : args[k]))).rows[0].r, claims); return json(route, 200, r); }
       catch (e) { return pgErr(route, e); }
     }
     const tbl = parts[0]; if (!ID.test(tbl)) return json(route, 404, {});
@@ -45,16 +45,16 @@ exports.create = async (cfg) => {
     }
     const rg = /^(\d+)-(\d+)$/.exec(req.headers()['range'] || ''); if (rg) { limit = ` limit ${+rg[2] - +rg[1] + 1}`; off = ` offset ${+rg[1]}`; }
     const sel = (u.searchParams.get('select') || '*').split(',').map(s => s.trim()); const cols = sel.every(s => s === '*' || ID.test(s)) ? sel.join(',') : '*';
-    try { const rows = await run(sub, async () => (await db.query(`select coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb) as r from (select ${cols} from public.${tbl}${where.length ? ' where ' + where.join(' and ') : ''}${order}${limit}${off}) t`, vals)).rows[0].r);
+    try { const rows = await run(sub, async () => (await db.query(`select coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb) as r from (select ${cols} from public.${tbl}${where.length ? ' where ' + where.join(' and ') : ''}${order}${limit}${off}) t`, vals)).rows[0].r, claims);
       if (/vnd\.pgrst\.object/.test(req.headers()['accept'] || '')) return rows.length === 1 ? json(route, 200, rows[0]) : json(route, 406, { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' });
       return json(route, 200, rows); } catch (e) { return pgErr(route, e); }
   }
 
-  async function edge(route, req, sub) {
+  async function edge(route, req, sub, claims) {
     const b = JSON.parse(req.postData() || '{}'); log.edge.push({ action: b.action, sub });
     const fail = (m, s = 400) => json(route, s, { error: m }), ok = o => json(route, 200, o);
     if (!sub) return fail('Non authentifié.', 401);
-    const gate = await run(sub, async () => (await db.query('select public.is_super_admin() as g')).rows[0].g);
+    const gate = await run(sub, async () => (await db.query('select public.is_super_admin() as g')).rows[0].g, claims);
     if (gate !== true) return fail('Super-administrateur ou administrateur plateforme actif avec MFA AAL2 requis.', 403);
     if (b.action === 'ping') return ok({ ok: true });
     if (b.action === 'affecter_admin_mairie') {
@@ -79,7 +79,7 @@ exports.create = async (cfg) => {
   }
 
   exports.handler = async (route) => {
-    const req = route.request(), u = new URL(req.url()), h = req.headers(), sub = subOf(h);
+    const req = route.request(), u = new URL(req.url()), h = req.headers(), claims = claimsOf(h), sub = claims.sub || null;
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     try {
       if (u.pathname.startsWith('/auth/v1/user')) { if (!sub) return json(route, 401, { msg: 'no token' });
@@ -88,8 +88,8 @@ exports.create = async (cfg) => {
         return json(route, 200, { id: r.id, aud: 'authenticated', role: 'authenticated', email: r.email, email_confirmed_at: r.email_confirmed_at, app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z', factors: sa ? [{ id: 'f1', factor_type: 'totp', status: 'verified' }] : [] }); }
       if (u.pathname.startsWith('/auth/v1/logout')) return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
       if (u.pathname.startsWith('/auth/v1/')) return json(route, 400, { msg: 'auth non simulée : ' + u.pathname });
-      if (u.pathname.startsWith('/functions/v1/sa-admin')) return await edge(route, req, sub);
-      if (u.pathname.startsWith('/rest/v1/')) return await rest(route, req, u, sub);
+      if (u.pathname.startsWith('/functions/v1/sa-admin')) return await edge(route, req, sub, claims);
+      if (u.pathname.startsWith('/rest/v1/')) return await rest(route, req, u, sub, claims);
       if (u.pathname.startsWith('/storage/v1/')) return json(route, 200, []);
       return json(route, 404, { message: 'non simulé ' + u.pathname });
     } catch (e) { return json(route, 500, { message: 'backend de test : ' + e.message }); }
