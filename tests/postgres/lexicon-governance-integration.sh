@@ -33,6 +33,12 @@ CREATE TABLE public.profiles (id uuid PRIMARY KEY, commune_id uuid REFERENCES pu
 INSERT INTO public.communes VALUES ('aaaaaaaa-0000-4000-8000-000000000000','fimela'),
                                    ('bbbbbbbb-0000-4000-8000-000000000000','autre');
 SQL
+# Les rôles sont communs à tout le serveur : en CI, service_role existe déjà sans BYPASSRLS
+# (laissé par un test précédent). On reproduit Supabase, puis on remet l'état trouvé.
+if [ "$(psql -X -At -d "$DB" -c "SELECT rolbypassrls FROM pg_roles WHERE rolname='service_role'")" = f ]; then
+  run -c "ALTER ROLE service_role BYPASSRLS"
+  trap 'psql -X -q -c "ALTER ROLE service_role NOBYPASSRLS"; rm -rf "$TMP"; psql -X -q -c "DROP DATABASE IF EXISTS $DB"' EXIT
+fi
 run -f supabase/baseline/lexicon_v1_as_deployed.sql >/dev/null
 # Comme sur Supabase : les nouveaux objets reçoivent tous les droits par défaut, à la migration de les retirer.
 run -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role"
