@@ -189,3 +189,9 @@ Historique réaligné en lecture/écriture sur supabase_migrations uniquement (a
 - `20261215144652_mairie_lexicon_role_management.sql` : **appliquée en production le 2026-12-15** : hiérarchie stricte `lex_admin` / `lex_manager`, contrôle du rattachement du profil à la commune, répertoire des profils exposé par RPC au seul administrateur de la commune, affectations immuables avec révocation logique et protection du dernier administrateur actif.
 - `20261215144707_mairie_lexicon_security_hardening.sql` : **appliquée en production le 2026-12-15** : exigence AAL2 pour `lex_admin`, compteur transactionnel atomique par commune, garde-fous de désactivation/transfert des profils, `search_path` vide pour les fonctions privilégiées et refus des sessions anonymes.
 - `20261215150947_mairie_lexicon_contribution_status_serialization.sql` : **appliquée en production le 2026-12-15** : recalcul des anciennes et nouvelles cibles sur INSERT/UPDATE/DELETE, verrou transactionnel `FOR NO KEY UPDATE` compatible avec les verrous de clé étrangère, et sérialisation des validations concurrentes sans interblocage.
+
+## MAIRIE LEXICON — migration 1/5 (2026-12-16) : PROPOSÉE, non appliquée
+
+`20261216090000_lexicon_variant_kind_inflected.sql` puis `20261216090100_lexicon_scope_model.sql`.
+Retour arrière : `supabase/rollback/20261216090100_lexicon_scope_model.down.sql`.
+À faire avant application : branche de recette, sauvegarde restaurable, autorisation explicite du propriétaire.
