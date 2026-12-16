@@ -221,7 +221,10 @@ const pendingFiles = [
   '20261215144652_mairie_lexicon_role_management.sql',
   '20261215144707_mairie_lexicon_security_hardening.sql',
   // MAIRIE LEXICON — recalcul concurrent des validations, appliquée en production sous la version 20261215150947.
-  '20261215150947_mairie_lexicon_contribution_status_serialization.sql'
+  '20261215150947_mairie_lexicon_contribution_status_serialization.sql',
+  // MAIRIE LEXICON — migration 1/5 (portée globale/communale, localités, relations, règles) — PROPOSÉE, non appliquée.
+  '20261216090000_lexicon_variant_kind_inflected.sql',
+  '20261216090100_lexicon_scope_model.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();

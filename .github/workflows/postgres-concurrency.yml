@@ -6,6 +6,8 @@ on:
       - 'supabase/migrations/**'
       - 'supabase/production-ready/**'
       - 'supabase/proposed/**'
+      - 'supabase/baseline/**'
+      - 'supabase/rollback/**'
       - 'tests/postgres/**'
       - 'supabase/VERIFY_ALL.sql'
       - 'tests/browser/**'
@@ -19,6 +21,8 @@ on:
       - 'supabase/migrations/**'
       - 'supabase/production-ready/**'
       - 'supabase/proposed/**'
+      - 'supabase/baseline/**'
+      - 'supabase/rollback/**'
       - 'tests/postgres/**'
       - 'supabase/VERIFY_ALL.sql'
       - 'tests/browser/**'
@@ -58,6 +62,8 @@ jobs:
         run: bash tests/postgres/ia-usage-concurrency.sh
       - name: PostgreSQL 17 — MAIRIE LEXICON (RBAC, isolation et dernier administrateur)
         run: bash tests/postgres/lexicon-role-management-integration.sh
+      - name: PostgreSQL 17 — MAIRIE LEXICON (portée globale et communale, montée / descente / montée)
+        run: bash tests/postgres/lexicon-scope-integration.sh
       - name: PostgreSQL 17 — MFA, paie and adjoint authorization guards
         run: bash tests/postgres/security-guards-integration.sh
       - name: PostgreSQL 17 — roles admin_mairie, statuts, anti-élévation, isolation
