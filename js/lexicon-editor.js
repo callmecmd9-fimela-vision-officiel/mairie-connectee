@@ -1,70 +1,99 @@
-/* MAIRIE LEXICON — atelier éditorial. PostgreSQL/RLS reste l'autorité. */
+/* MAIRIE LEXICON — atelier éditorial. PostgreSQL/RLS reste l'autorité : aucune écriture de statut ici. */
 const LXE = {
   loaded: false,
   busy: false,
+  sending: false,
   error: "",
   roles: [],
   entries: [],
   contributions: [],
   languages: [],
-  categories: [],
+  sources: [],
   tab: "entries",
-  query: "",
-  selected: null
+  query: ""
 };
-const LXE_LOCALITIES = [
-  "Fimela",
-  "Baboucar Toumbou",
-  "Djilor",
-  "Kobongoye",
-  "Kobongoye 2",
-  "Mar Fafaco",
-  "Mar Lothie",
-  "Mar Soulou",
-  "Mbissel",
-  "Ndangane village",
-  "Ndangane campement",
-  "Ndiédieng",
-  "Samba Dia",
-  "Samba Diallo",
-  "Simal",
-  "Yayème"
-];
+const LXE_SOURCE_TYPES = {
+  book: "Ouvrage",
+  article: "Article",
+  dictionary: "Dictionnaire",
+  interview: "Entretien",
+  audio: "Audio",
+  archive: "Archive",
+  official_document: "Document officiel",
+  expert: "Expert",
+  other: "Autre"
+};
+const LXE_KINDS = {
+  word: "Mot",
+  locution: "Locution",
+  expression: "Expression",
+  idiom: "Idiotisme",
+  proverb: "Proverbe",
+  formula: "Formule"
+};
+const LXE_REGISTERS = {
+  neutral: "Neutre",
+  formal: "Formel",
+  informal: "Informel",
+  colloquial: "Familier",
+  technical: "Technique",
+  religious: "Religieux",
+  archaic: "Ancien",
+  unknown: "À déterminer"
+};
+const LXE_STATUS = {
+  draft: "Brouillon",
+  submitted: "Soumise",
+  in_review: "En relecture",
+  approved: "Approuvée",
+  arbitration: "En arbitrage",
+  rejected: "Rejetée",
+  published: "Publiée"
+};
 const lxeEsc = s => esc(s == null ? "" : s);
-const lxeHas = role => LXE.roles.some(r => r.role === role && !r.revoked_at && (!r.expires_at || new Date(r.expires_at) > new Date()));
-const lxeCanRead = () => ["lex_reader", "lex_contributor", "lex_validator", "lex_arbitrator", "lex_manager", "lex_admin"].some(lxeHas);
-const lxeCanEdit = () => ["lex_contributor", "lex_validator", "lex_arbitrator", "lex_manager", "lex_admin"].some(lxeHas);
-const lxeCanValidate = () => ["lex_validator", "lex_arbitrator", "lex_manager", "lex_admin"].some(lxeHas);
+const lxeHas = (...names) =>
+  LXE.roles.some(r => names.includes(r.role) && !r.revoked_at && (!r.expires_at || new Date(r.expires_at) > new Date()));
+const lxeCanRead = () => lxeHas("lex_reader", "lex_contributor", "lex_validator", "lex_arbitrator", "lex_manager", "lex_admin");
+const lxeCanEdit = () => lxeHas("lex_contributor", "lex_validator", "lex_arbitrator", "lex_manager", "lex_admin");
+const lxeData = r => {
+  if (r.error) throw r.error;
+  return r.data;
+};
 async function lxeLoad() {
   if (LXE.busy || !S.uid || !S.cid) return;
   LXE.busy = true;
   LXE.error = "";
   try {
-    const [roles, entries, contrib, languages, categories] = await Promise.all([
-      sb.from("lex_user_roles").select("role,revoked_at,expires_at").eq("commune_id", S.cid).eq("user_id", S.uid),
-      sb
-        .from("lex_entries")
-        .select(
-          "id,language_code,lemma,part_of_speech,register,status,visibility,pronunciation_ipa,pronunciation_guide,created_at,updated_at"
-        )
-        .eq("commune_id", S.cid)
-        .order("updated_at", { ascending: false })
-        .limit(100),
-      sb
-        .from("lex_contributions")
-        .select("id,contribution_type,target_entry_id,payload,submitter_id,status,ai_generated,created_at,submitted_at,resolution_note")
-        .eq("commune_id", S.cid)
-        .order("created_at", { ascending: false })
-        .limit(100),
-      sb.from("lex_languages").select("code,name,native_name,is_active").eq("is_active", true).order("name"),
-      sb.from("lex_categories").select("id,name").eq("commune_id", S.cid).eq("is_active", true).order("sort_order")
-    ]);
-    for (const x of [roles, entries, contrib, languages, categories]) if (x.error) throw x.error;
-    LXE.roles = roles.data || [];
-    LXE.entries = entries.data || [];
-    LXE.contributions = contrib.data || [];
-    LXE.languages = languages.data || [];
-    LXE.categories = categories.data || [];
+    const [roles, entries, contributions, languages, sources] = (
+      await Promise.all([
+        sb.from("lex_user_roles").select("role,revoked_at,expires_at").eq("commune_id", S.cid).eq("user_id", S.uid),
+        sb
+          .from("lex_entries")
+          .select("id,language_code,lemma,part_of_speech,status")
+          .eq("commune_id", S.cid)
+          .order("updated_at", { ascending: false })
+          .limit(100),
+        sb
+          .from("lex_contributions")
+          .select("id,contribution_type,payload,submitter_id,status,created_at")
+          .eq("commune_id", S.cid)
+          .order("created_at", { ascending: false })
+          .limit(100),
+        sb.from("lex_languages").select("code,name").eq("is_active", true).order("name"),
+        sb
+          .from("lex_sources")
+          .select("id,title,source_type")
+          .or("commune_id.is.null,commune_id.eq." + S.cid)
+          .order("title")
+      ])
+    ).map(lxeData);
+    Object.assign(LXE, {
+      roles: roles || [],
+      entries: entries || [],
+      contributions: contributions || [],
+      languages: languages || [],
+      sources: sources || []
+    });
   } catch (e) {
     LXE.error = e.message || "Chargement du lexique impossible.";
   } finally {
@@ -77,81 +106,85 @@ const lxeRefresh = () => {
   LXE.loaded = false;
   lxeLoad();
 };
-const lxeOptions = (rows, value, label) =>
-  rows.map(x => '<option value="' + lxeEsc(x[value]) + '">' + lxeEsc(x[label]) + "</option>").join("");
+const lxeOptions = pairs => pairs.map(([v, l]) => `<option value="${lxeEsc(v)}">${lxeEsc(l)}</option>`).join("");
+const lxeTable = (head, rows) =>
+  `<div class="lx-table-wrap"><table class="lx-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const lxeButton = (action, id, label, extra = "") =>
+  `<button class="lx-action" data-lxe="${action}" data-id="${lxeEsc(id)}" ${extra}>${label}</button>`;
 const lxeEntryRows = () => {
   const q = LXE.query.trim().toLocaleLowerCase("fr");
-  const rows = LXE.entries.filter(x =>
-    [x.lemma, x.language_code, x.part_of_speech, x.status].join(" ").toLocaleLowerCase("fr").includes(q)
+  const rows = LXE.entries.filter(x => [x.lemma, x.language_code, x.part_of_speech].join(" ").toLocaleLowerCase("fr").includes(q));
+  if (!rows.length) return '<p class="mut">Aucune entrée trouvée.</p>';
+  return lxeTable(
+    ["Terme", "Langue", "Classe", "État"],
+    rows.map(
+      x =>
+        `<tr><td><b>${lxeEsc(x.lemma)}</b></td><td>${lxeEsc(x.language_code)}</td><td>${lxeEsc(x.part_of_speech || "—")}</td><td>${lxeEsc(x.status)}</td></tr>`
+    )
   );
-  if (!rows.length)
-    return '<p class="mut">Aucune entrée trouvée. Les nouvelles propositions peuvent être créées dans « Contributions ».</p>';
-  return (
-    '<div class="lx-table-wrap"><table class="lx-table"><thead><tr><th>Terme</th><th>Langue</th><th>Classe</th><th>État</th><th>Prononciation</th></tr></thead><tbody>' +
-    rows
-      .map(
-        x =>
-          "<tr><td><b>" +
-          lxeEsc(x.lemma) +
-          "</b><small>" +
-          lxeEsc(x.register || "Registre non précisé") +
-          "</small></td><td>" +
-          lxeEsc(x.language_code) +
-          "</td><td>" +
-          lxeEsc(x.part_of_speech || "—") +
-          "</td><td>" +
-          lxeEsc(x.status) +
-          "</td><td>" +
-          lxeEsc(x.pronunciation_ipa || x.pronunciation_guide || "—") +
-          "</td></tr>"
-      )
-      .join("") +
-    "</tbody></table></div>"
-  );
+};
+const lxeActions = x => {
+  const own = x.submitter_id === S.uid;
+  if (x.status === "draft" && own) return lxeButton("submit", x.id, "Soumettre");
+  if (x.status === "approved" && lxeHas("lex_manager", "lex_admin")) return lxeButton("publish", x.id, "Publier");
+  const review = lxeHas("lex_validator") && !own && ["submitted", "in_review"].includes(x.status);
+  if (review)
+    return [
+      ["approve", "Approuver"],
+      ["request_changes", "À revoir"],
+      ["reject", "Rejeter"]
+    ]
+      .map(([d, l]) => lxeButton("review", x.id, l, `data-decision="${d}"`))
+      .join(" ");
+  return x.status === "arbitration" ? "Arbitrage requis" : "—";
 };
 const lxeContributionRows = () => {
-  const rows = LXE.contributions;
-  if (!rows.length) return '<p class="mut">Aucune contribution enregistrée.</p>';
-  return (
-    '<div class="lx-table-wrap"><table class="lx-table"><thead><tr><th>Type</th><th>Proposition</th><th>Origine</th><th>État</th><th>Action</th></tr></thead><tbody>' +
-    rows
-      .map(x => {
-        const p = x.payload || {},
-          term = p.lemma || p.term || p.variant || p.target_text || "Proposition";
-        const own = x.submitter_id === S.uid,
-          can = lxeCanValidate() && !own && ["submitted", "in_review"].includes(x.status);
-        const action =
-          x.status === "arbitration"
-            ? "Arbitrage requis"
-            : can
-              ? '<button class="lx-action" data-lxe="review" data-id="' + lxeEsc(x.id) + '">Examiner</button>'
-              : "—";
-        return (
-          "<tr><td>" +
-          lxeEsc(x.contribution_type) +
-          "</td><td><b>" +
-          lxeEsc(term) +
-          "</b><small>" +
-          (x.ai_generated ? "Suggestion IA" : "Contribution humaine") +
-          "</small></td><td>" +
-          (own ? "Vous" : "Autre contributeur") +
-          "</td><td>" +
-          lxeEsc(x.status) +
-          "</td><td>" +
-          action +
-          "</td></tr>"
-        );
-      })
-      .join("") +
-    "</tbody></table></div>"
+  if (!LXE.contributions.length) return '<p class="mut">Aucune contribution enregistrée.</p>';
+  return lxeTable(
+    ["Type", "Proposition", "Auteur", "État", "Action"],
+    LXE.contributions.map(x => {
+      const p = x.payload || {};
+      const term = p.entry?.lemma || p.title || p.lemma || "Proposition";
+      const detail = p.senses?.[0]?.definition || p.author_name || "";
+      return `<tr><td>${x.contribution_type === "source" ? "Source" : "Mot"}</td><td><b>${lxeEsc(term)}</b><small>${lxeEsc(detail)}</small></td><td>${x.submitter_id === S.uid ? "Vous" : "Autre contributeur"}</td><td>${lxeEsc(LXE_STATUS[x.status] || x.status)}</td><td>${lxeActions(x)}</td></tr>`;
+    })
   );
 };
-const lxeForm = () =>
-  '<section class="lx-panel"><div class="lx-panel-title"><div><h2>Nouvelle proposition lexicale</h2><p>Une proposition reste soumise à validation humaine indépendante avant publication.</p></div></div><form id="lxe-new" class="lx-form-grid"><label>Terme wolof<input name="lemma" required maxlength="180"></label><label>Langue<select name="language_code" required>' +
-  lxeOptions(LXE.languages, "code", "name") +
-  '</select></label><label>Classe grammaticale<input name="part_of_speech" maxlength="60" placeholder="nom, verbe, adjectif…"></label><label>Registre<select name="register"><option value="neutral">Neutre</option><option value="formal">Formel</option><option value="informal">Informel</option><option value="colloquial">Familier</option><option value="technical">Technique</option><option value="religious">Religieux</option><option value="archaic">Ancien</option><option value="unknown">À déterminer</option></select></label><label>Prononciation IPA<input name="pronunciation_ipa" maxlength="180"></label><label>Guide de prononciation<input name="pronunciation_guide" maxlength="300"></label><label class="lx-full">Définition en français<textarea name="definition" rows="3" required maxlength="3000"></textarea></label><label>Traduction française<input name="target_text" maxlength="1000"></label><label>Localité d’usage<select name="locality_name"><option value="">Non précisée</option>' +
-  LXE_LOCALITIES.map(x => "<option>" + lxeEsc(x) + "</option>").join("") +
-  '</select></label><label class="lx-full">Exemple d’emploi<input name="example" maxlength="1500"></label><label class="lx-full">Source / référence<input name="source_note" maxlength="1500" placeholder="Locuteur, entretien, ouvrage, document…"></label><div class="lx-full"><button class="bt" type="submit">Soumettre pour validation</button></div></form></section>';
+const lxePanel = (title, text, body) =>
+  `<section class="lx-panel"><div class="lx-panel-title"><div><h2>${title}</h2><p>${text}</p></div><button class="bo" data-lxe="refresh">Actualiser</button></div>${body}</section>`;
+const lxeLanguageField = () =>
+  `<label>Langue<select name="language_code" required>${lxeOptions(LXE.languages.map(x => [x.code, x.name]))}</select></label>`;
+const lxeWordForm = () => {
+  if (!LXE.sources.length)
+    return lxePanel(
+      "Nouveau mot",
+      "Un mot doit citer une source publiée.",
+      '<div class="al">Aucune source publiée. Proposez d’abord une source dans l’onglet « Nouvelle source ».</div>'
+    );
+  return lxePanel(
+    "Nouveau mot",
+    "Deux validations indépendantes sont requises avant publication. La traduction et les exemples s’ajouteront après publication.",
+    `<form id="lxe-new" class="lx-form-grid"><label>Terme<input name="lemma" required maxlength="180"></label>${lxeLanguageField()}<label>Type<select name="entry_kind">${lxeOptions(Object.entries(LXE_KINDS))}</select></label><label>Visibilité<select name="visibility">${lxeOptions(
+      [
+        ["commune", "Commune"],
+        ["public", "Publique"],
+        ["private", "Privée"]
+      ]
+    )}</select></label><label>Classe grammaticale<input name="part_of_speech" maxlength="60"></label><label>Registre<select name="register">${lxeOptions(Object.entries(LXE_REGISTERS))}</select></label><label>Prononciation IPA<input name="pronunciation_ipa" maxlength="180"></label><label>Guide de prononciation<input name="pronunciation_guide" maxlength="300"></label><label class="lx-full">Définition en français<textarea name="definition" rows="3" required maxlength="3000"></textarea></label><label>Source<select name="source_id" required><option value="">Choisir…</option>${lxeOptions(LXE.sources.map(x => [x.id, x.title]))}</select></label><label>Précision sur la source<input name="evidence_note" maxlength="1500" placeholder="Page, date de l’entretien…"></label><div class="lx-full"><button class="bt" type="submit">Soumettre pour validation</button></div></form>`
+  );
+};
+const lxeSourceForm = () =>
+  lxePanel(
+    "Nouvelle source",
+    "Une source devient sélectionnable après deux validations et sa publication.",
+    `<form id="lxe-source" class="lx-form-grid"><label>Titre<input name="title" required maxlength="300"></label><label>Type<select name="source_type">${lxeOptions(Object.entries(LXE_SOURCE_TYPES))}</select></label>${lxeLanguageField()}<label>Accès<select name="access_level">${lxeOptions(
+      [
+        ["internal", "Interne"],
+        ["public", "Public"],
+        ["restricted", "Restreint"]
+      ]
+    )}</select></label><label class="lx-full">Auteur ou locuteur (obligatoire pour un entretien ou un expert)<input name="author_name" maxlength="300"></label><div class="lx-full"><button class="bt" type="submit">Soumettre pour validation</button></div></form>`
+  );
 const lxePage = () => {
   if (!S.cid) return page("MAIRIE LEXICON", '<div class="al">Aucune commune sélectionnée.</div>');
   if (!LXE.loaded && !LXE.busy) lxeLoad();
@@ -159,137 +192,132 @@ const lxePage = () => {
   if (LXE.error)
     return page(
       "MAIRIE LEXICON",
-      '<div class="al" role="alert">' + lxeEsc(LXE.error) + '</div><button class="bo" data-lxe="refresh">Réessayer</button>'
+      `<div class="al" role="alert">${lxeEsc(LXE.error)}</div><button class="bo" data-lxe="refresh">Réessayer</button>`
     );
   if (!lxeCanRead()) return page("MAIRIE LEXICON", '<div class="al">Aucun rôle éditorial actif n’est attribué à ce compte.</div>');
-  const tabs =
-    '<div class="lx-tabs"><button data-lxe="tab" data-tab="entries" class="' +
-    (LXE.tab === "entries" ? "on" : "") +
-    '">Dictionnaire</button><button data-lxe="tab" data-tab="contributions" class="' +
-    (LXE.tab === "contributions" ? "on" : "") +
-    '">Contributions</button><button data-lxe="tab" data-tab="new" class="' +
-    (LXE.tab === "new" ? "on" : "") +
-    '">Nouvelle proposition</button></div>';
-  let content =
-    LXE.tab === "new"
-      ? lxeCanEdit()
-        ? lxeForm()
-        : '<div class="al">Droit de contribution requis.</div>'
-      : LXE.tab === "contributions"
-        ? '<section class="lx-panel"><div class="lx-panel-title"><div><h2>Flux éditorial</h2><p>Contributions, provenance et état du processus de validation.</p></div><button class="bo" data-lxe="refresh">Actualiser</button></div>' +
-          lxeContributionRows() +
-          "</section>"
-        : '<section class="lx-panel"><div class="lx-panel-title"><div><h2>Entrées du dictionnaire</h2><p>Consultation des entrées de la commune, sans publication automatique.</p></div><button class="bo" data-lxe="refresh">Actualiser</button></div><label class="lx-search">Rechercher<input id="lxe-q" value="' +
-          lxeEsc(LXE.query) +
-          '" placeholder="Terme, langue, classe grammaticale…"></label>' +
-          lxeEntryRows() +
-          "</section>";
+  const tabs = [
+    ["entries", "Dictionnaire"],
+    ["contributions", "Contributions"],
+    ...(lxeCanEdit()
+      ? [
+          ["new", "Nouveau mot"],
+          ["source", "Nouvelle source"]
+        ]
+      : [])
+  ];
+  const nav = `<div class="lx-tabs">${tabs.map(([t, l]) => `<button data-lxe="tab" data-tab="${t}" class="${LXE.tab === t ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  let content;
+  if (LXE.tab === "new" && lxeCanEdit()) content = lxeWordForm();
+  else if (LXE.tab === "source" && lxeCanEdit()) content = lxeSourceForm();
+  else if (LXE.tab === "contributions")
+    content = lxePanel("Flux éditorial", "Contributions et état de la validation.", lxeContributionRows());
+  else
+    content = lxePanel(
+      "Entrées du dictionnaire",
+      "Entrées de la commune.",
+      `<label class="lx-search">Rechercher<input id="lxe-q" value="${lxeEsc(LXE.query)}"></label>${lxeEntryRows()}`
+    );
   return page(
     "MAIRIE LEXICON",
-    '<div class="lx-hero"><div><span class="lx-eyebrow">MAIRIE LEXICON · ATELIER ÉDITORIAL</span><h2>Dictionnaire municipal</h2><p>' +
-      lxeEsc(S.co) +
-      ' · Wolof – français · corpus traçable et validé humainement</p></div><div class="lx-counter"><b>' +
-      LXE.entries.length +
-      "</b><span>entrée(s) consultable(s)</span></div></div>" +
-      tabs +
-      content
+    `<div class="lx-hero"><div><span class="lx-eyebrow">MAIRIE LEXICON · ATELIER ÉDITORIAL</span><h2>Dictionnaire municipal</h2><p>${lxeEsc(S.co)}</p></div><div class="lx-counter"><b>${LXE.entries.length}</b><span>entrée(s)</span></div></div>${nav}${content}`
   );
 };
+const lxeSubmit = async id => lxeData(await sb.rpc("lex_submit", { p_contribution_id: id }));
+/* Crée le brouillon puis le soumet ; si la soumission échoue, le brouillon reste dans « Contributions ». */
+async function lxePropose(type, payload) {
+  const row = lxeData(
+    await sb
+      .from("lex_contributions")
+      .insert({ commune_id: S.cid, contribution_type: type, payload, submitter_id: S.uid })
+      .select("id")
+      .single()
+  );
+  try {
+    await lxeSubmit(row.id);
+  } catch (e) {
+    window.alert("Brouillon enregistré, mais non soumis : " + e.message);
+  }
+}
 Object.assign(V, { lex_editor: lxePage });
 if (typeof SANAV !== "undefined" && !SANAV.some(x => x[0] === "lex_editor")) SANAV.push(["lex_editor", "Atelier éditorial", "lexicon"]);
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-lxe]");
-  if (!b || S.view !== "lex_editor") return;
+  if (!b || S.view !== "lex_editor" || LXE.sending) return;
+  const { lxe: action, id, tab, decision } = b.dataset;
+  if (action === "tab") {
+    LXE.tab = tab;
+    return render();
+  }
+  if (action === "refresh") return lxeRefresh();
+  LXE.sending = true;
   try {
-    if (b.dataset.lxe === "tab") {
-      LXE.tab = b.dataset.tab;
-      lxePage();
-      render();
-      return;
+    if (action === "submit") await lxeSubmit(id);
+    if (action === "publish") lxeData(await sb.rpc("lex_publish", { p_contribution_id: id }));
+    if (action === "review") {
+      let comment = null;
+      if (decision !== "approve") {
+        comment = (window.prompt("Commentaire obligatoire pour cette décision :") || "").trim();
+        if (!comment) return;
+      }
+      lxeData(await sb.rpc("lex_review", { p_contribution_id: id, p_decision: decision, p_comment: comment }));
     }
-    if (b.dataset.lxe === "refresh") {
-      lxeRefresh();
-      return;
-    }
-    if (b.dataset.lxe === "review") {
-      const c = LXE.contributions.find(x => x.id === b.dataset.id);
-      if (!c) return;
-      const choice = window.prompt(
-        "Décision indépendante : saisir approve ou reject. Pour arbitrage, utilisez le rôle arbitre et le processus dédié."
-      );
-      if (!["approve", "reject"].includes((choice || "").trim().toLowerCase())) return;
-      const comments = window.prompt("Commentaire obligatoire pour tracer la décision :") || "";
-      if (!comments.trim()) throw new Error("Un commentaire de validation est obligatoire.");
-      const ins = await sb.from("lex_validations").insert({
-        contribution_id: c.id,
-        commune_id: S.cid,
-        validator_id: S.uid,
-        decision: choice.trim().toLowerCase(),
-        comments,
-        validation_round: 1
-      });
-      if (ins.error) throw ins.error;
-      lxeRefresh();
-      return;
-    }
+    lxeRefresh();
   } catch (err) {
-    LXE.error = err.message || "Action impossible.";
-    LXE.busy = false;
-    LXE.loaded = true;
-    render();
+    window.alert(err.message || "Action impossible.");
+  } finally {
+    LXE.sending = false;
   }
 });
 document.addEventListener("submit", async e => {
-  if (e.target.id !== "lxe-new" || S.view !== "lex_editor") return;
+  const form = e.target.id;
+  if (!["lxe-new", "lxe-source"].includes(form) || S.view !== "lex_editor") return;
   e.preventDefault();
-  if (!lxeCanEdit()) return;
+  if (!lxeCanEdit() || LXE.sending) return;
   const f = new FormData(e.target),
-    get = k => String(f.get(k) || "").trim();
-  const lemma = get("lemma"),
-    definition = get("definition");
-  if (!lemma || !definition) return;
-  const payload = {
-    lemma,
-    language_code: get("language_code"),
-    part_of_speech: get("part_of_speech") || null,
-    register: get("register") || "neutral",
-    pronunciation_ipa: get("pronunciation_ipa") || null,
-    pronunciation_guide: get("pronunciation_guide") || null,
-    definition,
-    target_text: get("target_text") || null,
-    locality_name: get("locality_name") || null,
-    example: get("example") || null,
-    source_note: get("source_note") || null,
-    origin: "human_editorial_workbench",
-    schema_version: 1
-  };
+    get = k => String(f.get(k) || "").trim(),
+    opt = k => get(k) || null;
+  const payload =
+    form === "lxe-source"
+      ? {
+          title: get("title"),
+          source_type: get("source_type"),
+          access_level: get("access_level"),
+          language_code: get("language_code"),
+          author_name: opt("author_name")
+        }
+      : {
+          entry: {
+            language_code: get("language_code"),
+            lemma: get("lemma"),
+            entry_kind: get("entry_kind"),
+            visibility: get("visibility"),
+            part_of_speech: opt("part_of_speech"),
+            register: opt("register"),
+            pronunciation_ipa: opt("pronunciation_ipa"),
+            pronunciation_guide: opt("pronunciation_guide")
+          },
+          senses: [{ definition: get("definition") }],
+          sources: [{ source_id: get("source_id"), evidence_note: opt("evidence_note") }]
+        };
+  LXE.sending = true;
   try {
-    const r = await sb.from("lex_contributions").insert({
-      commune_id: S.cid,
-      contribution_type: "new_entry",
-      payload,
-      submitter_id: S.uid,
-      status: "submitted",
-      ai_generated: false
-    });
-    if (r.error) throw r.error;
+    await lxePropose(form === "lxe-source" ? "source" : "new_entry", payload);
     LXE.tab = "contributions";
     lxeRefresh();
   } catch (err) {
-    LXE.error = err.message || "Soumission impossible.";
-    LXE.loaded = true;
-    render();
+    window.alert(err.message || "Soumission impossible.");
+  } finally {
+    LXE.sending = false;
   }
 });
 document.addEventListener("input", e => {
-  if (e.target.id === "lxe-q" && S.view === "lex_editor") {
-    LXE.query = e.target.value || "";
-    const pos = e.target.selectionStart;
-    render();
-    const q = document.querySelector("#lxe-q");
-    if (q) {
-      q.focus();
-      if (pos != null) q.setSelectionRange(pos, pos);
-    }
+  if (e.target.id !== "lxe-q" || S.view !== "lex_editor") return;
+  LXE.query = e.target.value || "";
+  const pos = e.target.selectionStart;
+  render();
+  const q = document.querySelector("#lxe-q");
+  if (q) {
+    q.focus();
+    if (pos != null) q.setSelectionRange(pos, pos);
   }
 });
