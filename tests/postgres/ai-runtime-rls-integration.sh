@@ -38,6 +38,8 @@ GRANT SELECT ON public.profiles, public.communes TO authenticated;
 \i supabase/migrations/20261216093155_ai_runtime_rls.sql
 -- Idempotence
 \i supabase/migrations/20261216093155_ai_runtime_rls.sql
+\i supabase/migrations/20261217020000_ai_eval_test_split_lock.sql
+\i supabase/migrations/20261217020000_ai_eval_test_split_lock.sql
 
 GRANT USAGE ON SCHEMA public TO service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
@@ -62,6 +64,15 @@ END $f$;
 CREATE FUNCTION pg_temp.cnt(sql text) RETURNS bigint LANGUAGE plpgsql AS $f$
 DECLARE n bigint; BEGIN EXECUTE sql INTO n; RETURN n; END $f$;
 GRANT EXECUTE ON FUNCTION pg_temp.must_fail(text,text), pg_temp.cnt(text) TO PUBLIC;
+
+-- Verrou du jeu de test
+SELECT pg_temp.must_fail($$update public.ai_eval_utterances set text='autre' where split='test'$$, 'modifier une phrase de test');
+SELECT pg_temp.must_fail($$delete from public.ai_eval_utterances where split='test'$$, 'supprimer une phrase de test');
+SELECT pg_temp.must_fail($$update public.ai_eval_utterances set split='dev' where split='test'$$, 'basculer test vers dev');
+INSERT INTO public.ai_eval_utterances (expected_intent, language, text, split) VALUES ('horaires','fr','dev-1','dev');
+SELECT pg_temp.must_fail($$update public.ai_eval_utterances set split='test' where text='dev-1'$$, 'basculer dev vers test');
+UPDATE public.ai_eval_utterances SET text='dev-2' WHERE text='dev-1';
+DELETE FROM public.ai_eval_utterances WHERE text='dev-2';
 
 -- Contraintes (service)
 SELECT pg_temp.must_fail($$insert into public.ai_provider_configs(commune_id,kind,provider,secret_ref) values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','llm','x','sk-ant-valeur-reelle')$$, 'secret en clair');
@@ -130,6 +141,7 @@ SELECT pg_temp.must_fail('select private.ai_purge_sessions()','purge appelable p
 RESET ROLE;
 
 DROP TABLE public.ai_utterances, public.ai_eval_utterances, public.ai_sessions, public.ai_turn_metrics, public.ai_provider_configs, public.ai_intents;
+DROP FUNCTION private.ai_eval_test_lock();
 DROP FUNCTION private.ai_purge_sessions();
 DROP FUNCTION private.my_commune(); DROP FUNCTION private.my_role();
 DROP TABLE public.profiles, public.communes;
