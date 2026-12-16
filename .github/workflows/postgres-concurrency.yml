@@ -66,6 +66,8 @@ jobs:
         run: bash tests/postgres/lexicon-scope-integration.sh
       - name: PostgreSQL 17 — MAIRIE LEXICON (gouvernance F1 à F6, 18 tests)
         run: bash tests/postgres/lexicon-governance-integration.sh
+      - name: PostgreSQL 17 — MAIRIE AI (tables ai_*, RLS et isolation)
+        run: bash tests/postgres/ai-runtime-rls-integration.sh
       - name: PostgreSQL 17 — MFA, paie and adjoint authorization guards
         run: bash tests/postgres/security-guards-integration.sh
       - name: PostgreSQL 17 — roles admin_mairie, statuts, anti-élévation, isolation

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-16 — MAIRIE AI : tables d'exécution
+- Migration `20261216093155_ai_runtime_rls.sql` : 6 tables `ai_*` vides avec RLS (isolation par commune, anonymes bloqués, aucun secret stocké, sessions purgées toutes les 15 min). Non utilisées par l'assistant actuel.
+- Test d'intégration `tests/postgres/ai-runtime-rls-integration.sh`.
+
 ## 2026-12-15 — Signalements de naissances et décès : vérification et corrections
 - **Page mobile publiée** : `signaler.html` n'était pas dans la liste blanche `.assetsignore`, donc absente du site en ligne (404). Ajoutée (+ tests `assets-ignore` et `predeploy`).
 - Envoi différé sans réseau : le signalement est gardé sur le téléphone (sans le code) et part au retour du réseau.
