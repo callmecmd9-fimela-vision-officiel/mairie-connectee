@@ -158,6 +158,7 @@ let S = {
   cs: [],
   sa: false,
   lexAdmin: false,
+  lexEditor: false,
   co: "",
   role: null,
   pr: "",
@@ -617,6 +618,7 @@ async function exigerMfaSuperAdmin() {
 }
 async function profil() {
   S.lexAdmin = false;
+  S.lexEditor = false;
   const u = (await sb.auth.getUser()).data.user;
   if (!u) {
     S.err = "Connexion impossible : session introuvable. Réessayez.";
@@ -632,6 +634,7 @@ async function profil() {
     return false;
   }
   S.lexAdmin = false;
+  S.lexEditor = false;
   await lcm();
   const c = S.cs.find(x => x.id == p.commune_id) || (p.role == "super_admin" ? S.cs[0] : null);
   if (!c) {
@@ -651,6 +654,9 @@ async function profil() {
   /* MFA obligatoire pour tout administrateur Lexicon, en plus des admins mairie et plateforme. */
   if ((p.role === "super_admin" || p.role === "admin_mairie" || hasLexAdmin) && !(await exigerMfaSuperAdmin())) return false;
   S.lexAdmin = hasLexAdmin;
+  /* Le menu de l'atelier n'apparaît qu'avec un rôle Lexicon actif. */
+  const le = await sb.from("lex_user_roles").select("expires_at").eq("commune_id", c.id).eq("user_id", u.id).is("revoked_at", null);
+  S.lexEditor = !le.error && (le.data || []).some(r => !r.expires_at || new Date(r.expires_at).getTime() > Date.now());
   await loadSys(c.id);
   if (
     ((S.sys.maintenance || {}).actif && p.role != "super_admin") ||
@@ -1286,10 +1292,10 @@ const page = (t, b) =>
   S.inS ? b : `<div class="tbw">${tb(t)}</div><div class="ct">${S.err ? `<div class="${alCls(S.err)} tst" role="alert">${esc(S.err)}</div>` : ""}${b}</div>`;
 const NAV = () => {
   const lexNav = items => items.concat(
-    ...(S.lexAdmin ? [["sa_lex", "MAIRIE LEXICON — Administration", "lexicon"]] : []),
-    [["lex_editor", "Atelier éditorial MAIRIE LEXICON", "lexicon"]]
+    S.lexAdmin ? [["sa_lex", "MAIRIE LEXICON — Administration", "lexicon"]] : [],
+    S.lexEditor ? [["lex_editor", "Atelier éditorial MAIRIE LEXICON", "lexicon"]] : []
   );
-  if (S.sa) return SANAV.filter(n => n[0] !== "sa_lex" || S.lexAdmin);
+  if (S.sa) return SANAV.filter(n => (n[0] !== "sa_lex" || S.lexAdmin) && (n[0] !== "lex_editor" || S.lexEditor));
   if (isA()) return lexNav(ANAV);
   if (isS()) return lexNav(SNAV);
   const n = [["dash", "Accueil", "home"]];

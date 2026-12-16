@@ -220,16 +220,14 @@ document.addEventListener("click", async e => {
       if (!["approve", "reject"].includes((choice || "").trim().toLowerCase())) return;
       const comments = window.prompt("Commentaire obligatoire pour tracer la décision :") || "";
       if (!comments.trim()) throw new Error("Un commentaire de validation est obligatoire.");
-      const ins = await sb
-        .from("lex_validations")
-        .insert({
-          contribution_id: c.id,
-          commune_id: S.cid,
-          validator_id: S.uid,
-          decision: choice.trim().toLowerCase(),
-          comments,
-          validation_round: 1
-        });
+      const ins = await sb.from("lex_validations").insert({
+        contribution_id: c.id,
+        commune_id: S.cid,
+        validator_id: S.uid,
+        decision: choice.trim().toLowerCase(),
+        comments,
+        validation_round: 1
+      });
       if (ins.error) throw ins.error;
       lxeRefresh();
       return;
@@ -266,16 +264,14 @@ document.addEventListener("submit", async e => {
     schema_version: 1
   };
   try {
-    const r = await sb
-      .from("lex_contributions")
-      .insert({
-        commune_id: S.cid,
-        contribution_type: "new_entry",
-        payload,
-        submitter_id: S.uid,
-        status: "submitted",
-        ai_generated: false
-      });
+    const r = await sb.from("lex_contributions").insert({
+      commune_id: S.cid,
+      contribution_type: "new_entry",
+      payload,
+      submitter_id: S.uid,
+      status: "submitted",
+      ai_generated: false
+    });
     if (r.error) throw r.error;
     LXE.tab = "contributions";
     lxeRefresh();
