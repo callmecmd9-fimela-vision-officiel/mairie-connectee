@@ -206,3 +206,5 @@ Retour arrière : `supabase/rollback/20261216090100_lexicon_scope_model.down.sql
 Retour arrière : `supabase/rollback/20261217000000_lexicon_governance_circuit.down.sql`.
 À faire avant application : sauvegarde dont la restauration a été testée, autorisation explicite du propriétaire.
 - `20261216093155_ai_runtime_rls.sql` : **appliquée en production le 2026-12-16 sur demande explicite** : 6 tables `ai_*` vides, RLS, anonymes bloqués, tables service sans droit client, purge pg_cron des sessions. Testée sur PostgreSQL jetable.
+- `20261217010000_lexicon_lookup_search.sql` : **proposée, en attente de « applique »** (active pg_trgm et unaccent). Testée sur PostgreSQL jetable et rejouée en transaction annulée en production.
+- `20261217020000_ai_eval_test_split_lock.sql` : **proposée, en attente de « applique »**. Testée sur PostgreSQL jetable.

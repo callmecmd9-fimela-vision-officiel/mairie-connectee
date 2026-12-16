@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-17 — MAIRIE AI Phase B : recherche du Lexicon
+- Migration `20261217010000_lexicon_lookup_search.sql` : `lex_normalize`, `lex_fold`, index dérivé `lex_lookup` (publié seulement, suit les données), recherche `lex_lookup_search` (exact, sans accents, tolérance aux fautes), index trigramme sur démarches et services.
+- Migration `20261217020000_ai_eval_test_split_lock.sql` : phrases `split = test` verrouillées.
+- Guide de validation et protocole du jeu de test dans `docs/mairie-ai/`.
+
 ## 2026-12-16 — MAIRIE AI : tables d'exécution
 - Migration `20261216093155_ai_runtime_rls.sql` : 6 tables `ai_*` vides avec RLS (isolation par commune, anonymes bloqués, aucun secret stocké, sessions purgées toutes les 15 min). Non utilisées par l'assistant actuel.
 - Test d'intégration `tests/postgres/ai-runtime-rls-integration.sh`.
