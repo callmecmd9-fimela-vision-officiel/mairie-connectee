@@ -15,7 +15,12 @@ BEGIN
      OR EXISTS (SELECT 1 FROM public.lex_examples WHERE commune_id IS NULL)
      OR EXISTS (SELECT 1 FROM public.lex_relations)
      OR EXISTS (SELECT 1 FROM public.lex_orthographic_rules)
-     OR EXISTS (SELECT 1 FROM public.lex_localities WHERE aliases <> '{}') THEN
+     OR EXISTS (
+       SELECT 1 FROM public.lex_localities l JOIN public.communes c ON c.id = l.commune_id
+       WHERE l.aliases <> '{}' OR NOT l.is_active OR c.slug <> 'fimela' OR l.name NOT IN (
+         'Fimela', 'Baboucar Toumbou', 'Djilor', 'Kobongoye', 'Kobongoye 2', 'Mar Fafaco',
+         'Mar Lothie', 'Mar Soulou', 'Mbissel', 'Ndangane village', 'Ndangane campement',
+         'Ndiédieng', 'Samba Dia', 'Samba Diallo', 'Simal', 'Yayème')) THEN
     RAISE EXCEPTION 'Retour arrière refusé : des données dépendent de la migration. Les exporter et les traiter d''abord.';
   END IF;
 END;
@@ -98,6 +103,7 @@ $function$;
 
 DROP TABLE IF EXISTS public.lex_relations, public.lex_orthographic_rules;
 DROP FUNCTION IF EXISTS public.lex_guard_relation();
+DROP FUNCTION IF EXISTS public.lex_stamp_authorship();
 DROP FUNCTION IF EXISTS public.lex_has_any_role();
 ALTER TABLE public.lex_variants DROP COLUMN IF EXISTS source_id, DROP COLUMN IF EXISTS locality_id;
 DROP TABLE IF EXISTS public.lex_localities;
