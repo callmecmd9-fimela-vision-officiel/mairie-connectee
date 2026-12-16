@@ -653,6 +653,12 @@ async function profil() {
     !lr.error && (lr.data || []).some(r => !r.expires_at || new Date(r.expires_at).getTime() > Date.now());
   /* MFA obligatoire pour tout administrateur Lexicon, en plus des admins mairie et plateforme. */
   if ((p.role === "super_admin" || p.role === "admin_mairie" || hasLexAdmin) && !(await exigerMfaSuperAdmin())) return false;
+  /* La base exige aal2 pour valider ou arbitrer : ces rôles passent aussi par le MFA. */
+  const lv = await sb.from("lex_user_roles").select("role,expires_at").eq("commune_id", c.id).eq("user_id", u.id).is("revoked_at", null);
+  const relecteur = (lv.data || []).some(
+    r => ["lex_validator", "lex_arbitrator"].includes(r.role) && (!r.expires_at || new Date(r.expires_at).getTime() > Date.now())
+  );
+  if (relecteur && !(await exigerMfaSuperAdmin())) return false;
   S.lexAdmin = hasLexAdmin;
   /* Le menu de l'atelier n'apparaît qu'avec un rôle Lexicon actif. */
   const le = await sb.from("lex_user_roles").select("expires_at").eq("commune_id", c.id).eq("user_id", u.id).is("revoked_at", null);
