@@ -190,8 +190,18 @@ Historique réaligné en lecture/écriture sur supabase_migrations uniquement (a
 - `20261215144707_mairie_lexicon_security_hardening.sql` : **appliquée en production le 2026-12-15** : exigence AAL2 pour `lex_admin`, compteur transactionnel atomique par commune, garde-fous de désactivation/transfert des profils, `search_path` vide pour les fonctions privilégiées et refus des sessions anonymes.
 - `20261215150947_mairie_lexicon_contribution_status_serialization.sql` : **appliquée en production le 2026-12-15** : recalcul des anciennes et nouvelles cibles sur INSERT/UPDATE/DELETE, verrou transactionnel `FOR NO KEY UPDATE` compatible avec les verrous de clé étrangère, et sérialisation des validations concurrentes sans interblocage.
 
-## MAIRIE LEXICON — migration 1/5 (2026-12-16) : PROPOSÉE, non appliquée
+## MAIRIE LEXICON — migration 1/5 : appliquée en production le 2026-12-16
 
-`20261216090000_lexicon_variant_kind_inflected.sql` puis `20261216090100_lexicon_scope_model.sql`.
+| Fichier | Version enregistrée en production |
+| --- | --- |
+| `20261216090000_lexicon_variant_kind_inflected.sql` | `20261216070029` |
+| `20261216090100_lexicon_scope_model.sql` | `20261216070125` |
+
+Ne pas lancer `supabase db push` : ces fichiers seraient considérés comme non appliqués.
 Retour arrière : `supabase/rollback/20261216090100_lexicon_scope_model.down.sql`.
-À faire avant application : branche de recette, sauvegarde restaurable, autorisation explicite du propriétaire.
+
+## MAIRIE LEXICON — migration 2/5 : PROPOSÉE, non appliquée
+
+`20261217000000_lexicon_governance_circuit.sql`.
+Retour arrière : `supabase/rollback/20261217000000_lexicon_governance_circuit.down.sql`.
+À faire avant application : sauvegarde dont la restauration a été testée, autorisation explicite du propriétaire.
