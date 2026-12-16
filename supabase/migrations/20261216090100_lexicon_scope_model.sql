@@ -200,6 +200,42 @@ DROP TRIGGER IF EXISTS lex_relations_guard_tenant ON public.lex_relations;
 CREATE TRIGGER lex_relations_guard_tenant BEFORE INSERT OR UPDATE ON public.lex_relations
   FOR EACH ROW EXECUTE FUNCTION public.lex_guard_relation();
 
+-- ---------- Auteur et validateur : fixés par la base, pas par le client ----------
+CREATE OR REPLACE FUNCTION public.lex_stamp_authorship()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL THEN RETURN NEW; END IF;  -- service et maintenance : inchangé
+  IF TG_OP = 'INSERT' THEN
+    NEW.validated_by := CASE WHEN NEW.status = 'validated' THEN v_uid END;
+    RETURN NEW;
+  END IF;
+  -- Mise à NULL par la clé étrangère quand le profil est supprimé : on la laisse passer.
+  IF NOT (NEW.created_by IS NULL AND OLD.created_by IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = OLD.created_by)) THEN
+    NEW.created_by := OLD.created_by;
+  END IF;
+  IF NOT (NEW.validated_by IS NULL AND OLD.validated_by IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = OLD.validated_by)) THEN
+    NEW.validated_by := CASE
+      WHEN NEW.status <> 'validated' THEN NULL
+      WHEN OLD.status <> 'validated' THEN v_uid
+      ELSE OLD.validated_by END;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.lex_stamp_authorship() FROM PUBLIC, anon, authenticated;
+DO $stamp$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['lex_relations', 'lex_orthographic_rules'] LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', t || '_stamp_authorship', t);
+    EXECUTE format('CREATE TRIGGER %I BEFORE INSERT OR UPDATE ON public.%I FOR EACH ROW EXECUTE FUNCTION public.lex_stamp_authorship()', t || '_stamp_authorship', t);
+  END LOOP;
+END;
+$stamp$;
+
 -- ---------- Droits : on retire les droits par défaut avant d'accorder ----------
 ALTER TABLE public.lex_localities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.lex_relations ENABLE ROW LEVEL SECURITY;
@@ -247,15 +283,18 @@ CREATE POLICY lex_orthographic_rules_select ON public.lex_orthographic_rules FOR
 DO $write$
 DECLARE
   t text;
+  v_editable text;
   v_member constant text := $m$public.lex_has_role(commune_id, ARRAY['lex_contributor','lex_validator','lex_manager','lex_admin']::text[])$m$;
 BEGIN
   FOREACH t IN ARRAY ARRAY['lex_relations', 'lex_orthographic_rules'] LOOP
+    -- Un contenu validé ne se modifie ni ne se supprime sans habilitation de validation.
+    v_editable := v_member || $e$ AND (status <> 'validated' OR public.lex_can_validate(commune_id))$e$;
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', t || '_insert', t);
     EXECUTE format('CREATE POLICY %I ON public.%I FOR INSERT TO authenticated WITH CHECK (created_by = auth.uid() AND %s)', t || '_insert', t, v_member);
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', t || '_update', t);
-    EXECUTE format('CREATE POLICY %I ON public.%I FOR UPDATE TO authenticated USING (%s) WITH CHECK (%s)', t || '_update', t, v_member, v_member);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR UPDATE TO authenticated USING (%s) WITH CHECK (%s)', t || '_update', t, v_editable, v_member);
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', t || '_delete', t);
-    EXECUTE format('CREATE POLICY %I ON public.%I FOR DELETE TO authenticated USING (%s)', t || '_delete', t, v_member);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR DELETE TO authenticated USING (%s)', t || '_delete', t, v_editable);
   END LOOP;
 END;
 $write$;

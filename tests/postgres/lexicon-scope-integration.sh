@@ -61,6 +61,10 @@ snapshot > "$TMP/apres"
 diff "$TMP/avant" "$TMP/apres" || { echo "ASSERTION_FAILED: la descente ne restaure pas le catalogue"; exit 1; }
 echo "PASS: descente, catalogue identique à l'origine"
 up; echo "PASS: remontée"
+run -c "INSERT INTO public.lex_localities (commune_id, name) VALUES ('bbbbbbbb-0000-4000-8000-000000000000','ajoutée à la main')"
+if down >/dev/null 2>&1; then echo "ASSERTION_FAILED: descente acceptée malgré une localité ajoutée"; exit 1; fi
+run -c "DELETE FROM public.lex_localities WHERE name = 'ajoutée à la main'"
+echo "PASS: descente refusée pour une localité ajoutée"
 
 run <<'SQL'
 -- Jeu d'essai. Les triggers sont suspendus pour semer du publié (la publication réelle viendra en migration 2).
@@ -117,6 +121,12 @@ END $p$;
 
 CALL t.check('16 localités semées pour Fimela (plus 1 d''essai)','a','SELECT count(*) FROM public.lex_localities','17');
 CALL t.check('aucune localité de Fimela visible par B','b','SELECT count(*) FROM public.lex_localities','0');
+CALL t.check('contributeur : validated_by ignoré','a',$$INSERT INTO public.lex_orthographic_rules (commune_id, language_code, pattern, replacement, created_by, validated_by) VALUES ('aaaaaaaa-0000-4000-8000-000000000000','wo','rv','x','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000002') RETURNING coalesce(validated_by::text,'vide')$$,'vide');
+CALL t.check('contributeur : created_by non modifiable','a',$$UPDATE public.lex_orthographic_rules SET created_by='a0000000-0000-4000-8000-000000000002' WHERE pattern='rv' RETURNING created_by$$,'a0000000-0000-4000-8000-000000000001');
+CALL t.check('gestionnaire : validation signée par la base','a_mgr',$$UPDATE public.lex_orthographic_rules SET status='validated', validated_by=NULL WHERE pattern='rv' RETURNING validated_by$$,'a0000000-0000-4000-8000-000000000002');
+CALL t.check('contributeur : ne dévalide pas','a',$$WITH u AS (UPDATE public.lex_orthographic_rules SET status='draft' WHERE pattern='rv' RETURNING 1) SELECT count(*) FROM u$$,'0');
+CALL t.check('contributeur : ne supprime pas le validé','a',$$WITH d AS (DELETE FROM public.lex_orthographic_rules WHERE pattern='rv' RETURNING 1) SELECT count(*) FROM d$$,'0');
+CALL t.check('gestionnaire : supprime le validé','a_mgr',$$WITH d AS (DELETE FROM public.lex_orthographic_rules WHERE pattern='rv' RETURNING 1) SELECT count(*) FROM d$$,'1');
 
 CALL t.check('anon lit le global public seulement','anon','SELECT string_agg(lemma, '','' ORDER BY lemma) FROM public.lex_entries','glob-pub');
 CALL t.check('B lit le global publié, rien de A ni les brouillons','b','SELECT string_agg(lemma, '','' ORDER BY lemma) FROM public.lex_entries','glob-com,glob-pub');
