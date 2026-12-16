@@ -16,6 +16,8 @@ DO $r$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
 END $r$;
+-- Serveur partagé : le rôle peut préexister sans BYPASSRLS (autre test). Comme sur Supabase, il doit contourner la RLS.
+ALTER ROLE service_role BYPASSRLS;
 CREATE SCHEMA auth; CREATE SCHEMA private; CREATE SCHEMA extensions;
 GRANT USAGE ON SCHEMA extensions TO anon, authenticated, service_role;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
