@@ -119,7 +119,7 @@ const lxeEntryRows = () => {
     ["Terme", "Langue", "Classe", "État"],
     rows.map(
       x =>
-        `<tr><td><b>${lxeEsc(x.lemma)}</b></td><td>${lxeEsc(x.language_code)}</td><td>${lxeEsc(x.part_of_speech || "—")}</td><td>${lxeEsc(x.status)}</td></tr>`
+        `<tr><td><b>${lxeEsc(x.lemma)}</b></td><td>${lxeEsc(x.language_code)}</td><td>${lxeEsc(x.part_of_speech || "—")}</td><td>${lxeEsc(LXE_STATUS[x.status] || x.status)}</td></tr>`
     )
   );
 };
@@ -145,7 +145,25 @@ const lxeContributionRows = () => {
     LXE.contributions.map(x => {
       const p = x.payload || {};
       const term = p.entry?.lemma || p.title || p.lemma || "Proposition";
-      const detail = p.senses?.[0]?.definition || p.author_name || "";
+      const src = p.sources?.[0];
+      const detail = (
+        x.contribution_type === "source"
+          ? [LXE_SOURCE_TYPES[p.source_type], p.author_name, p.language_code, p.access_level]
+          : [
+              p.senses?.[0]?.definition,
+              LXE_KINDS[p.entry?.entry_kind],
+              p.entry?.language_code,
+              p.entry?.part_of_speech,
+              LXE_REGISTERS[p.entry?.register],
+              p.entry?.visibility && "visibilité : " + p.entry.visibility,
+              p.entry?.pronunciation_ipa,
+              p.entry?.pronunciation_guide,
+              src && "source : " + (LXE.sources.find(s => s.id === src.source_id)?.title || "inconnue"),
+              src?.evidence_note
+            ]
+      )
+        .filter(Boolean)
+        .join(" · ");
       return `<tr><td>${x.contribution_type === "source" ? "Source" : "Mot"}</td><td><b>${lxeEsc(term)}</b><small>${lxeEsc(detail)}</small></td><td>${x.submitter_id === S.uid ? "Vous" : "Autre contributeur"}</td><td>${lxeEsc(LXE_STATUS[x.status] || x.status)}</td><td>${lxeActions(x)}</td></tr>`;
     })
   );
@@ -299,6 +317,8 @@ document.addEventListener("submit", async e => {
           senses: [{ definition: get("definition") }],
           sources: [{ source_id: get("source_id"), evidence_note: opt("evidence_note") }]
         };
+  if (form === "lxe-source" && ["interview", "expert"].includes(payload.source_type) && !payload.author_name)
+    return window.alert("L’auteur ou le locuteur est obligatoire pour un entretien ou un expert.");
   LXE.sending = true;
   try {
     await lxePropose(form === "lxe-source" ? "source" : "new_entry", payload);

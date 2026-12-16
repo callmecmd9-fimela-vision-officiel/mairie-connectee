@@ -38,6 +38,7 @@ const LX_ROLE_META = {
   }
 };
 const LX_ROLE_ORDER = ["lex_reader", "lex_contributor", "lex_validator", "lex_arbitrator", "lex_manager", "lex_admin"];
+const LX_REVIEWERS = ["lex_validator", "lex_arbitrator"];
 const LXADM = {
   uid: null,
   cid: null,
@@ -47,6 +48,7 @@ const LXADM = {
   error: "",
   roles: [],
   profiles: [],
+  languages: [],
   tab: "assign",
   filter: ""
 };
@@ -74,6 +76,7 @@ const lxReset = () => {
     error: "",
     roles: [],
     profiles: [],
+    languages: [],
     tab: "assign",
     filter: ""
   });
@@ -83,16 +86,15 @@ async function lxLoad() {
   LXADM.busy = true;
   LXADM.error = "";
   try {
-    const [rr, pr] = await Promise.all([
-      sb
-        .from("lex_user_roles")
-        .select("id,commune_id,user_id,role,granted_by,granted_at,expires_at,revoked_at,reason")
-        .eq("commune_id", S.cid)
-        .order("granted_at", { ascending: false }),
-      sb.rpc("lex_list_commune_profiles", { p_commune_id: S.cid })
+    const [rr, pr, lg] = await Promise.all([
+      sb.from("lex_user_roles").select("*").eq("commune_id", S.cid).order("granted_at", { ascending: false }),
+      sb.rpc("lex_list_commune_profiles", { p_commune_id: S.cid }),
+      sb.from("lex_languages").select("code,name").eq("is_active", true).order("name")
     ]);
     if (rr.error) throw rr.error;
     if (pr.error) throw pr.error;
+    if (lg.error) throw lg.error;
+    LXADM.languages = lg.data || [];
     LXADM.roles = rr.data || [];
     LXADM.profiles = pr.data || [];
     LXADM.denied = !LXADM.roles.some(r => r.user_id === S.uid && r.role === "lex_admin" && lxActive(r));
@@ -138,7 +140,7 @@ const lxAssignmentRows = () => {
           <b>${esc(p.nom || "Profil sans nom")}</b>
           <small>${esc([p.service, p.role].filter(Boolean).join(" · ") || "Profil communal")}</small>
         </td>
-        <td>${esc(lxRoleLabel(r.role))}</td>
+        <td>${esc(lxRoleLabel(r.role))}${LX_REVIEWERS.includes(r.role) ? `<small>Langues : ${esc((r.competence_languages || []).join(", ") || "aucune")}</small>` : ""}</td>
         <td>${esc(lxDate(r.granted_at))}</td>
         <td>${esc(lxDate(r.expires_at))}</td>
         <td>${lxStatus(r)}</td>
@@ -176,13 +178,17 @@ const lxAssignmentView = () => {
       <div class="lx-form-grid">
         <label>Utilisateur<select id="lx-user"><option value="">Choisir un profil communal</option>${options}</select></label>
         <label>Rôle<select id="lx-role">${roles}</select></label>
+        <fieldset class="lx-full">
+          <legend>Langues de compétence (obligatoire pour un validateur ou un arbitre)</legend>
+          ${LXADM.languages.map(l => `<label><input type="checkbox" class="lx-lang" value="${esc(l.code)}"> ${esc(l.name)}</label>`).join(" ")}
+        </fieldset>
         <label class="lx-full">
           Motif de l'attribution
           <input id="lx-reason" maxlength="500" placeholder="Ex. Désignation par la mairie / compétence linguistique">
         </label>
         <div class="lx-full"><button class="bt" data-lx="grant" ${options ? "" : "disabled"}>Attribuer le rôle</button></div>
       </div>
-      <p class="lx-note">Une affectation révoquée ou expirée peut être réactivée. Toute attribution est journalisée. Les rôles administrateur et gestionnaire sont réservés aux comptes du personnel municipal.</p>
+      <p class="lx-note">Une affectation révoquée ou expirée peut être réactivée. Pour changer les langues d'un validateur actif, attribuez-lui à nouveau le même rôle. Toute attribution est journalisée. Les rôles administrateur et gestionnaire sont réservés aux comptes du personnel municipal.</p>
     </section>
     <section class="lx-panel">
       <div class="lx-panel-title">
@@ -294,13 +300,17 @@ document.addEventListener("click", async event => {
       ) {
         return;
       }
+      const reviewer = LX_REVIEWERS.includes(role);
+      const languages = [...document.querySelectorAll(".lx-lang:checked")].map(x => x.value);
+      if (reviewer && !languages.length) throw new Error("Cochez au moins une langue de compétence.");
+      const competence = reviewer ? { competence_languages: languages } : {};
       const existing = LXADM.roles.find(r => r.user_id === userId && r.role === role);
       target.disabled = true;
       if (existing) {
-        if (lxActive(existing)) throw new Error("Ce profil possède déjà ce rôle actif.");
+        if (lxActive(existing) && !reviewer) throw new Error("Ce profil possède déjà ce rôle actif.");
         const update = await sb
           .from("lex_user_roles")
-          .update({ revoked_at: null, expires_at: null, reason })
+          .update(lxActive(existing) ? { ...competence, reason } : { ...competence, revoked_at: null, expires_at: null, reason })
           .eq("id", existing.id)
           .eq("commune_id", S.cid);
         if (update.error) throw update.error;
@@ -310,7 +320,8 @@ document.addEventListener("click", async event => {
           user_id: userId,
           role,
           granted_by: S.uid,
-          reason
+          reason,
+          ...competence
         });
         if (insert.error) throw insert.error;
       }
