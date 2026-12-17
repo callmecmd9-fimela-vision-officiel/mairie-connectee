@@ -23,5 +23,10 @@ ok("catalogue : copié inactif, uniquement les démarches actives, sans tarifs",
 });
 ok("aucun secret ni donnée de paiement dans l'initialisation", () => TOUT.forEach(s => assert.doesNotMatch(s, /api_key|api_secret|parametres_paiement|paiement_mobile_config/i)));
 ok("VERIFY_ONBOARDING_COMMUNES.sql : lecture seule", () => assert.doesNotMatch(strip(fs.readFileSync(path.join(R, "supabase/VERIFY_ONBOARDING_COMMUNES.sql"), "utf8")), /\b(insert|update|delete|drop|alter|truncate|grant|revoke|create)\b/i));
-ok("script d'intégration présent et exécutable", () => assert.ok(fs.statSync(path.join(R, "tests/postgres/onboarding-communes-integration.sh")).mode & 0o100));
+ok("script d'intégration présent et exécutable", () => {
+  const f = "tests/postgres/onboarding-communes-integration.sh";
+  // Windows n'a pas de bit d'exécution : on vérifie celui enregistré par Git.
+  if (process.platform === "win32") assert.match(require("node:child_process").execFileSync("git", ["ls-files", "-s", f], { cwd: R, encoding: "utf8" }), /^100755 /);
+  else assert.ok(fs.statSync(path.join(R, f)).mode & 0o100);
+});
 console.log("TOUS OK (" + n + ")");

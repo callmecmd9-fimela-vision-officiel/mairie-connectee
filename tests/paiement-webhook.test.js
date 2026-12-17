@@ -3,12 +3,13 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 const nodeCrypto = require("node:crypto");
 const root = path.join(__dirname, "..");
 const fn = path.join(root, "supabase", "functions", "paiement-webhook");
 
 (async () => {
-  const lib = await import(path.join(fn, "lib.mjs"));
+  const lib = await import(pathToFileURL(path.join(fn, "lib.mjs")).href);
   const H = (o) => new Headers(o);
   const hm = (k, m) => nodeCrypto.createHmac("sha256", k).update(m).digest("hex");
   const body = JSON.stringify({ type: "checkout.session.completed", data: { client_reference: "PAY-TAXE-2026-000001", transaction_id: "TCN4Y4ZC3FM", amount: "5000", currency: "XOF", payment_status: "succeeded" } });

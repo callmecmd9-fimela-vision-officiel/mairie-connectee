@@ -1,6 +1,6 @@
-const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{pathToFileURL}=require("node:url");
 (async()=>{
-const L=await import(path.join(__dirname,"..","supabase","functions","sms-dispatch","lib.mjs"));
+const L=await import(pathToFileURL(path.join(__dirname,"..","supabase","functions","sms-dispatch","lib.mjs")).href);
 // numéros
 assert.equal(L.normalizePhone("77 123 45 67"),"+221771234567");assert.equal(L.normalizePhone("+221 78 000 00 00"),"+221780000000");
 assert.equal(L.normalizePhone("0033 1 23 45 67 89"),"+33123456789");assert.equal(L.normalizePhone("12345"),null);assert.equal(L.normalizePhone("+221 99 123 45 67"),null);assert.equal(L.normalizePhone(null),null);

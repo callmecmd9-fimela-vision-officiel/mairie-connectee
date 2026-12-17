@@ -3,12 +3,13 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 const nodeCrypto = require("node:crypto");
 const root = path.join(__dirname, "..");
 const fn = path.join(root, "supabase", "functions", "ussd");
 
 (async () => {
-  const lib = await import(path.join(fn, "lib.mjs"));
+  const lib = await import(pathToFileURL(path.join(fn, "lib.mjs")).href);
   const H = o => new Headers(o);
   const SECRET = "secret-passerelle-0123456789";
 
