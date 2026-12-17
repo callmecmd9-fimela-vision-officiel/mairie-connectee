@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-17 — MAIRIE LEXICON : espace éditorial à 8 onglets
+- `js/lexicon-editorial.js` : entrées, contributions, validations (publier seulement avec 2 approbations), arbitrages, sources, règles orthographiques, localités, configuration AI et métriques. Lecture via RLS, actions par RPC (`lex_review`, `lex_publish`, `lex_arbitrate`). Reprend la route `lex_editor`.
+- Test `tests/lexicon-editorial.test.js`.
+
 ## 2026-12-17 — MAIRIE AI Phase B : recherche du Lexicon
 - Migration `20261217010000_lexicon_lookup_search.sql` : `lex_normalize`, `lex_fold`, index dérivé `lex_lookup` (publié seulement, suit les données), recherche `lex_lookup_search` (exact, sans accents, tolérance aux fautes), index trigramme sur démarches et services.
 - Migration `20261217020000_ai_eval_test_split_lock.sql` : phrases `split = test` verrouillées.
