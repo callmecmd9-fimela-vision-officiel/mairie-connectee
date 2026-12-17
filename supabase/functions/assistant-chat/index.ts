@@ -4,9 +4,11 @@
 // aucune donnée de citoyen lue, rien n'est enregistré (ni question ni réponse). Journaux : état technique uniquement.
 // Fournisseur IA (au choix, selon les secrets présents) : Claude si ANTHROPIC_API_KEY (ANTHROPIC_MODEL facultatif), sinon Cloudflare Workers AI
 // (gratuit dans la limite du quota) si CF_API_TOKEN et CF_ACCOUNT_ID (CF_MODEL facultatif). CHAT_FOURNISSEUR = "anthropic" | "cloudflare" force le choix.
+// CHAT_LEXIQUE = "observation" (désactivé par défaut) : journalise langue et intention détectées, sans le texte ; réponse inchangée.
 // Autres secrets : CHAT_COMMUNES (facultatif, « fimela » par défaut), ALLOWED_ORIGIN.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { MAX_BODY, communesActives, construireSysteme, lireRequete } from "./lib.mjs";
+import { observer } from "../_shared/mairie-ai/nlu/observer.mjs";
 
 const PORTAIL = "https://mairie-connectee.callmecmd9-916.workers.dev";
 const ORIGINES = [PORTAIL, Deno.env.get("ALLOWED_ORIGIN") ?? ""].filter(Boolean);
@@ -78,6 +80,7 @@ Deno.serve(async (req: Request) => {
     // Données publiques de la commune uniquement.
     const { data: com } = await admin.from("communes").select("id,nom,slug,statut").eq("slug", q.commune).in("statut", ["essai", "actif"]).maybeSingle();
     if (!com) return j({ error: "Commune inconnue" }, 404);
+    observer(q.messages[q.messages.length - 1].content, { actif: Deno.env.get("CHAT_LEXIQUE") === "observation" });
     const [ind, dem, tar] = await Promise.all([
       admin.from("indicateurs").select("slogan,devise,horaires,contact_tel,contact_adresse,contact_email").eq("commune_id", com.id).maybeSingle(),
       admin.from("demarches").select("titre,frais,delai,pieces,conditions").eq("commune_id", com.id).eq("actif", true).order("titre").limit(80),
