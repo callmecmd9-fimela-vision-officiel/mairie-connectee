@@ -72,13 +72,13 @@ async function lxeLoad() {
           .select("id,language_code,lemma,part_of_speech,status")
           .eq("commune_id", S.cid)
           .order("updated_at", { ascending: false })
-          .limit(100),
+          .limit(1000),
         sb
           .from("lex_contributions")
           .select("id,contribution_type,payload,submitter_id,status,created_at")
           .eq("commune_id", S.cid)
           .order("created_at", { ascending: false })
-          .limit(100),
+          .limit(1000),
         sb.from("lex_languages").select("code,name").eq("is_active", true).order("name"),
         sb
           .from("lex_sources")
@@ -228,7 +228,13 @@ const lxePage = () => {
   if (LXE.tab === "new" && lxeCanEdit()) content = lxeWordForm();
   else if (LXE.tab === "source" && lxeCanEdit()) content = lxeSourceForm();
   else if (LXE.tab === "contributions")
-    content = lxePanel("Flux éditorial", "Contributions et état de la validation.", lxeContributionRows());
+    content = lxePanel(
+      "Flux éditorial",
+      "Contributions et état de la validation.",
+      (LXE.contributions.some(x => x.status === "draft" && x.submitter_id === S.uid)
+        ? lxeButton("submit-all", "", "Soumettre tous mes brouillons")
+        : "") + lxeContributionRows()
+    );
   else
     content = lxePanel(
       "Entrées du dictionnaire",
@@ -241,6 +247,12 @@ const lxePage = () => {
   );
 };
 const lxeSubmit = async id => lxeData(await sb.rpc("lex_submit", { p_contribution_id: id }));
+/* Soumet les brouillons de l'auteur connecté, un par un : le serveur contrôle chacun. Aucune approbation en lot. */
+async function lxeSubmitAll() {
+  const ids = LXE.contributions.filter(x => x.status === "draft" && x.submitter_id === S.uid).map(x => x.id);
+  if (!ids.length || !window.confirm(`Soumettre vos ${ids.length} brouillon(s) à la relecture ?`)) return;
+  for (const id of ids) await lxeSubmit(id);
+}
 /* Crée le brouillon puis le soumet ; si la soumission échoue, le brouillon reste dans « Contributions ». */
 async function lxePropose(type, payload) {
   const row = lxeData(
@@ -270,6 +282,7 @@ document.addEventListener("click", async e => {
   LXE.sending = true;
   try {
     if (action === "submit") await lxeSubmit(id);
+    if (action === "submit-all") await lxeSubmitAll();
     if (action === "publish") lxeData(await sb.rpc("lex_publish", { p_contribution_id: id }));
     if (action === "review") {
       let comment = null;
