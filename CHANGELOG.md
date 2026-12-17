@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-17 — MAIRIE AI Phase C : noyau et observation
+- Interrupteur `legacy`/`v2` par commune (secret `CHAT_LEXIQUE_COMMUNES`, vide par défaut). En `v2` : observation seulement, une ligne dans `ai_turn_metrics` sans texte ; la réponse reste celle de `legacy`.
+- Modules `dialogue/`, `retrieval/`, `answer/numeric-guard` ; tests `mairie-ai-nlu` et `mairie-ai-numeric-guard` (T-10 français, T-11). T-01 inchangé et vert.
+- Mise à jour du suivi : migrations Phase B appliquées en production.
+
 ## 2026-12-17 — MAIRIE LEXICON : espace éditorial à 8 onglets
 - `js/lexicon-editorial.js` : entrées, contributions, validations (publier seulement avec 2 approbations), arbitrages, sources, règles orthographiques, localités, configuration AI et métriques. Lecture via RLS, actions par RPC (`lex_review`, `lex_publish`, `lex_arbitrate`). Reprend la route `lex_editor`.
 - Test `tests/lexicon-editorial.test.js`.
