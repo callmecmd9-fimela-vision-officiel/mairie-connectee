@@ -5,10 +5,13 @@
 // Fournisseur IA (au choix, selon les secrets présents) : Claude si ANTHROPIC_API_KEY (ANTHROPIC_MODEL facultatif), sinon Cloudflare Workers AI
 // (gratuit dans la limite du quota) si CF_API_TOKEN et CF_ACCOUNT_ID (CF_MODEL facultatif). CHAT_FOURNISSEUR = "anthropic" | "cloudflare" force le choix.
 // CHAT_LEXIQUE = "observation" (désactivé par défaut) : journalise langue et intention détectées, sans le texte ; réponse inchangée.
+// CHAT_LEXIQUE_COMMUNES = liste de communes en mode « v2 » (observation : écrit ai_turn_metrics sans texte ; la réponse reste celle de « legacy »). Vide = legacy partout.
 // Autres secrets : CHAT_COMMUNES (facultatif, « fimela » par défaut), ALLOWED_ORIGIN.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { MAX_BODY, communesActives, construireSysteme, lireRequete } from "./lib.mjs";
 import { observer } from "../_shared/mairie-ai/nlu/observer.mjs";
+import { modeLexique } from "../_shared/mairie-ai/nlu/mode.mjs";
+import { observerTour } from "../_shared/mairie-ai/nlu/metrics.mjs";
 
 const PORTAIL = "https://mairie-connectee.callmecmd9-916.workers.dev";
 const ORIGINES = [PORTAIL, Deno.env.get("ALLOWED_ORIGIN") ?? ""].filter(Boolean);
@@ -80,7 +83,10 @@ Deno.serve(async (req: Request) => {
     // Données publiques de la commune uniquement.
     const { data: com } = await admin.from("communes").select("id,nom,slug,statut").eq("slug", q.commune).in("statut", ["essai", "actif"]).maybeSingle();
     if (!com) return j({ error: "Commune inconnue" }, 404);
-    observer(q.messages[q.messages.length - 1].content, { actif: Deno.env.get("CHAT_LEXIQUE") === "observation" });
+    const dernier = q.messages[q.messages.length - 1].content;
+    const mode = modeLexique(Deno.env.get("CHAT_LEXIQUE_COMMUNES"), q.commune); // « legacy » par défaut ; « v2 » = observation seulement
+    const debut = Date.now();
+    observer(dernier, { actif: mode === "v2" || Deno.env.get("CHAT_LEXIQUE") === "observation" });
     const [ind, dem, tar] = await Promise.all([
       admin.from("indicateurs").select("slogan,devise,horaires,contact_tel,contact_adresse,contact_email").eq("commune_id", com.id).maybeSingle(),
       admin.from("demarches").select("titre,frais,delai,pieces,conditions").eq("commune_id", com.id).eq("actif", true).order("titre").limit(80),
@@ -129,6 +135,7 @@ Deno.serve(async (req: Request) => {
       reponse = String(d?.result?.response ?? "").trim().slice(0, 2000);
     }
     if (!reponse) return j({ error: "Réponse vide, réessayez." }, 502);
+    if (mode === "v2") await observerTour(admin, dernier, { communeId: com.id, outcome: "answered", latenceMs: Date.now() - debut, fournisseur });
     return j({ reponse });
   } catch (_e) {
     console.error("assistant-chat : erreur interne");
