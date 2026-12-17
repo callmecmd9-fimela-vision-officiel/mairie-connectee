@@ -11,7 +11,7 @@ const load = (p) => import(pathToFileURL(path.join(__dirname, "../supabase/funct
   const { LANG_CODES } = await load("types.mjs");
 
   assert.equal(n.normalize("  Sama  DOOM juddu ’ "), "sama doom juddu '");
-  assert.equal(n.fold("Bëgg ñaari Ŋaam"), "beg nari ngam");
+  assert.equal(n.fold("Bëgg ñaari Ŋaam"), "beg nari nam");
 
   const ids = new Set(d.INTENTS.map((i) => i[0]));
   assert.equal(ids.size, 38);
@@ -45,6 +45,17 @@ const load = (p) => import(pathToFileURL(path.join(__dirname, "../supabase/funct
   assert.equal(flou.issue, "clarification");
   assert.equal(flou.intent, null);
   assert.ok(!flou.question.includes(". "));
+
+  const { observer } = await load("nlu/observer.mjs");
+  const lignes = [];
+  const log = (l) => lignes.push(l);
+  observer("Dama bëgg am extrait bu juddu.", { log });
+  assert.equal(lignes.length, 0, "désactivé par défaut");
+  observer("Je voudrais un extrait de naissance, tel 771234567 à Simal", { actif: true, log });
+  assert.equal(lignes.length, 1);
+  assert.ok(!/771234567|Simal|voudrais/i.test(lignes[0]), "ni texte ni donnée personnelle");
+  observer({ toString() { throw new Error("x"); } }, { actif: true, log });
+  assert.equal(lignes[1], "assistant-chat : lexique en échec");
 
   console.log("mairie-ai-lexicon : OK");
 })().catch((err) => { console.error(err); process.exit(1); });

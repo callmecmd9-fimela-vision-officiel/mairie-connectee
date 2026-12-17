@@ -1,6 +1,6 @@
 # MAIRIE LEXICON — noyau de compréhension (mode observation)
 
-Emplacement : `supabase/functions/_shared/mairie-ai/`. Aucun fichier existant modifié, aucune migration, rien de visible pour le citoyen.
+Emplacement : `supabase/functions/_shared/mairie-ai/`. Aucune migration, rien de visible pour le citoyen.
 
 ```js
 import { analyze } from "../_shared/mairie-ai/nlu/engine.mjs";
@@ -13,8 +13,11 @@ const r = analyze(message); // language, issue, intent, candidates, question, lo
 - `analyze` ne journalise rien. Ne pas journaliser le texte brut côté appelant.
 - `candidates[].besoin` et `question` sont en français.
 
-## Avant branchement sur `assistant-chat`
-1. Récupérer le dépôt à jour contenant `assistant-chat` et les tables `lex_*`.
-2. Unifier les identifiants d'intention : le jeu d'évaluation V12 utilise `residence_certificate`, `land_issue`, `building_permit`, `local_tax`, `complaint`, `clarification`, absents du catalogue.
-3. Faire valider le wolof par deux locuteurs, puis constituer un jeu d'évaluation réel.
-4. Appeler `analyze` en observation, sans changer la réponse.
+## Observation dans `assistant-chat`
+- Secret `CHAT_LEXIQUE=observation` pour activer, le retirer pour désactiver.
+- Une ligne par question : issue, langue, intention, version. Aucun texte.
+
+## Avant d'utiliser le résultat dans les réponses
+1. Faire valider le wolof par deux locuteurs, puis constituer un jeu d'évaluation réel.
+2. Remplacer les termes candidats par ceux publiés dans `lex_lookup`.
+3. Unifier les identifiants d'intention du jeu d'évaluation V12 (`residence_certificate`, `land_issue`, `building_permit`, `local_tax`, `complaint`, `clarification`) avec le catalogue.
