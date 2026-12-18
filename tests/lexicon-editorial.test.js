@@ -67,6 +67,7 @@ const rows = {
 };
 let denyAi = false;
 const query = table => {
+  let window_range = null;
   const q = {
     select: () => q,
     eq: () => q,
@@ -75,7 +76,13 @@ const query = table => {
     is: () => q,
     order: () => q,
     limit: () => q,
-    then: res => res(table.startsWith("ai_") && denyAi ? { error: { message: "permission denied" } } : { data: rows[table] || [] })
+    range: (a, b) => ((window_range = [a, b]), q),
+    then: res =>
+      res(
+        table.startsWith("ai_") && denyAi
+          ? { error: { message: "permission denied" } }
+          : { data: window_range ? (rows[table] || []).slice(window_range[0], window_range[1] + 1) : rows[table] || [] }
+      )
   };
   return q;
 };
@@ -121,6 +128,18 @@ const run = c => vm.runInContext(c, ctx);
   assert.match(v, /xam[\s\S]*1 \/ 2[\s\S]*approbations incomplètes/);
   assert.ok(!v.includes('data-id="c2"'), "pas de bouton publier pour une seule approbation");
   console.log("PASS: publier n'apparaît qu'avec 2 approbations de validateurs différents");
+
+  // Plus de 1000 approbations : toutes sont lues (pagination), aucune ne retombe à 0 / 2.
+  {
+    const lignes = [];
+    for (let i = 0; i < 1200; i++) lignes.push({ id: "z" + i, contribution_id: "zz" + i, decision: "approve", validation_round: 1, validator_id: "a" });
+    rows.lex_validations.unshift(...lignes);
+    await run("lxe2Load()");
+    assert.equal(run("LXE2.validations.length"), 1204, "toutes les approbations chargées");
+    rows.lex_validations.splice(0, 1200);
+    await run("lxe2Load()");
+    console.log("PASS: plus de 1000 approbations lues par pages");
+  }
 
   assert.match(tab("contributions"), /IA, relue par des humains/);
   const arb = tab("arbitrations");
