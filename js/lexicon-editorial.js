@@ -133,15 +133,15 @@ const lxe2Contributions = () =>
     "Contributions",
     "Provenance, tour et état de chaque proposition.",
     (lxe2MyDrafts().length ? `<p>${lxeButton("submit-all", "", `Soumettre mes ${lxe2MyDrafts().length} brouillons`)}</p>` : "") +
-    (LXE2.contributions.length
-      ? lxeTable(
-          ["Proposition", "Origine", "Tour", "État", "Date"],
-          LXE2.contributions.map(
-            x =>
-              `<tr><td><b>${lxeEsc(lxe2Term(x))}</b></td><td>${lxeEsc(lxe2Origin(x))}</td><td>${lxeEsc(x.current_round)}</td><td>${lxeEsc(LXE_STATUS[x.status] || x.status)}</td><td>${lxeEsc(lxe2Date(x.created_at))}</td></tr>`
+      (LXE2.contributions.length
+        ? lxeTable(
+            ["Proposition", "Origine", "Tour", "État", "Date"],
+            LXE2.contributions.map(
+              x =>
+                `<tr><td><b>${lxeEsc(lxe2Term(x))}</b></td><td>${lxeEsc(lxe2Origin(x))}</td><td>${lxeEsc(x.current_round)}</td><td>${lxeEsc(LXE_STATUS[x.status] || x.status)}</td><td>${lxeEsc(lxe2Date(x.created_at))}</td></tr>`
+            )
           )
-        )
-      : lxe2Empty("Aucune contribution enregistrée."))
+        : lxe2Empty("Aucune contribution enregistrée."))
   );
 const lxe2Action = x => {
   const n = lxe2Approvals(x);
