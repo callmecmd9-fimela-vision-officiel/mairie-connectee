@@ -58,7 +58,7 @@ async function lxe2Load() {
         .select("id,contribution_type,payload,submitter_id,status,current_round,ai_requested_by,created_at")
         .eq("commune_id", S.cid)
         .order("created_at", { ascending: false })
-        .limit(200),
+        .limit(1000),
       sb
         .from("lex_validations")
         .select("id,contribution_id,decision,validation_round,validator_id,comments,created_at")
@@ -121,19 +121,27 @@ const lxe2Entries = () =>
     "Entrées de la commune.",
     `${lxe2NewButton("new", "Nouveau mot")}<label class="lx-search">Rechercher<input id="lxe-q" value="${lxeEsc(LXE.query)}"></label>${lxeEntryRows()}`
   );
+/* Soumet les brouillons de l'auteur connecté, un par un : le serveur contrôle chacun. Aucune approbation en lot. */
+const lxe2MyDrafts = () => LXE2.contributions.filter(x => x.status === "draft" && x.submitter_id === S.uid);
+async function lxeSubmitAll() {
+  const ids = lxe2MyDrafts().map(x => x.id);
+  if (!ids.length || !window.confirm(`Soumettre vos ${ids.length} brouillon(s) à la relecture ?`)) return;
+  for (const id of ids) await lxeSubmit(id);
+}
 const lxe2Contributions = () =>
   lxePanel(
     "Contributions",
     "Provenance, tour et état de chaque proposition.",
-    LXE2.contributions.length
-      ? lxeTable(
-          ["Proposition", "Origine", "Tour", "État", "Date"],
-          LXE2.contributions.map(
-            x =>
-              `<tr><td><b>${lxeEsc(lxe2Term(x))}</b></td><td>${lxeEsc(lxe2Origin(x))}</td><td>${lxeEsc(x.current_round)}</td><td>${lxeEsc(LXE_STATUS[x.status] || x.status)}</td><td>${lxeEsc(lxe2Date(x.created_at))}</td></tr>`
+    (lxe2MyDrafts().length ? `<p>${lxeButton("submit-all", "", `Soumettre mes ${lxe2MyDrafts().length} brouillons`)}</p>` : "") +
+      (LXE2.contributions.length
+        ? lxeTable(
+            ["Proposition", "Origine", "Tour", "État", "Date"],
+            LXE2.contributions.map(
+              x =>
+                `<tr><td><b>${lxeEsc(lxe2Term(x))}</b></td><td>${lxeEsc(lxe2Origin(x))}</td><td>${lxeEsc(x.current_round)}</td><td>${lxeEsc(LXE_STATUS[x.status] || x.status)}</td><td>${lxeEsc(lxe2Date(x.created_at))}</td></tr>`
+            )
           )
-        )
-      : lxe2Empty("Aucune contribution enregistrée.")
+        : lxe2Empty("Aucune contribution enregistrée."))
   );
 const lxe2Action = x => {
   const n = lxe2Approvals(x);
