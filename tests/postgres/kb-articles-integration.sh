@@ -198,5 +198,9 @@ END $$;
 DO $$ BEGIN
   IF to_regclass('public.kb_articles') IS NOT NULL THEN RAISE EXCEPTION 'FAIL: retour arrière'; END IF;
 END $$;
+-- Nettoyage : la base de la CI est partagée avec les tests suivants.
+DROP FUNCTION private.my_commune(); DROP FUNCTION private.my_role();
+DROP TABLE public.profiles, public.communes;
+DROP FUNCTION auth.jwt(); DROP FUNCTION auth.uid();
 SELECT 'PASS: tables kb_* — cycle, 4 yeux, RLS, isolation commune, validité, recherche, retour arrière' AS result;
 SQL
