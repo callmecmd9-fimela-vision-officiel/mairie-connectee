@@ -126,7 +126,16 @@ const lxe2MyDrafts = () => LXE2.contributions.filter(x => x.status === "draft" &
 async function lxeSubmitAll() {
   const ids = lxe2MyDrafts().map(x => x.id);
   if (!ids.length || !window.confirm(`Soumettre vos ${ids.length} brouillon(s) à la relecture ?`)) return;
-  for (const id of ids) await lxeSubmit(id);
+  const bouton = document.querySelector('[data-lxe="submit-all"]');
+  try {
+    for (const [i, id] of ids.entries()) {
+      await lxeSubmit(id);
+      if (bouton) bouton.textContent = `Envoi ${i + 1}/${ids.length}…`;
+    }
+  } catch (err) {
+    lxeRefresh();
+    throw err;
+  }
 }
 const lxe2Contributions = () =>
   lxePanel(
