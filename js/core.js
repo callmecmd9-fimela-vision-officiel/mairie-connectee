@@ -33,13 +33,14 @@ const fmt = n => Number(n || 0).toLocaleString("fr-FR"),
   fd = d => new Date(d + "T00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }),
   fdt = t => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }),
   dt = () => {
-    const n = new Date(),
-      o = { timeZone: "Africa/Dakar" },
-      p = new Intl.DateTimeFormat("en-US", { ...o, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).formatToParts(n),
-      g = k => (p.find(x => x.type === k) || {}).value || "",
-      d = n.toLocaleDateString("fr-FR", { ...o, weekday: "short", day: "numeric", month: "short", year: "numeric" });
-    return `<span class="hl-t">${g("hour")}:${g("minute")}:${g("second")}</span><span class="hl-ap">${g("dayPeriod")}</span><span class="hl-d">${d}</span>`;
-  };const T = new Date().toISOString().slice(0, 10),
+    const n = new Date();
+    return (
+      n.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
+      "<br>" +
+      n.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+    );
+  };
+const T = new Date().toISOString().slice(0, 10),
   Y = new Date().getFullYear();
 const URLS = "https://aiqegpijisspankpkwfj.supabase.co",
   KEY = "sb_publishable__Zc0adl_eD_PyMkaR5ACzA_-_yjwmbI",
