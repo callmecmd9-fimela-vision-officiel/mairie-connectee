@@ -715,7 +715,7 @@ const nvb = (n, k) =>
   `<button class="sx-nv" data-a="go" data-v="${n[0]}" data-k="${k}"${S.v == n[0] ? ' aria-current="page"' : ""}>${ic(n[2])}<span class="sx-nl">${n[1]}</span><span class="sx-ns">${n[3]}</span></button>`;
 const shell = () => {
   const c = NAV.find(n => n[0] == S.v) || NAV[0];
-  return `<div class="sx"><aside class="sx-side${S.menu ? " open" : ""}" aria-label="Navigation principale"><div class="sx-brand">${LOGO}<div><div class="sx-bn">Mairie Connectée</div><div class="sx-bs">Administration plateforme</div></div></div><nav class="sx-nav">${NAV.map(n => nvb(n, "s")).join("")}</nav><div class="sx-acc"><div class="sx-me"><span class="sx-av" aria-hidden="true">${esc((S.me || "?").charAt(0))}</span><div class="sx-em">${esc(S.me)}</div></div><button class="sx-nv" data-mdp="1">${ic("lock")}<span class="sx-nl">Mon mot de passe</span><span class="sx-ns">Sécurité</span></button><button class="sx-nv" data-a="out">${ic("out")}<span class="sx-nl">Déconnexion</span><span class="sx-ns">Sortir</span></button></div></aside><div class="sx-ov${S.menu ? " on" : ""}" data-a="menu"></div><div class="sx-main"><header class="sx-top"><button class="sx-mb" data-a="menu" aria-label="Menu" aria-expanded="${!!S.menu}">${ic("menu")}</button><div class="sx-tt"><h1>${c[1]}</h1><p class="sx-sub">${c[4]}</p></div><button class="sx-rf" data-a="refresh" aria-label="Actualiser">${ic("ref")}<span>Actualiser</span></button></header><main class="sx-ct">${S.err ? `<div class="al sx-toast" role="alert">${esc(S.err)}</div>` : ""}${S.ok ? `<div class="al sx-toast ok" role="status">${esc(S.ok)}</div>` : ""}${V[S.v]()}</main></div><nav class="sx-bar" aria-label="Navigation">${NAV.map(n => `<button class="sx-bt" data-a="go" data-v="${n[0]}" data-k="b"${S.v == n[0] ? ' aria-current="page"' : ""}>${ic(n[2])}<span>${n[3]}</span></button>`).join("")}</nav></div>`;
+  return `<div class="sx"><aside class="sx-side${S.menu ? " open" : ""}" aria-label="Navigation principale"><div class="sx-brand">${LOGO}<div><div class="sx-bn">Mairie Connectée</div><div class="sx-bs">Administration plateforme</div><div class="hl-box" id="sx-horloge">${hl()}</div></div></div><nav class="sx-nav">${NAV.map(n => nvb(n, "s")).join("")}</nav><div class="sx-acc"><div class="sx-me"><span class="sx-av" aria-hidden="true">${esc((S.me || "?").charAt(0))}</span><div class="sx-em">${esc(S.me)}</div></div><button class="sx-nv" data-mdp="1">${ic("lock")}<span class="sx-nl">Mon mot de passe</span><span class="sx-ns">Sécurité</span></button><button class="sx-nv" data-a="out">${ic("out")}<span class="sx-nl">Déconnexion</span><span class="sx-ns">Sortir</span></button></div></aside><div class="sx-ov${S.menu ? " on" : ""}" data-a="menu"></div><div class="sx-main"><header class="sx-top"><button class="sx-mb" data-a="menu" aria-label="Menu" aria-expanded="${!!S.menu}">${ic("menu")}</button><div class="sx-tt"><h1>${c[1]}</h1><p class="sx-sub">${c[4]}</p></div><button class="sx-rf" data-a="refresh" aria-label="Actualiser">${ic("ref")}<span>Actualiser</span></button></header><main class="sx-ct">${S.err ? `<div class="al sx-toast" role="alert">${esc(S.err)}</div>` : ""}${S.ok ? `<div class="al sx-toast ok" role="status">${esc(S.ok)}</div>` : ""}${V[S.v]()}</main></div><nav class="sx-bar" aria-label="Navigation">${NAV.map(n => `<button class="sx-bt" data-a="go" data-v="${n[0]}" data-k="b"${S.v == n[0] ? ' aria-current="page"' : ""}>${ic(n[2])}<span>${n[3]}</span></button>`).join("")}</nav></div>`;
 };
 const applyMenu = () => {
   const sd = $(".sx-side"),
@@ -1213,3 +1213,17 @@ document.addEventListener(
   }
   render();
 })();
+
+/* Horloge numérique (Super admin) */
+function hl() {
+  const n = new Date(),
+    o = { timeZone: "Africa/Dakar" },
+    p = new Intl.DateTimeFormat("en-US", { ...o, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).formatToParts(n),
+    g = k => (p.find(x => x.type === k) || {}).value || "",
+    d = n.toLocaleDateString("fr-FR", { ...o, weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  return `<span class="hl-t">${g("hour")}:${g("minute")}:${g("second")}</span><span class="hl-ap">${g("dayPeriod")}</span><span class="hl-d">${d}</span>`;
+}
+setInterval(() => {
+  const e = document.getElementById("sx-horloge");
+  if (e) e.innerHTML = hl();
+}, 1000);

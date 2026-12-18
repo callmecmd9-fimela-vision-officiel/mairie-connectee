@@ -208,4 +208,4 @@ Retour arrière : `supabase/rollback/20261217000000_lexicon_governance_circuit.d
 - `20261216093155_ai_runtime_rls.sql` : **appliquée en production le 2026-12-16 sur demande explicite** : 6 tables `ai_*` vides, RLS, anonymes bloqués, tables service sans droit client, purge pg_cron des sessions. Testée sur PostgreSQL jetable.
 - `20261217010000_lexicon_lookup_search.sql` : **appliquée en production le 2026-12-17** (active pg_trgm et unaccent). Testée sur PostgreSQL jetable et rejouée en transaction annulée en production.
 - `20261217020000_ai_eval_test_split_lock.sql` : **appliquée en production le 2026-12-17**. Testée sur PostgreSQL jetable.
-- `20261218090000_kb_articles.sql` : **proposée, en attente de « applique »** (base de connaissances kb_*). Testée sur PostgreSQL jetable.
+- `20261218090000_kb_articles.sql` : **appliquée en production le 2026-12-18** (base de connaissances kb_*). Testée sur PostgreSQL jetable.
