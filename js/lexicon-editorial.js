@@ -172,13 +172,21 @@ const lxe2Relisable = x =>
   x.submitter_id !== S.uid &&
   ["submitted", "in_review"].includes(x.status) &&
   !LXE2.validations.some(v => v.contribution_id === x.id && v.validator_id === S.uid && v.validation_round === x.current_round);
+const lxe2Publiables = () =>
+  lxeHas("lex_manager", "lex_admin") ? LXE2.contributions.filter(x => x.status === "approved" && lxe2Approvals(x) >= 2) : [];
 const lxe2LabelSel = () => `Approuver la sélection (${LXE2.sel.size})`;
 const lxe2Validations = () => {
   const rows = LXE2.contributions.filter(x => ["submitted", "in_review", "approved"].includes(x.status));
   const propres = rows.filter(x => lxe2Relisable(x) && !lxe2Alerte(x));
-  const barre = rows.some(lxe2Relisable)
-    ? `<p>${lxeButton("select-clean", "", `Sélectionner les ${propres.length} sans alerte`)} ${lxeButton("select-none", "", "Tout désélectionner")} ${lxeButton("approve-selected", "", lxe2LabelSel())}</p>`
-    : "";
+  const publiables = lxe2Publiables();
+  const barre =
+    rows.some(lxe2Relisable) || publiables.length
+      ? `<p>${
+          rows.some(lxe2Relisable)
+            ? `${lxeButton("select-clean", "", `Sélectionner les ${propres.length} sans alerte`)} ${lxeButton("select-none", "", "Tout désélectionner")} ${lxeButton("approve-selected", "", lxe2LabelSel())}`
+            : ""
+        } ${publiables.length ? lxeButton("publish-all", "", `Publier les ${publiables.length} approuvées`) : ""}</p>`
+      : "";
   return lxePanel(
     "Validations",
     "Deux approbations de validateurs différents, dans leur langue de compétence, sont requises avant publication.",
@@ -202,6 +210,27 @@ document.addEventListener("change", e => {
   const b = document.querySelector('[data-lxe="approve-selected"]');
   if (b) b.textContent = lxe2LabelSel();
 });
+/* Publication groupée : seulement les propositions à 2 approbations ; le serveur contrôle chaque lex_publish. */
+async function lxePublishAll() {
+  const liste = lxe2Publiables();
+  if (
+    !liste.length ||
+    !window.confirm(`Publier ${liste.length} propositions approuvées par deux validateurs ? Elles entreront dans le dictionnaire.`)
+  )
+    return;
+  const bouton = document.querySelector('[data-lxe="publish-all"]');
+  const echecs = [];
+  for (const [i, x] of liste.entries()) {
+    try {
+      lxeData(await sb.rpc("lex_publish", { p_contribution_id: x.id }));
+    } catch (err) {
+      echecs.push(`${lxe2Term(x)} : ${err.message || "refusée"}`);
+    }
+    if (bouton) bouton.textContent = `Publication ${i + 1}/${liste.length}…`;
+  }
+  lxeRefresh();
+  if (echecs.length) window.alert(`${echecs.length} non publiée(s) :\n${echecs.slice(0, 10).join("\n")}`);
+}
 /* Approbation par sélection : chaque approbation passe par lex_review, avec les contrôles du serveur. */
 async function lxeApproveSelected() {
   const ids = LXE2.contributions.filter(x => LXE2.sel.has(x.id) && lxe2Relisable(x));
