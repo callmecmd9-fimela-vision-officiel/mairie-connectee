@@ -188,3 +188,11 @@ const run = c => vm.runInContext(c, ctx);
   assert.ok(/LEX-V7-\(0471\|0500\|0505\|0510\|0519\|0524\)/.test(e) && /à compléter/.test(e), "alertes");
   assert.ok(/avoir relu ces/.test(e), "confirmation explicite");
 }
+
+// Publication groupée : réservée aux gestionnaires, 2 approbations comptées, lex_publish un par un.
+{
+  const e = src("js/lexicon-editorial.js").replace(/\s+/g, " ");
+  assert.ok(/lxeHas\("lex_manager", "lex_admin"\) \? LXE2\.contributions\.filter\(x => x\.status === "approved" && lxe2Approvals\(x\) >= 2\)/.test(e), "2 approbations, rôle gestionnaire");
+  assert.ok(/sb\.rpc\("lex_publish", \{ p_contribution_id: x\.id \}\)/.test(e), "publication par lex_publish");
+  assert.ok(/action === "publish-all"/.test(src("js/lexicon-editor.js")), "action routée");
+}

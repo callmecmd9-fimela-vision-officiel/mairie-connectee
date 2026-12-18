@@ -292,6 +292,7 @@ document.addEventListener("click", async e => {
       return render();
     }
     if (action === "approve-selected") await lxeApproveSelected();
+    if (action === "publish-all") await lxePublishAll();
     if (action === "publish") lxeData(await sb.rpc("lex_publish", { p_contribution_id: id }));
     if (action === "review") {
       let comment = null;
