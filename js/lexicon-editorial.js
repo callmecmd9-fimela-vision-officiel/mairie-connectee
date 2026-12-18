@@ -35,6 +35,23 @@ const LXE2_OUTCOMES = {
 };
 const LXE2_DECISIONS = { approve: "Approuvé", reject: "Rejeté", request_changes: "Modification demandée", abstain: "Abstention" };
 const LXE2_ARB = { reject: "Rejeté", return_to_draft: "Renvoyé en brouillon" };
+/* Les approbations dépassent 1000 lignes : lecture par pages, sinon les plus anciennes s'affichent à 0 / 2. */
+const lxe2AllValidations = async () => {
+  const out = [];
+  for (let from = 0; from < 50000; from += 1000) {
+    const r = await sb
+      .from("lex_validations")
+      .select("id,contribution_id,decision,validation_round,validator_id,comments,created_at")
+      .eq("commune_id", S.cid)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, from + 999);
+    if (r.error) return r;
+    out.push(...r.data);
+    if (r.data.length < 1000) break;
+  }
+  return { data: out };
+};
 const lxe2Term = x => {
   const p = x.payload || {};
   return p.entry?.lemma || p.title || p.lemma || "Proposition";
@@ -60,12 +77,7 @@ async function lxe2Load() {
         .eq("commune_id", S.cid)
         .order("created_at", { ascending: false })
         .limit(1000),
-      sb
-        .from("lex_validations")
-        .select("id,contribution_id,decision,validation_round,validator_id,comments,created_at")
-        .eq("commune_id", S.cid)
-        .order("created_at", { ascending: false })
-        .limit(500),
+      lxe2AllValidations(),
       sb
         .from("lex_arbitrations")
         .select("id,contribution_id,validation_round,outcome,reason,created_at")
