@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-18 — MAIRIE AI Phase D1 : base de connaissances
+- Migration `20261218090000_kb_articles.sql` : `kb_articles`, `kb_versions`, `kb_validations`, cycle brouillon → soumis → validé par une autre personne → publié, versions figées, recherche `kb_search` (commune, publié, période de validité, langue, service_role seulement).
+- Test PostgreSQL `tests/postgres/kb-articles-integration.sh` et runbook `docs/runbooks/MAIRIE_AI_migration_kb.md`. Rien ne lit encore `kb_*` côté citoyen.
+
 ## 2026-12-17 — MAIRIE AI Phase C : noyau et observation
 - Interrupteur `legacy`/`v2` par commune (secret `CHAT_LEXIQUE_COMMUNES`, vide par défaut). En `v2` : observation seulement, une ligne dans `ai_turn_metrics` sans texte ; la réponse reste celle de `legacy`.
 - Modules `dialogue/`, `retrieval/`, `answer/numeric-guard` ; tests `mairie-ai-nlu` et `mairie-ai-numeric-guard` (T-10 français, T-11). T-01 inchangé et vert.

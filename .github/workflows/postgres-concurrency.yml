@@ -70,6 +70,8 @@ jobs:
         run: bash tests/postgres/ai-runtime-rls-integration.sh
       - name: PostgreSQL 17 — MAIRIE LEXICON (recherche et index lex_lookup)
         run: bash tests/postgres/lexicon-lookup-integration.sh
+      - name: PostgreSQL 17 — MAIRIE AI (base de connaissances kb_*)
+        run: bash tests/postgres/kb-articles-integration.sh
       - name: PostgreSQL 17 — MFA, paie and adjoint authorization guards
         run: bash tests/postgres/security-guards-integration.sh
       - name: PostgreSQL 17 — roles admin_mairie, statuts, anti-élévation, isolation
