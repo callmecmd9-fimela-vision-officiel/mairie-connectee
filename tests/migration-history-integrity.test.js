@@ -35,6 +35,7 @@ for (const item of manifest.migrations) {
 }
 
 const pendingFiles = [
+  '20261218090000_kb_articles.sql',
   '20261217010000_lexicon_lookup_search.sql',
   '20261217020000_ai_eval_test_split_lock.sql',
   '20261216093155_ai_runtime_rls.sql',
