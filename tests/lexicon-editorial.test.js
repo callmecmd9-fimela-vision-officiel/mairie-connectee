@@ -170,3 +170,12 @@ const run = c => vm.runInContext(c, ctx);
   console.error(e);
   process.exit(1);
 });
+
+// Soumission groupée : uniquement les brouillons de l'auteur, un par un, par RPC.
+{
+  const e = src("js/lexicon-editorial.js").replace(/\s+/g, " ");
+  assert.ok(/x\.status === "draft" && x\.submitter_id === S\.uid/.test(e), "brouillons de l'auteur seulement");
+  assert.ok(/for \(const id of ids\) await lxeSubmit\(id\)/.test(e), "soumission une par une");
+  assert.ok(/\.limit\(1000\)/.test(e), "plus de 200 propositions visibles");
+  assert.ok(/action === "submit-all"/.test(src("js/lexicon-editor.js")), "action routée");
+}
