@@ -3,6 +3,7 @@
 const LXE2 = {
   busy: false,
   sending: false,
+  sel: new Set(),
   error: "",
   contributions: [],
   validations: [],
@@ -161,22 +162,67 @@ const lxe2Action = x => {
       : "Publication impossible : approbations incomplètes";
   return lxeActions(x);
 };
+/* Propositions à relire avec soin : définition incomplète ou sens douteux signalé par la relecture (LEX-V7-0471, 0500, 0505, 0510, 0519, 0524). */
+const LXE2_A_VERIFIER = /LEX-V7-(0471|0500|0505|0510|0519|0524)\b/;
+const lxe2Alerte = x =>
+  (x.payload?.senses || []).some(s => /à compléter/i.test(s.definition || "")) ||
+  (x.payload?.sources || []).some(s => LXE2_A_VERIFIER.test(s.evidence_note || ""));
+const lxe2Relisable = x =>
+  lxeHas("lex_validator") &&
+  x.submitter_id !== S.uid &&
+  ["submitted", "in_review"].includes(x.status) &&
+  !LXE2.validations.some(v => v.contribution_id === x.id && v.validator_id === S.uid && v.validation_round === x.current_round);
+const lxe2LabelSel = () => `Approuver la sélection (${LXE2.sel.size})`;
 const lxe2Validations = () => {
   const rows = LXE2.contributions.filter(x => ["submitted", "in_review", "approved"].includes(x.status));
+  const propres = rows.filter(x => lxe2Relisable(x) && !lxe2Alerte(x));
+  const barre = rows.some(lxe2Relisable)
+    ? `<p>${lxeButton("select-clean", "", `Sélectionner les ${propres.length} sans alerte`)} ${lxeButton("select-none", "", "Tout désélectionner")} ${lxeButton("approve-selected", "", lxe2LabelSel())}</p>`
+    : "";
   return lxePanel(
     "Validations",
     "Deux approbations de validateurs différents, dans leur langue de compétence, sont requises avant publication.",
-    rows.length
-      ? lxeTable(
-          ["Proposition", "Origine", "Tour", "Approbations", "État", "Action"],
-          rows.map(
-            x =>
-              `<tr><td><b>${lxeEsc(lxe2Term(x))}</b></td><td>${lxeEsc(lxe2Origin(x))}</td><td>${lxeEsc(x.current_round)}</td><td>${lxe2Approvals(x)} / 2</td><td>${lxeEsc(LXE_STATUS[x.status] || x.status)}</td><td>${lxe2Action(x)}</td></tr>`
+    barre +
+      (rows.length
+        ? lxeTable(
+            ["", "Proposition", "Origine", "Tour", "Approbations", "État", "Action"],
+            rows.map(
+              x =>
+                `<tr><td>${lxe2Relisable(x) ? `<input type="checkbox" data-lxe2-sel="${lxeEsc(x.id)}" aria-label="Sélectionner ${lxeEsc(lxe2Term(x))}"${LXE2.sel.has(x.id) ? " checked" : ""}>` : ""}</td><td><b>${lxeEsc(lxe2Term(x))}</b>${lxe2Alerte(x) ? " ⚠ à vérifier" : ""}</td><td>${lxeEsc(lxe2Origin(x))}</td><td>${lxeEsc(x.current_round)}</td><td>${lxe2Approvals(x)} / 2</td><td>${lxeEsc(LXE_STATUS[x.status] || x.status)}</td><td>${lxe2Action(x)}</td></tr>`
+            )
           )
-        )
-      : lxe2Empty("Aucune proposition à valider.")
+        : lxe2Empty("Aucune proposition à valider."))
   );
 };
+document.addEventListener("change", e => {
+  const c = e.target.closest("[data-lxe2-sel]");
+  if (!c || S.view !== "lex_editor") return;
+  LXE2.sel = new Set([...LXE2.sel].filter(id => id !== c.dataset.lxe2Sel || c.checked));
+  if (c.checked) LXE2.sel.add(c.dataset.lxe2Sel);
+  const b = document.querySelector('[data-lxe="approve-selected"]');
+  if (b) b.textContent = lxe2LabelSel();
+});
+/* Approbation par sélection : chaque approbation passe par lex_review, avec les contrôles du serveur. */
+async function lxeApproveSelected() {
+  const ids = LXE2.contributions.filter(x => LXE2.sel.has(x.id) && lxe2Relisable(x));
+  if (!ids.length) return window.alert("Aucune proposition sélectionnée.");
+  const alertes = ids.filter(lxe2Alerte).length;
+  const msg =
+    `Vous confirmez avoir relu ces ${ids.length} propositions et les approuver en votre nom ?` +
+    (alertes ? `\n${alertes} d'entre elles portent une alerte.` : "");
+  if (!window.confirm(msg)) return;
+  const bouton = document.querySelector('[data-lxe="approve-selected"]');
+  try {
+    for (const [i, x] of ids.entries()) {
+      lxeData(await sb.rpc("lex_review", { p_contribution_id: x.id, p_decision: "approve", p_comment: null }));
+      LXE2.sel = new Set([...LXE2.sel].filter(id => id !== x.id));
+      if (bouton) bouton.textContent = `Approbation ${i + 1}/${ids.length}…`;
+    }
+  } catch (err) {
+    lxeRefresh();
+    throw err;
+  }
+}
 const lxe2ArbButtons = id =>
   Object.entries(LXE2_ARB)
     .map(([o, l]) => `<button class="lx-action" data-lxe2="arbitrate" data-id="${lxeEsc(id)}" data-outcome="${o}">${l}</button>`)

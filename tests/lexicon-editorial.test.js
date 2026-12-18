@@ -179,3 +179,12 @@ const run = c => vm.runInContext(c, ctx);
   assert.ok(/\.limit\(1000\)/.test(e), "plus de 200 propositions visibles");
   assert.ok(/action === "submit-all"/.test(src("js/lexicon-editor.js")), "action routée");
 }
+
+// Approbation par sélection : lex_review un par un, jamais le sien, jamais deux fois, alertes signalées.
+{
+  const e = src("js/lexicon-editorial.js").replace(/\s+/g, " ");
+  assert.ok(/x\.submitter_id !== S\.uid/.test(e) && /v\.validator_id === S\.uid/.test(e), "ni sa propre proposition, ni deux fois");
+  assert.ok(/p_decision: "approve"/.test(e) && /sb\.rpc\("lex_review"/.test(e), "approbation par lex_review");
+  assert.ok(/LEX-V7-\(0471\|0500\|0505\|0510\|0519\|0524\)/.test(e) && /à compléter/.test(e), "alertes");
+  assert.ok(/avoir relu ces/.test(e), "confirmation explicite");
+}

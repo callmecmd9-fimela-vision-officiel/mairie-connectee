@@ -283,6 +283,15 @@ document.addEventListener("click", async e => {
   try {
     if (action === "submit") await lxeSubmit(id);
     if (action === "submit-all") await lxeSubmitAll();
+    if (action === "select-clean") {
+      LXE2.sel = new Set(LXE2.contributions.filter(x => lxe2Relisable(x) && !lxe2Alerte(x)).map(x => x.id));
+      return render();
+    }
+    if (action === "select-none") {
+      LXE2.sel.clear();
+      return render();
+    }
+    if (action === "approve-selected") await lxeApproveSelected();
     if (action === "publish") lxeData(await sb.rpc("lex_publish", { p_contribution_id: id }));
     if (action === "review") {
       let comment = null;
