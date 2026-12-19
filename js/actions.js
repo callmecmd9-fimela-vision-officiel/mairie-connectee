@@ -1159,7 +1159,7 @@ setInterval(() => {
 setInterval(() => {
   const e = $(".dc div");
   if (e) e.innerHTML = dt();
-}, 30000);
+}, 1000);
 (async () => {
   try {
     await lcm();
