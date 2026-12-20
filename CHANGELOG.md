@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## 2026-12-20 — Assistant vocal du portail citoyen
+- Correctif : les clés de limitation de `assistant-voix-demande` commencent par `assistant-chat:` (exigé par `assistant_chat_limiter`) ; sans cela chaque démarrage de demande échouait en 503. Messages de panne précis (code affiché, non lu), démarche reconnue dès la première phrase (« je voudrais un certificat de résidence »).
 - `js/assistant-voix.js` (additif, `assistant-chat.js` inchangé) : bouton « Parler », lecture des réponses à voix haute, choix de la langue (français, wolof, pulaar, sérère). Moteur = navigateur (SpeechRecognition / speechSynthesis), rien n'est enregistré par la mairie.
 - Interface vivante : bouton à quatre états (repos, écoute, parole, réflexion) avec onde sonore animée, sous-titres de ce que dit le citoyen pendant qu'il parle, raccourcis (faire une demande, suivre, horaires), vitesse de lecture (lent, normal, rapide), léger retour vibrant. Animations coupées si l'appareil demande moins de mouvement.
 - Performance : liste des démarches gardée 10 minutes dans l'onglet (sessionStorage), voix de synthèse mémorisée, observation du chat regroupée en une seule minuterie. Langue et vitesse mémorisées sur l'appareil seulement (localStorage), jamais envoyées.

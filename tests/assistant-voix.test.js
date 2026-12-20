@@ -143,6 +143,34 @@ const ok = async (nom, fn) => { await fn(); n++; console.log("PASS: " + nom); };
     await n.dire("oui");
     assert.equal(n.appels.length, 1, "liste servie par le cache");
   });
+  await ok("clés de limitation : préfixe imposé par la fonction SQL assistant_chat_limiter (sinon erreur 22023 → 503)", () => {
+    const cles = [...read("supabase/functions/assistant-voix-demande/index.ts").matchAll(/\[\s*"([a-z-]+:[a-z-]+:[a-z]*:?)"/g)].map(m => m[1]);
+    assert.ok(cles.length >= 4);
+    assert.ok(cles.every(c => c.startsWith("assistant-chat:")), cles.join(" "));
+  });
+  await ok("compréhension : « je voudrais un certificat de résidence » démarre la demande avec la démarche déjà choisie", async () => {
+    const liste = { demarches: [{ id: "11111111-1111-4111-8111-111111111111", titre: "Certificat de résidence" }, { id: "22222222-2222-4222-8222-222222222222", titre: "Extrait de naissance" }] };
+    assert.equal(V.intention("j'ai besoin d'un extrait de naissance"), "demande");
+    assert.equal(V.intention("je voudrais savoir combien coûte un extrait de naissance"), null);
+    const m = await monde({ fetchImpl: async () => rep(200, liste) });
+    m.mic().click();
+    await m.dire("je voudrais un certificat de résidence");
+    await m.dire("oui");
+    assert.match(m.bots().pop(), /Vous voulez : Certificat de résidence\. C'est bien cela \?/);
+  });
+  await ok("panne claire : code affiché mais jamais lu ; commune sans démarche ; limite atteinte", async () => {
+    const m = await monde({ fetchImpl: async () => rep(503, { error: "Service indisponible" }) });
+    m.mic().click();
+    await m.dire("je veux faire une demande");
+    await m.dire("oui");
+    assert.match(m.bots().pop(), /Le service ne répond pas.*\(code 503\)/);
+    assert.ok(!m.dits.some(t => /code 503/.test(t)));
+    const v = await monde({ fetchImpl: async () => rep(200, { demarches: [] }) });
+    v.mic().click();
+    await v.dire("je veux faire une demande");
+    await v.dire("oui");
+    assert.match(v.bots().pop(), /n'a pas encore de démarches/);
+  });
   await ok("question libre : transcrite dans le chat existant (le dialogue guidé n'intervient pas)", async () => {
     const m = await monde({ fetchImpl: async () => rep(200, {}) });
     m.mic().click();

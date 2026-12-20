@@ -79,16 +79,17 @@ Deno.serve(async (req: Request) => {
     if (!url || !service) return j({ error: "Configuration incomplète" }, 500);
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
+    // Les clés commencent par « assistant-chat: » : c'est le préfixe que la fonction SQL assistant_chat_limiter impose (sinon erreur 22023, donc 503).
     // Limitation fail-closed : en cas de doute (erreur de la base) on refuse.
     const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for") ?? "inconnu").split(",")[0].trim();
     const eIp = await empreinte("voix-demande|" + ip);
     const jour = new Date().toISOString().slice(0, 10);
     const limites: [string, number, string][] = action === "liste"
-      ? [["voix-liste:ip:" + eIp, 30, "10 minutes"]]
+      ? [["assistant-chat:voix-liste:ip:" + eIp, 30, "10 minutes"]]
       : [
-        ["voix-creer:ip:" + eIp, 8, "1 hour"],
-        ["voix-creer:tel:" + (await empreinte(commune + "|" + tel9)), 5, "1 hour"],
-        ["voix-creer:commune:" + commune + ":" + jour, 300, "1 day"],
+        ["assistant-chat:voix-creer:ip:" + eIp, 8, "1 hour"],
+        ["assistant-chat:voix-creer:tel:" + (await empreinte(commune + "|" + tel9)), 5, "1 hour"],
+        ["assistant-chat:voix-creer:commune:" + commune + ":" + jour, 300, "1 day"],
       ];
     for (const [cle, max, fenetre] of limites) {
       const r = await admin.rpc("assistant_chat_limiter", { p_cle: cle, p_max: max, p_fenetre: fenetre });
