@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 2026-12-20 — Assistant vocal du portail citoyen
+- `js/assistant-voix.js` (additif, `assistant-chat.js` inchangé) : bouton « Parler », lecture des réponses à voix haute, choix de la langue (français, wolof, pulaar, sérère). Moteur = navigateur (SpeechRecognition / speechSynthesis), rien n'est enregistré par la mairie.
+- Interface vivante : bouton à quatre états (repos, écoute, parole, réflexion) avec onde sonore animée, sous-titres de ce que dit le citoyen pendant qu'il parle, raccourcis (faire une demande, suivre, horaires), vitesse de lecture (lent, normal, rapide), léger retour vibrant. Animations coupées si l'appareil demande moins de mouvement.
+- Performance : liste des démarches gardée 10 minutes dans l'onglet (sessionStorage), voix de synthèse mémorisée, observation du chat regroupée en une seule minuterie. Langue et vitesse mémorisées sur l'appareil seulement (localStorage), jamais envoyées.
+- Langues locales : utilisées seulement si l'appareil a une voix correspondante, sinon repli annoncé à voix haute vers le français. Les phrases fixes du dialogue sont en français.
+- Dialogues guidés, mains libres, confirmés à voix haute avant tout envoi : **suivre une demande** (RPC `suivi_public`, numéro et téléphone relus) et **démarrer une demande** (nouvelle Edge Function `assistant-voix-demande`, mêmes fonctions SQL que WhatsApp, récapitulatif confirmé). Les autres questions passent par le chat existant.
+- `_headers` : `Permissions-Policy: microphone=(self)` (était `microphone=()`, ce qui bloquait tout micro).
+- Déploiement : voir `DEPLOIEMENT_COMMANDES.md` (fonction à déployer, secret facultatif `VOIX_COMMUNES`).
+- Le téléphone déclaré n'est pas vérifié par SMS (comme sur WhatsApp) ; limites : 8 créations/h par appelant, 5/h par numéro, 300/jour par commune.
+- Test `tests/assistant-voix.test.js` (analyse de la voix, dialogues complets sous jsdom, garde-fous serveur).
+
 ## 2026-12-18 — MAIRIE AI Phase D2 : faits, composition, fournisseurs
 - `retrieval/kb` (faits officiels puis fiches kb_*), `answer/compose` (gabarits sans chiffre, niveaux A/B/C, garde numérique en dernier filet), `providers/` (Claude, Cloudflare en repli, embeddings, stubs voix).
 - Tests `mairie-ai-answer` et `mairie-ai-providers` (T-13). `assistant-chat` inchangé : rien n'est encore appelé.
