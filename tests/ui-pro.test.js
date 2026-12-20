@@ -35,7 +35,7 @@ const dom_test = async () => {
   const dom = new JSDOM(
     '<!doctype html><html><body class="sa"><div id="app">' +
       '<div class="lg"><main class="lc"><div class="lh"><p class="mut">Kicker</p><h1>Titre</h1></div><div class="lb">' +
-      '<div><label for="pw">Mot de passe</label><input id="pw" type="password"></div><button class="bt">Ok</button></div></main></div>' +
+      '<div><label for="pw">Mot de passe</label><input id="pw" type="password"></div><button class="bt" data-a="enter">Ok</button></div></main></div>' +
       '</div></body></html>',
     { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://x.test/saas' }
   );
@@ -46,7 +46,12 @@ const dom_test = async () => {
   assert.equal(d.querySelectorAll('.pwx-btn').length, 1, 'un seul bouton œil');
   assert.equal(d.querySelector('.lgx-ttl').textContent, 'Connexion');
   assert.equal(d.querySelectorAll('.lgx-orb').length, 3);
+  assert.equal(d.querySelectorAll('.lgx-drop').length, 3, 'gouttes en verre');
+  assert.equal(d.querySelectorAll('.lgx-av').length, 1, 'avatar en verre, une seule fois');
   assert.ok(d.querySelector('.lg').classList.contains('lgx-go'), 'balayage à la première apparition');
+  const go = d.querySelector('.lb button.bt');
+  go.click();
+  assert.ok(go.classList.contains('lgx-busy') && !go.disabled, 'spinner au clic, bouton jamais désactivé');
   const b = d.querySelector('.pwx-btn'), inp = d.getElementById('pw');
   b.click();
   assert.equal(inp.type, 'text');
