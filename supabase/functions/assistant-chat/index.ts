@@ -6,9 +6,12 @@
 // (gratuit dans la limite du quota) si CF_API_TOKEN et CF_ACCOUNT_ID (CF_MODEL facultatif). CHAT_FOURNISSEUR = "anthropic" | "cloudflare" force le choix.
 // CHAT_LEXIQUE = "observation" (désactivé par défaut) : journalise langue et intention détectées, sans le texte ; réponse inchangée.
 // CHAT_LEXIQUE_COMMUNES = liste de communes en mode « v2 » (observation : écrit ai_turn_metrics sans texte ; la réponse reste celle de « legacy »). Vide = legacy partout.
+// Mode « agent » (Claude uniquement) : l'IA dispose d'outils (suivre / déposer / corriger une demande, rendez-vous) via des fonctions SQL réservées à service_role,
+// avec preuve d'identité numéro de suivi + téléphone et confirmation explicite avant toute écriture (voir agent.mjs). ASSISTANT_OUTILS = "off" le désactive.
 // Autres secrets : CHAT_COMMUNES (facultatif, « fimela » par défaut), ALLOWED_ORIGIN.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { MAX_BODY, communesActives, construireSysteme, lireRequete } from "./lib.mjs";
+import { OUTILS, boucleAgent, nouveauContexte } from "./agent.mjs";
 import { observer } from "../_shared/mairie-ai/nlu/observer.mjs";
 import { modeLexique } from "../_shared/mairie-ai/nlu/mode.mjs";
 import { observerTour } from "../_shared/mairie-ai/nlu/metrics.mjs";
@@ -89,11 +92,13 @@ Deno.serve(async (req: Request) => {
     observer(dernier, { actif: mode === "v2" || Deno.env.get("CHAT_LEXIQUE") === "observation" });
     const [ind, dem, tar] = await Promise.all([
       admin.from("indicateurs").select("slogan,devise,horaires,contact_tel,contact_adresse,contact_email").eq("commune_id", com.id).maybeSingle(),
-      admin.from("demarches").select("titre,frais,delai,pieces,conditions").eq("commune_id", com.id).eq("actif", true).order("titre").limit(80),
+      admin.from("demarches").select("id,titre,frais,delai,pieces,conditions").eq("commune_id", com.id).eq("actif", true).order("titre").limit(80),
       admin.from("tarifs_demarches").select("type_service,montant").eq("commune_id", com.id).limit(80),
     ]);
     const i: Record<string, unknown> = ind.data ?? {};
+    const modeAgent = fournisseur === "anthropic" && Deno.env.get("ASSISTANT_OUTILS") !== "off";
     const systeme = construireSysteme({
+      outils: modeAgent,
       commune: com,
       infos: { slogan: i.slogan, devise: i.devise, horaires: i.horaires, tel: i.contact_tel, adresse: i.contact_adresse, email: i.contact_email },
       demarches: dem.data ?? [],
@@ -102,23 +107,38 @@ Deno.serve(async (req: Request) => {
 
     let reponse = "";
     if (fournisseur === "anthropic") {
-      const r = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({
-          model: Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5",
-          max_tokens: 500,
-          system: systeme,
-          messages: q.messages,
-        }),
-        signal: AbortSignal.timeout(30_000),
-      });
-      if (!r.ok) {
-        console.error("assistant-chat : fournisseur IA HTTP " + r.status);
+      const appeler = async (messages: unknown[]) => {
+        const r = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({
+            model: Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5",
+            max_tokens: modeAgent ? 900 : 500,
+            system: systeme,
+            messages,
+            ...(modeAgent ? { tools: OUTILS } : {}),
+          }),
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (!r.ok) throw new Error("fournisseur IA HTTP " + r.status);
+        return await r.json();
+      };
+      try {
+        if (modeAgent) {
+          const ctx = nouveauContexte({ admin, communeId: com.id, demarches: dem.data ?? [], nbMessages: q.messages.length });
+          const res = await boucleAgent({ messages: q.messages, appeler, ctx });
+          reponse = res.reponse;
+          // Journal technique : nombre d'actions seulement (jamais de texte ni de numéro).
+          const c = res.compte;
+          if (c.creations + c.modifications + c.rdv + c.annulations) console.error(`assistant-chat : actions c=${c.creations} m=${c.modifications} r=${c.rdv} a=${c.annulations}`);
+        } else {
+          const d = await appeler(q.messages);
+          reponse = (d.content ?? []).map((x: { text?: string }) => x.text ?? "").join("").trim().slice(0, 2000);
+        }
+      } catch (e) {
+        console.error("assistant-chat : " + (e instanceof Error ? e.message.slice(0, 60) : "erreur fournisseur"));
         return j({ error: "Assistant indisponible" }, 502);
       }
-      const d = await r.json();
-      reponse = (d.content ?? []).map((x: { text?: string }) => x.text ?? "").join("").trim().slice(0, 2000);
     } else {
       const modele = Deno.env.get("CF_MODEL") ?? "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
       const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${Deno.env.get("CF_ACCOUNT_ID")}/ai/run/${modele}`, {
