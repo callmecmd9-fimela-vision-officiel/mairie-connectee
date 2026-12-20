@@ -23,3 +23,37 @@
 @media (prefers-reduced-motion:no-preference){.ac-box{animation:ac-in .18s ease-out}@keyframes ac-in{from{opacity:0;transform:translateY(8px)}}}
 @media (max-width:480px){.ac-box{right:8px;width:calc(100vw - 16px)}}
 .ac-m a{color:inherit;text-decoration:underline;font-weight:600}
+/* Assistant vocal (js/assistant-voix.js) : bouton Parler animé (repos, écoute, parole, réflexion), onde sonore, sous-titres en direct, raccourcis. Transformations et opacité seulement. */
+.av-bar{--av-g:var(--g,#0b5a2e);padding:10px 12px 4px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--ln,#e0e8de);contain:layout style}
+.av-mic{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:0;border-radius:18px;background:linear-gradient(135deg,var(--av-g),color-mix(in srgb,var(--av-g) 65%,#0ea5a4));color:#fff;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px color-mix(in srgb,var(--av-g) 35%,transparent);transition:transform .12s,background .3s}
+.av-mic:active{transform:scale(.97)}
+.av-bar[data-etat=ecoute] .av-mic{background:linear-gradient(135deg,#dc2626,#b91c1c)}
+.av-bar[data-etat=parle] .av-mic{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.av-bar[data-etat=pense] .av-mic{background:linear-gradient(135deg,#64748b,#475569)}
+.av-onde{display:none;align-items:center;justify-content:center;gap:5px;height:30px}
+.av-bar:not([data-etat=repos]) .av-onde{display:flex}
+.av-onde i{width:6px;height:100%;border-radius:3px;background:var(--av-g);transform:scaleY(.5)}
+.av-bar[data-etat=ecoute] .av-onde i{background:#dc2626}
+.av-bar[data-etat=parle] .av-onde i{background:#2563eb}
+.av-bar[data-etat=pense] .av-onde i{background:#64748b}
+.av-live:empty{display:none}
+.av-live{min-height:20px;font-size:15px;font-style:italic;text-align:center;color:var(--tx,#14231a);opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av-chips{display:flex;flex-wrap:wrap;gap:6px}
+.av-chips[hidden]{display:none}
+.av-chip{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--ln,#e0e8de);border-radius:999px;background:color-mix(in srgb,var(--av-g) 8%,var(--bg,#fff));color:var(--tx,#14231a);font-size:14px;font-weight:700;cursor:pointer}
+.av-ln{display:flex;gap:6px;flex-wrap:wrap}
+.av-lang,.av-son,.av-vit,.av-stop{min-height:44px;border:1px solid var(--ln,#e0e8de);border-radius:12px;background:transparent;color:var(--tx,#14231a);font-size:14px;padding:0 10px;cursor:pointer}
+.av-lang{flex:1;min-width:0}
+.av-son[aria-pressed="true"]{background:color-mix(in srgb,var(--av-g) 14%,var(--bg,#fff));font-weight:700}
+.av-st{min-height:18px;font-size:13px;color:var(--mut,#566259)}
+.av-note{font-size:11px;color:var(--mut,#566259)}
+.av-mic:focus-visible,.av-chip:focus-visible,.av-lang:focus-visible,.av-son:focus-visible,.av-vit:focus-visible,.av-stop:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+.av-bar[data-etat=ecoute] .av-mic{animation:av-ring 1.4s ease-out infinite}
+.av-onde i{animation:av-onde 1s ease-in-out infinite}
+.av-onde i:nth-child(2){animation-delay:.12s}.av-onde i:nth-child(3){animation-delay:.24s}.av-onde i:nth-child(4){animation-delay:.36s}.av-onde i:nth-child(5){animation-delay:.48s}
+.av-bar[data-etat=pense] .av-onde i{animation-name:av-pense}
+@keyframes av-onde{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+@keyframes av-pense{0%,100%{transform:scaleY(.25);opacity:.4}50%{transform:scaleY(.55);opacity:1}}
+@keyframes av-ring{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}100%{box-shadow:0 0 0 18px rgba(220,38,38,0)}}
+}
