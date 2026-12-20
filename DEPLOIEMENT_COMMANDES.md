@@ -40,3 +40,12 @@ Planification SMS (après `dryrun` validé) : pg_cron + pg_net, appel `sms-dispa
 
 ## Action externe restante (hors code)
 Choix du fournisseur SMS + identifiant d'expéditeur ; clé VAPID publique à placer dans `index.html` (`<meta name="mc-vapid">`).
+
+
+## Assistant vocal (assistant-voix-demande)
+```
+supabase functions deploy assistant-voix-demande --project-ref aiqegpijisspankpkwfj --no-verify-jwt
+# facultatif : communes autorisées (défaut : fimela)
+supabase secrets set VOIX_COMMUNES=fimela --project-ref aiqegpijisspankpkwfj
+```
+Aucune migration : la fonction utilise `assistant_demarches_liste`, `assistant_demande_creer` et `assistant_chat_limiter`, déjà en production. Le front (`js/assistant-voix.js`, `_headers`) part avec le déploiement habituel de Cloudflare.
