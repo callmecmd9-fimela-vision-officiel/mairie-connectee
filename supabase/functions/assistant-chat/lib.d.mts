@@ -13,4 +13,4 @@ export function lireRequete(texte: string): Requete;
 export type Infos = { slogan?: unknown; devise?: unknown; horaires?: unknown; tel?: unknown; adresse?: unknown; email?: unknown };
 export type Demarche = { titre?: unknown; frais?: unknown; delai?: unknown; pieces?: unknown; conditions?: unknown };
 export type Tarif = { type_service?: unknown; montant?: unknown };
-export function construireSysteme(d: { commune: { nom?: unknown }; infos?: Infos; demarches?: Demarche[]; tarifs?: Tarif[] }): string;
+export function construireSysteme(d: { commune: { nom?: unknown }; infos?: Infos; demarches?: Demarche[]; tarifs?: Tarif[]; outils?: boolean }): string;

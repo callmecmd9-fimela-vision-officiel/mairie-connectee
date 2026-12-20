@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-20 — Assistant de chat « agent » (outils)
+- `assistant-chat` (Claude uniquement) : l'IA comprend français/wolof/SMS, reste dans son domaine (sinon « ce n'est pas de mon domaine ») et dispose d'outils : suivre une demande (numéro de suivi + téléphone), déposer une demande, corriger son texte tant qu'elle est « nouvelle », demander / lister / annuler un rendez-vous. `agent.mjs` (outils, boucle bornée à 6 tours et 2 écritures, confirmation explicite obligatoire), instructions agent dans `lib.mjs`.
+- Mode sans outils (Cloudflare, `ASSISTANT_OUTILS=off`) strictement inchangé (`mairie-ai-characterization`). Test `assistant-agent`.
+- Migration PROPOSÉE (non appliquée) `supabase/proposed/20261220_assistant_chat_outils.sql` : `assistant_demande_modifier`, service_role seulement. Sans elle, « modifier » répond une erreur propre ; le reste fonctionne avec les fonctions déjà en production. Déploiement : `supabase functions deploy assistant-chat` par le propriétaire.
+
 ## 2026-12-18 — MAIRIE AI Phase D2 : faits, composition, fournisseurs
 - `retrieval/kb` (faits officiels puis fiches kb_*), `answer/compose` (gabarits sans chiffre, niveaux A/B/C, garde numérique en dernier filet), `providers/` (Claude, Cloudflare en repli, embeddings, stubs voix).
 - Tests `mairie-ai-answer` et `mairie-ai-providers` (T-13). `assistant-chat` inchangé : rien n'est encore appelé.
