@@ -34,6 +34,10 @@
       ["circle", { cx: "12", cy: "12", r: "3" }],
       ["path", { d: "M3 3l18 18", class: "pwx-sl" }]
     ],
+    user: [
+      ["circle", { cx: "12", cy: "8", r: "4" }],
+      ["path", { d: "M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" }]
+    ],
     chev: [["path", { d: "M15 18l-6-6 6-6" }]],
     menu: [["path", { d: "M4 7h16M4 12h16M4 17h16" }]],
     moon: [["path", { d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" }]],
@@ -134,16 +138,23 @@
         ? "Pilotez toutes vos communes depuis un seul espace."
         : "Les services de votre commune, simples et connectés.";
       lh.appendChild(tag);
-      ["lgx-o1", "lgx-o2", "lgx-o3"].forEach(function (c) {
-        var o = el("span", "lgx-orb " + c);
+      ["lgx-o1", "lgx-o2", "lgx-o3", "lgx-w1", "lgx-w2", "lgx-w3"].forEach(function (c) {
+        var o = el("span", (c.charAt(4) === "w" ? "lgx-drop " : "lgx-orb ") + c);
         o.setAttribute("aria-hidden", "true");
         lh.appendChild(o);
       });
     }
+    if (lb && !lb.querySelector(".lgx-av")) {
+      /* pastille « avatar » en verre, au-dessus du titre */
+      var av = el("span", "lgx-av");
+      av.setAttribute("aria-hidden", "true");
+      av.appendChild(svg(ICO.user));
+      lb.insertBefore(av, lb.firstChild);
+    }
     if (lb && !lb.querySelector(".lgx-ttl")) {
       var t = el("p", "lgx-ttl");
       t.textContent = mode === "mfa" ? "Vérification" : mode === "login" ? "Connexion" : "Accès sécurisé";
-      lb.insertBefore(t, lb.firstChild);
+      lb.insertBefore(t, lb.querySelector(".lgx-av").nextSibling);
     }
     /* balayage : à la première apparition et à chaque changement d'écran (connexion ↔ vérification) ; un rendu
        intermédiaire (ex. Turnstile prêt) reprend l'animation là où elle en était au lieu de la couper */
@@ -157,6 +168,26 @@
       lg.style.setProperty("--lgx-d", -dt + "ms");
     }
   }
+
+  /* bouton de connexion : pastille de chargement dès l'envoi. Rien n'est désactivé ni intercepté : si l'écran est
+     redessiné (erreur, succès) le bouton est remplacé et l'état disparaît seul ; sinon un délai de sécurité le retire */
+  function busy(b) {
+    if (!b || b.classList.contains("lgx-busy")) return;
+    b.classList.add("lgx-busy");
+    b.setAttribute("aria-busy", "true");
+    setTimeout(function () {
+      b.classList.remove("lgx-busy");
+      b.removeAttribute("aria-busy");
+    }, 8000);
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".lg .lb button.bt[data-a]") : null;
+    if (b) busy(b);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || !e.target || !e.target.closest || !e.target.closest(".lg .lb input")) return;
+    busy(document.querySelector(".lg .lb button.bt[data-a]"));
+  });
 
   /* ---------- 3) Menu latéral en verre : repli, infobulles, curseur glissant, thème ---------- */
   function rail() {
