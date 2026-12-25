@@ -1,0 +1,109 @@
+/* Animation d'accueil de l'écran de connexion (js/login-anim.js). Aucune règle hors « no-preference » : sans animation, rien ne change. */
+@media (prefers-reduced-motion: no-preference) {
+  .lg.lg-anim {
+    position: relative;
+    overflow: hidden;
+  }
+  .lg.lg-anim .lc {
+    animation: lga-carte 3.4s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+    animation-delay: calc(var(--lga-t, 0ms) * -1);
+  }
+  .lga-heli {
+    position: absolute;
+    left: 50%;
+    top: var(--lga-top, 6px);
+    margin-left: -66px;
+    z-index: 3;
+    pointer-events: none;
+    overflow: visible;
+    animation: lga-vol 3.4s cubic-bezier(0.45, 0, 0.35, 1) both;
+    animation-delay: calc(var(--lga-t, 0ms) * -1);
+  }
+  .lga-heli .lga-body {
+    fill: var(--gd, #073a1e);
+    stroke: var(--gold, #f2b705);
+    stroke-width: 2;
+  }
+  .lga-heli .lga-glass {
+    fill: #bfe3cf;
+    opacity: 0.9;
+  }
+  .lga-heli .lga-tail {
+    fill: var(--g, #0b5a2e);
+    stroke: var(--gold, #f2b705);
+    stroke-width: 1.5;
+  }
+  .lga-heli .lga-fin {
+    fill: var(--gold, #f2b705);
+  }
+  .lga-heli .lga-mast,
+  .lga-heli .lga-skid,
+  .lga-heli .lga-rotor {
+    stroke: #fff;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .lga-heli .lga-skid {
+    stroke-width: 2.5;
+  }
+  .lga-heli .lga-rotor {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lga-rotor 0.12s linear infinite alternate;
+  }
+  .lga-heli .lga-cab {
+    stroke: var(--gold, #f2b705);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 3;
+    animation: lga-cable 3.4s linear both;
+    animation-delay: calc(var(--lga-t, 0ms) * -1);
+  }
+}
+@keyframes lga-carte {
+  0%,
+  28% {
+    clip-path: inset(-60px -60px 100% -60px);
+    opacity: 0.2;
+  }
+  62%,
+  100% {
+    clip-path: inset(-60px);
+    opacity: 1;
+  }
+}
+@keyframes lga-vol {
+  0% {
+    transform: translateX(70vw) rotate(-4deg);
+  }
+  30% {
+    transform: translateX(0) rotate(0);
+  }
+  62% {
+    transform: translateX(0) rotate(0);
+  }
+  100% {
+    transform: translateX(-80vw) rotate(3deg);
+  }
+}
+@keyframes lga-cable {
+  0%,
+  26% {
+    opacity: 0;
+  }
+  34%,
+  58% {
+    opacity: 1;
+  }
+  68%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes lga-rotor {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.2);
+  }
+}
