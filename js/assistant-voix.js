@@ -1034,12 +1034,28 @@
       };
     return true;
   }
-  try {
+  function installer() {
     if (!brancher()) {
       var obs = new root.MutationObserver(function () {
         if (brancher()) obs.disconnect();
       });
       obs.observe(doc.body, { childList: true, subtree: true });
     }
+  }
+  /* Interrupteur Super Admin « assistant_voix » : sans un « true » explicite du serveur, rien n'est ajouté à la page. */
+  try {
+    root
+      .fetch(SB + "/rest/v1/rpc/assistant_voix_active", {
+        method: "POST",
+        headers: { apikey: CLE, "Content-Type": "application/json" },
+        body: "{}"
+      })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (actif) {
+        if (actif === true) installer();
+      })
+      .catch(function () {});
   } catch (e) {}
 })(typeof window !== "undefined" ? window : null);

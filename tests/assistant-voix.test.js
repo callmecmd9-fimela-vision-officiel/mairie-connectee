@@ -72,7 +72,7 @@ const ok = async (nom, fn) => { await fn(); n++; console.log("PASS: " + nom); };
   try { ({ JSDOM } = require("jsdom")); } catch (e) { console.log("SKIP: jsdom absent"); return; }
   const code = read("js/assistant-voix.js");
   const tick = () => new Promise(r => setTimeout(r, 25));
-  async function monde({ voixWolof = false, fetchImpl } = {}) {
+  async function monde({ voixWolof = false, fetchImpl, actif = true } = {}) {
     const dom = new JSDOM(
       '<body><section class="ac-box"><div class="ac-fil"></div><form class="ac-fm"><textarea class="ac-q"></textarea><button class="ac-go" type="submit">➤</button></form></section></body>',
       { url: "https://x.test/?c=fimela", runScripts: "outside-only", pretendToBeVisual: true }
@@ -84,8 +84,9 @@ const ok = async (nom, fn) => { await fn(); n++; console.log("PASS: " + nom); };
       cancel() {}, getVoices: () => (voixWolof ? [{ lang: "wo-SN" }, { lang: "fr-FR" }] : [{ lang: "fr-FR" }]),
       speak(u) { dits.push(u.text); (dits.rates = dits.rates || []).push(u.rate); setTimeout(() => u.onend && u.onend(), 0); }
     };
-    w.fetch = async (url, opt) => { appels.push({ url, opt, body: JSON.parse(opt.body) }); return fetchImpl(url, JSON.parse(opt.body)); };
+    w.fetch = async (url, opt) => { if (/\/rpc\/assistant_voix_active$/.test(url)) { if (actif instanceof Error) throw actif; return rep(200, actif); } appels.push({ url, opt, body: JSON.parse(opt.body) }); return fetchImpl(url, JSON.parse(opt.body)); };
     w.eval(code);
+    await tick();
     const submits = [];
     w.document.querySelector(".ac-fm").addEventListener("submit", e => { e.preventDefault(); submits.push(w.document.querySelector(".ac-q").value); });
     const dire = async t => {
@@ -247,6 +248,14 @@ const ok = async (nom, fn) => { await fn(); n++; console.log("PASS: " + nom); };
     assert.equal(b.w.document.querySelector(".av-lang").value, "wo");
     b.mic().click();
     assert.equal(b.recs[b.recs.length - 1].lang, "wo-SN");
+  });
+
+  await ok("interrupteur suspendu, réponse inattendue ou réseau en panne : aucun bouton Parler", async () => {
+    for (const actif of [false, { message: "erreur" }, new Error("hors ligne")]) {
+      const m = await monde({ actif, fetchImpl: async () => rep(200, {}) });
+      assert.equal(m.mic(), null);
+      assert.equal(m.w.document.querySelector(".av-bar"), null);
+    }
   });
 
   // --- Garde-fous statiques ---
