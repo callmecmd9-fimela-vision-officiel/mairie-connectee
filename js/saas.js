@@ -666,7 +666,6 @@ const V = {
   modules: () =>
     pn(
       "Fonctionnalités nationales (toutes les mairies)",
-      "alert",
       (S.ff || [])
         .map(f =>
           rw(
