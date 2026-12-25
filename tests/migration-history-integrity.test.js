@@ -234,7 +234,13 @@ const pendingFiles = [
   // Appliquées en production, SQL relu dans le journal Supabase le 2026-12-25.
   '20261220061111_assistant_chat_outils.sql',
   '20261225015004_assistant_voix_interrupteur.sql',
-  '20261225030433_lexicon_interrupteur.sql'
+  '20261225030433_lexicon_interrupteur.sql',
+  // Appliquées en production le 2026-12-25 (SQL relu avant application).
+  '20261225105335_transparence.sql',
+  '20261225105341_transparence_maire.sql',
+  '20261225110001_comptes_annuels.sql',
+  '20261225110002_types_taxes_locales.sql',
+  '20261225110003_paie_calcul_senegal.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();
