@@ -18,10 +18,41 @@ const sgPos = x => {
     o = x.longitude == null ? NaN : Number(x.longitude);
   return isFinite(a) && isFinite(o) && Math.abs(a) <= 90 && Math.abs(o) <= 180 ? [a, o] : null;
 };
-const sgPhoto = x =>
-  /^https:\/\//.test(x.photo_url || "")
-    ? `<a href="${esc(x.photo_url)}" target="_blank" rel="noopener noreferrer" aria-label="Agrandir la photo du signalement"><img class="th" src="${esc(x.photo_url)}" alt="Photo du signalement" loading="lazy"></a>`
-    : "";
+/* Espace de stockage privé : l'affichage passe par une adresse signée, valable une heure.
+   La base garde l'ancienne adresse (format exigé par creer_signalement) ; on en déduit le chemin du fichier. */
+const sgSig = new Map(),
+  sgPath = u => (String(u || "").split("/storage/v1/object/public/signalements-photos/")[1] || "").split("?")[0],
+  sgFrais = p => sgSig.has(p) && Date.now() - sgSig.get(p).t < 3000000;
+const sgPhoto = x => {
+  if (!/^https:\/\//.test(x.photo_url || "")) return "";
+  const p = sgPath(x.photo_url),
+    u = p ? (sgFrais(p) ? sgSig.get(p).u : "") : x.photo_url;
+  return u
+    ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Agrandir la photo du signalement"><img class="th" src="${esc(u)}" alt="Photo du signalement" loading="lazy"></a>`
+    : `<div class="mut">Chargement de la photo…</div>`;
+};
+let sgEnCours = false;
+async function sgSigner() {
+  if (sgEnCours || !$("#sigmap")) return;
+  const m = new Map();
+  D().signalements_citoyens.forEach(x => {
+    const p = sgPath(x.photo_url);
+    if (p && !sgFrais(p)) m.set(p, x.photo_url);
+  });
+  if (!m.size) return;
+  sgEnCours = true;
+  let r;
+  try {
+    r = await sb.storage.from("signalements-photos").createSignedUrls([...m.keys()], 3600);
+  } catch (e) {
+    r = null;
+  }
+  const ok = new Map(((r && r.data) || []).filter(d => d.signedUrl).map(d => [d.path, d.signedUrl]));
+  /* En cas d'échec, l'adresse d'origine est gardée (elle ne fonctionne que tant que l'espace est public) */
+  m.forEach((orig, p) => sgSig.set(p, { u: ok.get(p) || orig, t: Date.now() }));
+  sgEnCours = false;
+  render();
+}
 /* Localités de la commune active (COMMUNES_GEO, LOT A) pour le menu « Aller à un village/quartier ». */
 const sgLoc = () => {
   try {
@@ -114,6 +145,7 @@ const sgRender0 = render0;
 render0 = function () {
   sgRender0();
   sgMap();
+  sgSigner();
 };
 document.addEventListener("change", e => {
   const t = e.target && e.target.closest && e.target.closest("[data-m=sgloc]");
