@@ -40,4 +40,5 @@ Le 18/11/2025, le ministre chargé des Collectivités territoriales a demandé a
 ## Sécurité : reste à faire (alertes Supabase du 25/12/2026)
 
 - Activer la protection contre les mots de passe compromis (tableau de bord, Authentication).
-- Fonctions appelables sans connexion : 28 relues le 25/12/2026, deux durcies (migration 20261225115713). Les fonctions réservées aux comptes connectés restent à auditer.
+- Fonctions appelables sans connexion : 28 relues le 25/12/2026, deux durcies (migration 20261225115713). Fonctions réservées aux comptes connectés : passe du 25/12/2026 sur les contrôles d’identité et de rôle (lecture seule) ; aucune fonction sensible sans contrôle trouvée parmi celles examinées. La logique de cloisonnement entre communes n’a pas été relue fonction par fonction.
+- Régie de recettes : un compte « finances » ne vaut pas nomination d’un régisseur ; vérifier l’arrêté de régie (avec plafond d’encaisse) et la nomination dans chaque commune.
