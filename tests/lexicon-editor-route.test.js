@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const core = fs.readFileSync("js/core.js", "utf8");
 const editor = fs.readFileSync("js/lexicon-editor.js", "utf8");
 
-assert.match(core, /\(v === "lex_editor" && !!S\.role && !!S\.cid\)/,
+assert.match(core, /\(v === "lex_editor" && S\.lexOn && !!S\.role && !!S\.cid\)/,
   "Le routage doit autoriser l'atelier aux agents municipaux connectés; le rôle lexicon sera vérifié dans la page.");
 assert.match(core, /\["lex_editor", "Atelier éditorial MAIRIE LEXICON", "lexicon"\]/,
   "Le menu municipal doit exposer l'atelier éditorial.");

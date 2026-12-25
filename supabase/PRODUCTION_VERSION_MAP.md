@@ -214,3 +214,4 @@ Retour arrière : `supabase/rollback/20261217000000_lexicon_governance_circuit.d
 
 - `20261220061111_assistant_chat_outils.sql` : **appliquée en production**. Copie placée dans `migrations/` ; la proposition reste dans `proposed/`.
 - `20261225015004_assistant_voix_interrupteur.sql` : **appliquée en production** (interrupteur `assistant_voix`, suspendu). SQL recopié depuis l'historique Supabase. Lu par `js/assistant-voix.js` (bouton « Parler » masqué tant que suspendu), à partir de la prochaine publication du front.
+- `20261225030433_lexicon_interrupteur.sql` : **appliquée le 2026-12-25** (interrupteur `lexicon`, suspendu). Retour arrière dans `rollback/`.

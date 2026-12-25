@@ -37,6 +37,9 @@ function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", 
         },
       },
     },
+    async rpc() {
+      return { data: false, error: null };
+    },
     from(table) {
       const q = {
         select() { return q; },

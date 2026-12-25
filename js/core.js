@@ -159,6 +159,7 @@ let S = {
   sa: false,
   lexAdmin: false,
   lexEditor: false,
+  lexOn: false,
   co: "",
   role: null,
   pr: "",
@@ -525,7 +526,7 @@ const espAll = () =>
 const espV = () => espAll().filter(x => !x.h);
 const okv = v =>
   (v === "sa_lex" && S.lexAdmin) ||
-  (v === "lex_editor" && !!S.role && !!S.cid) ||
+  (v === "lex_editor" && S.lexOn && !!S.role && !!S.cid) ||
   (S.sa
     ? SANAV.some(n => n[0] == v) && (v !== "sa_lex" || S.lexAdmin)
     : isA()
@@ -619,6 +620,7 @@ async function exigerMfaSuperAdmin() {
 async function profil() {
   S.lexAdmin = false;
   S.lexEditor = false;
+  S.lexOn = false;
   const u = (await sb.auth.getUser()).data.user;
   if (!u) {
     S.err = "Connexion impossible : session introuvable. Réessayez.";
@@ -635,6 +637,7 @@ async function profil() {
   }
   S.lexAdmin = false;
   S.lexEditor = false;
+  S.lexOn = false;
   await lcm();
   const c = S.cs.find(x => x.id == p.commune_id) || (p.role == "super_admin" ? S.cs[0] : null);
   if (!c) {
@@ -659,10 +662,13 @@ async function profil() {
     r => ["lex_validator", "lex_arbitrator"].includes(r.role) && (!r.expires_at || new Date(r.expires_at).getTime() > Date.now())
   );
   if (relecteur && !(await exigerMfaSuperAdmin())) return false;
-  S.lexAdmin = hasLexAdmin;
+  /* Interrupteur Super Admin « lexicon » : le lexique n'est affiché que sur un « true » explicite du serveur. */
+  const sw = await sb.rpc("fonctionnalite_active", { p_code: "lexicon" });
+  S.lexOn = !sw.error && sw.data === true;
+  S.lexAdmin = S.lexOn && hasLexAdmin;
   /* Le menu de l'atelier n'apparaît qu'avec un rôle Lexicon actif. */
   const le = await sb.from("lex_user_roles").select("expires_at").eq("commune_id", c.id).eq("user_id", u.id).is("revoked_at", null);
-  S.lexEditor = !le.error && (le.data || []).some(r => !r.expires_at || new Date(r.expires_at).getTime() > Date.now());
+  S.lexEditor = S.lexOn && !le.error && (le.data || []).some(r => !r.expires_at || new Date(r.expires_at).getTime() > Date.now());
   await loadSys(c.id);
   if (
     ((S.sys.maintenance || {}).actif && p.role != "super_admin") ||
