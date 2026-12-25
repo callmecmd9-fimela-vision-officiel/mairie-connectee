@@ -28,4 +28,4 @@ La loi 2026-20 demande de signaler sans délai les incidents graves à l’Autor
 
 ## État civil : logiciels non certifiés
 
-Le 18/11/2025, le ministre chargé des Collectivités territoriales a demandé aux communes de cesser d’utiliser des logiciels privés non certifiés ; l’ANEC présente NEKKAL comme le seul outil reconnu (APS, Osiris). Le module « Registre » n’est pas homologué : un avertissement figure à l’écran et sur les copies. À décider : désactiver la saisie et l’impression des actes, ou obtenir un agrément de l’ANEC.
+Le 18/11/2025, le ministre chargé des Collectivités territoriales a demandé aux communes de cesser d’utiliser des logiciels privés non certifiés ; l’ANEC présente NEKKAL comme le seul outil reconnu (APS, Osiris). Le module « Registre » n’est pas homologué : un avertissement figure à l’écran et sur les copies. La saisie est suspendue en production (interrupteur `etat_civil_registre`, vérifié le 25/12/2026) ; ne la réactiver qu’après agrément de l’ANEC.
