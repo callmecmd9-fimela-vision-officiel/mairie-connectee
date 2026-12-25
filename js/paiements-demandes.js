@@ -39,6 +39,11 @@ const DPC = ["traitee", "rejetee", "cloturee", "pret_a_retirer", "retire"],
     (f == "retard" && DPL(x)) ||
     (f == "rejetee" && x.statut == "rejetee") ||
     (f == "delivree" && !!x.document_url);
+/* Délivrance en ligne : autorisée seulement si l'interrupteur « delivrance_en_ligne » existe ET n'est pas suspendu (fermé par défaut). */
+const DPEL = () =>
+  typeof FFS != "undefined" &&
+  Object.prototype.hasOwnProperty.call(FFS.motif, "delivrance_en_ligne") &&
+  !FFS.off.includes("delivrance_en_ligne");
 const dempay = () => {
   const f = S.dpf || "all",
     L = D().dem_pay.filter(x => (+x.montant || 0) > 0 || x.statut_paiement != "gratuit" || DPL(x)),
@@ -67,7 +72,9 @@ const dempay = () => {
               ? ""
               : x.statut_paiement == "non_paye"
                 ? `<span class="mut">Délivrance après encaissement par les finances</span>`
-                : `<label class="bt" data-sty="cursor:pointer">Valider et délivrer (PDF)<input type="file" accept="application/pdf" hidden data-dpdel="${esc(x.id)}"></label>`
+                : DPEL()
+                  ? `<label class="bt" data-sty="cursor:pointer">Valider et délivrer (PDF)<input type="file" accept="application/pdf" hidden data-dpdel="${esc(x.id)}"></label>`
+                  : `<span class="mut">Délivrance en ligne suspendue : le document se retire en mairie (statut « Prête à retirer »).</span>`
           }${closed ? "" : `<button class="bo" data-m="dprej" data-id="${esc(x.id)}">Rejeter</button>`}</span>`
         );
       }).join("") || emp("Aucune demande pour ce filtre.")
@@ -186,6 +193,7 @@ document.addEventListener("change", async e => {
   let path = "";
   try {
     if (!x || !f) return;
+    if (!DPEL()) throw new Error("Délivrance en ligne suspendue : le document se retire en mairie.");
     if (f.type != "application/pdf") throw new Error("Le document final doit être un fichier PDF.");
     if (f.size > 5242880) throw new Error("PDF trop volumineux (5 Mo maximum).");
     if (x.statut_paiement == "non_paye") throw new Error("Paiement requis : les finances doivent encaisser avant la délivrance.");

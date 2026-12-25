@@ -2,7 +2,7 @@
 const vm=require('vm'),fs=require('fs'),path=require('path');let f=0;const ok=(n,c)=>{console.log(c?'OK  ':'FAIL',n);if(!c)f++};
 function mk({rows=[],tar=[],conf=true,promptV='Pièce illisible',rpcErr=null,role='finances'}={}){const H={click:[],change:[]},rpcs=[],loads=[],ups=[];
  const ctx={E0:{},LG:{},SP:{finances:{subs:[]}},RP:{},SPL:{},SUB:{},S:{cid:'c1',pr:role,sa:false,err:'',db:{dem_pay:rows,tarifs_dem:tar,dmr:[{titre:'Extrait de naissance'}]}},
-  D:()=>ctx.S.db,LQ:()=>({order(){return{}}}),esc:s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  D:()=>ctx.S.db,FFS:{off:[],motif:{delivrance_en_ligne:'ouvert pour ce test'}},LQ:()=>({order(){return{}}}),esc:s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
   pn:(t,i,b)=>`<section>${t}${b}</section>`,emp:m=>`<p>${m}</p>`,st2:l=>`<span>${l}</span>`,rw:(a,b)=>`<div>${a}${b}</div>`,ic:()=>'',render(){},load:async k=>{loads.push(k)},confirm:()=>conf,prompt:()=>promptV,
   crypto:{randomUUID:()=>'11111111-1111-4111-8111-111111111111'},
   sb:{rpc:async(n,a)=>{rpcs.push([n,a]);return rpcErr?{error:{message:rpcErr}}:{data:n=='encaisser_demande'?'QT-ABC':true}},storage:{from:b=>({upload:async(p,fl)=>{ups.push([b,p,fl.type]);return{}},remove:async()=>({})})}},
