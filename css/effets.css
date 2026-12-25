@@ -1,0 +1,17 @@
+.fx-pile{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;display:grid;gap:8px;width:min(320px,90vw);pointer-events:none}
+.fx-up{position:relative;overflow:hidden;border-radius:999px;background:#e8e6e3;color:#111;padding:12px 18px;text-align:center;font-weight:700;box-shadow:0 6px 20px #0003}
+.fx-bar{position:absolute;inset:0;background:#7fd1a3;transform-origin:left;animation:fx-bar 8s cubic-bezier(.1,.7,.2,1) forwards}
+.fx-txt{position:relative;overflow-wrap:anywhere}
+.fx-up.ok,.fx-up.ko{color:#fff;background:#12803f}.fx-up.ko{background:#b3261e}
+.fx-up.ok .fx-bar,.fx-up.ko .fx-bar{display:none}
+@keyframes fx-bar{from{transform:scaleX(0)}to{transform:scaleX(.9)}}
+.fx-del{position:fixed;right:24px;bottom:90px;width:120px;height:90px;z-index:9999;pointer-events:none}
+.fx-papier{position:absolute;left:0;top:0;width:34px;height:42px;background:#fff;border:1px solid #bbb;animation:fx-jet 1s ease-in forwards}
+.fx-bac{position:absolute;right:0;bottom:0;width:44px;height:52px;background:#26262b;clip-path:polygon(0 0,100% 0,85% 100%,15% 100%)}
+@keyframes fx-jet{30%{border-radius:50%;width:26px;height:26px;transform:rotate(120deg)}65%{transform:translate(52px,-20px) rotate(260deg)}100%{width:20px;height:20px;border-radius:50%;transform:translate(88px,52px) rotate(400deg);opacity:0}}
+/* Connexion vitrée */
+.lg .lc{-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid #ffffff59;box-shadow:0 24px 60px #0005,inset 0 1px 0 #fff6}
+/* Quittance : sortie d'imprimante après paiement confirmé (écran seulement) */
+@media screen{.q:has(#pr:not([hidden])) #r{border-top:6px solid #9a9aa2;animation:fx-ticket 1.8s steps(18) both}}
+@keyframes fx-ticket{from{clip-path:inset(0 0 100% 0);transform:translateY(-24px)}to{clip-path:inset(0 0 0 0);transform:none}}
+@media (prefers-reduced-motion:reduce){.fx-bar,.fx-papier,.q #r{animation:none!important}.fx-del{display:none}}
