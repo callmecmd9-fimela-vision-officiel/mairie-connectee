@@ -1,10 +1,8 @@
--- PROPOSITION, NON APPLIQUÉE (accord requis).
+-- APPLIQUÉE en production le 25/12/2026, via l'éditeur SQL (absente de supabase_migrations.schema_migrations).
 -- Ancienne surcharge encaisser_demande(uuid) : ouverte à maire/finances/secretariat/agent et sans quittance.
 -- Même signature (l'écran « Demandes » continue de fonctionner), mais : finances seules, comme la surcharge à 4 arguments,
 -- quittance enregistrée, agent tracé, limite de débit. La régie obligatoire reste imposée par le trigger ptx_regie_garde.
--- Ordre : déployer d'abord js/paiements-demandes.js, puis appliquer ce fichier.
--- Avant d'appliquer, sauvegarder la définition en production (retour arrière) :
---   select pg_get_functiondef('public.encaisser_demande(uuid)'::regprocedure);
+-- Rejouable sans risque (create or replace).
 begin;
 
 create or replace function public.encaisser_demande(p_demande uuid)
