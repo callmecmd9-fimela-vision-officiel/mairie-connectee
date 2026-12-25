@@ -243,6 +243,8 @@ const pendingFiles = [
   '20261225110003_paie_calcul_senegal.sql',
   // Durcissement des RPC publiques (relais, transparence) — appliquée en production le 2026-12-25.
   '20261225115713_durcissement_rpc_publiques.sql',
+  // Double authentification exigée côté serveur pour admin_mairie — appliquée en production le 2026-12-25.
+  '20261225121906_admin_mairie_mfa_serveur.sql',
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();

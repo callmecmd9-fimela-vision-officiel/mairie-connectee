@@ -1,5 +1,4 @@
--- PROPOSÉE — NE PAS APPLIQUER avant que le front (js/core.js : MFA obligatoire pour admin_mairie) soit déployé
--- ET que chaque admin municipal ait enrôlé son application d'authentification (sinon verrouillage de ces comptes).
+-- APPLIQUÉE en production le 25/12/2026 (aucun compte admin_mairie à cette date ; MFA déjà exigée par js/core.js).
 -- Effet : les fonctions am_* exigent une session aal2 (double authentification validée) pour un admin_mairie.
 create or replace function public._garde_am(p_commune text)
 returns void language plpgsql stable security definer set search_path = ''
