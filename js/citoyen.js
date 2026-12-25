@@ -918,6 +918,26 @@ const taxCard = () =>
             .join("")
         : '<p class="mu">' + tr("x_aucune_taxe") + '</p>'
   }</div>`;
+/* Actes publiés par la commune (rien tant qu'elle n'a pas activé la publication). */
+function vTransparence(t) {
+  if (!t) return "";
+  const f = n => Number(n || 0).toLocaleString("fr-FR") + " FCFA",
+    bloc = (titre, L, ligne) =>
+      `<h3>${esc(titre)}</h3>${(L || []).length ? L.map(x => `<p class="an">${ligne(x)}</p>`).join("") : '<p class="mu">Aucune publication.</p>'}`;
+  return `<div class="cd" id="transparence"><h2>Transparence communale</h2>${bloc(
+    "Délibérations adoptées",
+    t.deliberations,
+    x => `<b>${esc(x.objet)}</b><br><span class="mu sm">N° ${esc(x.numero)} · ${esc(fdj(x.jour))}</span>`
+  )}${bloc(
+    "Budgets approuvés (prévisions)",
+    t.budgets,
+    x => `<b>${esc(x.annee)}</b><br><span class="mu sm">Recettes ${esc(f(x.recettes))} · Dépenses ${esc(f(x.depenses))}</span>`
+  )}${bloc(
+    "Comptes administratifs",
+    t.comptes,
+    x => `<b>${esc(x.exercice)}</b><br><span class="mu sm">Arrêté le ${esc(fdj(x.ca_vote_le))}</span>`
+  )}</div>`;
+}
 async function choose(c) {
   S.slug = c.slug;
   S.err = "";
@@ -962,6 +982,7 @@ async function choose(c) {
   S.info = (i.data || [])[0] || {};
   S.pub = p.data || [];
   S.pj = S.pj || [];
+  S.trp = null;
   S.idt = (id.data || [])[0] || {};
   S.pt = (pt && !pt.error && (pt.data || [])[0]) || {};
   {
@@ -978,11 +999,16 @@ async function choose(c) {
     sb.rpc("projets_publics", { p_commune: cs }).then(
       r => r,
       () => ({ data: [] })
+    ),
+    sb.rpc("transparence_commune", { p_commune: cs }).then(
+      r => r,
+      () => ({ data: null })
     )
   ])
-    .then(([, , pj]) => {
+    .then(([, , pj, tp]) => {
       if (S.slug !== cs) return;
       S.pj = (pj && !pj.error && pj.data) || [];
+      S.trp = (tp && !tp.error && tp.data) || null;
       cacheSet();
       if (!S.cat && !S.res && !S.rdv && !S.esp) render();
     })
@@ -1947,7 +1973,7 @@ const home = () => {
 <div class="g2c"><div class="cd" id="mes"><h2>${tr("h_mine")}</h2>${m.length ? `<div class="rw c-cdf"><span>${tr("h_dep")}</span><span class="nb b1">${m.length}</span></div><div class="rw c-cdf"><span>${tr("h_cur")}</span><span class="nb b2">${en}</span></div><div class="rw c-cdf"><span>${tr("h_done")}</span><span class="nb b3">${fi}</span></div>${m.map(x => `<button class="rw" data-a="open" data-n="${esc(x.numero)}"><span><b>${esc(x.type)}</b><br><span class="mu sm">${esc(x.num_suivi || x.numero)}</span></span>${bd(x.statut)}</button>`).join("")}` : `<p class="mu">${S.user ? tr("x_aucune_demande") : tr("x_connectez_demandes")}</p>`}</div>
 ${rvCard()}<div class="cd" id="infos"><h2><span class="ih">${ic("info", 24)}</span> ${tr("h_info")}</h2><p><b>Mairie de ${esc(cnm())}</b>${P.horaires ? `<br>Horaires : ${esc(P.horaires)}` : ""}${I.tel ? `<br>${tr("u_tel")} <a href="tel:${esc(tel())}">${esc(I.tel)}</a>` : ""}${adr(I).txt ? `<br>Adresse : ${esc(adr(I).txt)}` : ""}${adr(I).url ? `<br>${mapLk("lk c-cg", I)}` : ""}${P.email ? `<br>${tr("u_e_mail")} <a href="mailto:${esc(P.email)}">${esc(P.email)}</a>` : ""}</p><p class="mu sm">${tr("u_service_gratuit_certaines_demarches")}</p></div>
 <div class="cd" id="contact"><h2><span class="ih">${ic("phone", 24)}</span> ${tr("h_contact")}</h2>${I.tel || P.email || adr(I).url ? `<p class="mu">${tr("u_une_question_contactez_la")}</p><p class="ctb">${I.tel ? `<a class="bt cl" href="tel:${esc(tel())}">${tr("h_call")}</a>` : ""}${P.email ? `<a class="bo cl" href="mailto:${esc(P.email)}">${tr("h_mail")}</a>` : ""}${mapLk("bo cl", I)}</p>` : '<p class="mu">Les coordonnées de la mairie seront bientôt disponibles.</p>'}</div></div>
-<div class="cd" id="travaux"><h2><span class="ih">${ic("tools", 24)}</span> ${tr("h_works")}</h2>${(S.pj || []).length ? S.pj.map(x => `<p class="an"><b>${esc(x.titre)}</b><br><span class="mu sm">${esc([x.localite, PJL[x.statut] || x.statut, x.avancement != null ? x.avancement + " %" : "", x.date_fin ? "fin prévue " + fdj(x.date_fin) : ""].filter(Boolean).join(" · "))}</span></p>`).join("") : '<p class="mu">' + tr("x_aucun_projet") + '</p>'}</div>
+${vTransparence(S.trp)}<div class="cd" id="travaux"><h2><span class="ih">${ic("tools", 24)}</span> ${tr("h_works")}</h2>${(S.pj || []).length ? S.pj.map(x => `<p class="an"><b>${esc(x.titre)}</b><br><span class="mu sm">${esc([x.localite, PJL[x.statut] || x.statut, x.avancement != null ? x.avancement + " %" : "", x.date_fin ? "fin prévue " + fdj(x.date_fin) : ""].filter(Boolean).join(" · "))}</span></p>`).join("") : '<p class="mu">' + tr("x_aucun_projet") + '</p>'}</div>
 <div class="cd" id="actus"><h2><span class="ih">${ic("news", 24)}</span> ${tr("h_actu")}</h2>${S.pub.length ? S.pub.map(p => `<p class="an">${p.jour ? `<span class="mu sm">${esc(fdj(p.jour))}</span>` : ""}${p.categorie && p.categorie != "actualite" ? ` <span class="bd bl">${esc(PCL[p.categorie] || "")}</span>` : ""}<br><i>${esc(p.texte)}</i></p>`).join("") : '<p class="mu">' + tr("x_aucune_actu") + '</p>'}</div></main><footer class="ft"><i>${esc(I.devise || I.slogan || cnm())}</i><br><button class="lk c-cg" data-a="chg">${tr("u_ce_n_est_pas2")}</button></footer>`;
 };
 const PCL = lk("pcl_"),
