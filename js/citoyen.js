@@ -1292,7 +1292,7 @@ const payDet = r => {
   const p = r.pay;
   if (!p || p.statut_paiement == "gratuit") return "";
   const late = p.date_limite && new Date(p.date_limite) < new Date() && p.statut_paiement != "paye";
-  return `<div class="cd"><h3>Paiement</h3><p>${esc(pfm(p.montant))} · ${p.statut_paiement == "paye" ? "Payé" : "À régler au guichet"}${p.date_limite && p.statut_paiement != "paye" ? " avant le " + esc(new Date(p.date_limite).toLocaleDateString("fr-FR")) + (late ? " (délai dépassé)" : "") : ""}</p>${p.reference ? `<button class="bo" data-a="quit" data-ref="${esc(p.reference)}">Voir ma quittance</button>` : ""}${p.document_url ? ` <button class="bt" data-a="dldoc" data-p="${esc(p.document_url)}">${tr("x_telecharger_doc")}</button>` : ""}</div>`;
+  return `<div class="cd"><h3>Paiement</h3><p>${esc(pfm(p.montant))} · ${p.statut_paiement == "paye" ? "Payé" : "À régler au guichet"}${p.date_limite && p.statut_paiement != "paye" ? " avant le " + esc(new Date(p.date_limite).toLocaleDateString("fr-FR")) + (late ? " (délai dépassé)" : "") : ""}</p>${p.reference ? `<button class="bo" data-a="quit" data-ref="${esc(p.reference)}">Voir ma quittance</button>` : ""}${!p.document_url ? "" : r.docOk ? ` <button class="bt" data-a="dldoc" data-p="${esc(p.document_url)}">${tr("x_telecharger_doc")}</button>` : " <b>Document à retirer à la mairie.</b>"}</div>`;
 };
 /* Renvoi optionnel vers e-senegal.sn : lien sortant EN PLUS de la demande à la mairie (jamais à sa place). Lien revalidé ici (https, domaine e-senegal.sn). */
 const esLien = x => {
@@ -2131,6 +2131,9 @@ async function openN(n0) {
     try {
       const pp = await sb.rpc("paiement_demande", { p_commune: S.slug, p_numero: n });
       S.res.pay = pp && pp.data && pp.data[0];
+      /* Téléchargement proposé seulement si le serveur confirme que la délivrance en ligne est ouverte. */
+      const dl = S.res.pay && S.res.pay.document_url ? await sb.rpc("fonctionnalite_active", { p_code: "delivrance_en_ligne" }) : null;
+      S.res.docOk = !!dl && !dl.error && dl.data === true;
     } catch (e) {}
     return true;
   }
