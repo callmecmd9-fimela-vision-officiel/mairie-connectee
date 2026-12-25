@@ -245,6 +245,8 @@ const pendingFiles = [
   '20261225115713_durcissement_rpc_publiques.sql',
   // Double authentification exigée côté serveur pour admin_mairie — appliquée en production le 2026-12-25.
   '20261225121906_admin_mairie_mfa_serveur.sql',
+  // Encaissement des demandes réservé aux finances — appliquée en production le 2026-12-25 (éditeur SQL).
+  '20261225130000_encaisser_demande_finances_seules.sql',
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();

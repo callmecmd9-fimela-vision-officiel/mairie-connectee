@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-25 — Encaissement des demandes réservé aux finances
+- `encaisser_demande(uuid)` : finances seules, quittance enregistrée, agent tracé, limite de débit. Écran « Demandes » adapté : la délivrance d’un document payant attend l’encaissement.
+- Migration `20261225130000_encaisser_demande_finances_seules.sql` APPLIQUÉE en production par l’éditeur SQL.
+
 ## 2026-12-20 — Assistant de chat « agent » (outils)
 - `assistant-chat` (Claude uniquement) : l'IA comprend français/wolof/SMS, reste dans son domaine (sinon « ce n'est pas de mon domaine ») et dispose d'outils : suivre une demande (numéro de suivi + téléphone), déposer une demande, corriger son texte tant qu'elle est « nouvelle », demander / lister / annuler un rendez-vous. `agent.mjs` (outils, boucle bornée à 6 tours et 2 écritures, confirmation explicite obligatoire), instructions agent dans `lib.mjs`.
 - Mode sans outils (Cloudflare, `ASSISTANT_OUTILS=off`) strictement inchangé (`mairie-ai-characterization`). Test `assistant-agent`.
