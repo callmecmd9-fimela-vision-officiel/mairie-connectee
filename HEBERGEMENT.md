@@ -2,6 +2,10 @@
 
 Audit documentaire du 2026-11-28. **Aucune modification de code** : ce fichier est le seul ajout.
 
+## Mise à jour du 2026-12-25 : loi n° 2026-20 (à lire avant la suite)
+
+La loi n° 2026-20 du 10 septembre 2026 (JO n° 7939 du 17 octobre 2026) pose que les données publiques sont en principe hébergées et traitées au Sénégal, sauf dérogation. La production est à Francfort. L’option B (section 6) ne doit donc plus être considérée comme suffisante sans dérogation écrite ou avis juridique. Détail : `docs/CONFORMITE_2026.md`.
+
 ## Légende et méthode
 
 | Marque | Sens |

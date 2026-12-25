@@ -11,4 +11,7 @@ L = echeances('2026-12-25', [{ annee: 2027, statut: 'vote', date_transmission_tu
   [{ exercice: 2025, cg_recu_le: '2026-06-01', ca_resultat: 'arrete', transmis_le: '2026-10-01' }]);
 assert.equal(L.filter(e => e.fait).length, 3);
 assert.equal(echeances('2029-01-01', [], []).length, 3);
+const { etat } = c.window.MCEcheances;
+const apres = echeances('2027-02-01', [], []).find(e => e.mandat);
+assert.equal(etat(apres), 'Prorogation à vérifier');
 console.log('PASS: echeances');
