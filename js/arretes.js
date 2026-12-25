@@ -131,14 +131,15 @@ const arSignerId = async id => {
   await load(["arretes", "decisions"]);
   S.err = "Arrêté signé : n° " + s.numero + "/" + s.annee + ".";
 };
-SP.administration.subs.splice(
-  Math.max(
+if (!SP.administration.subs.some(s => s[0] == "arretes"))
+  SP.administration.subs.splice(
+    Math.max(
+      0,
+      SP.administration.subs.findIndex(x => x[0] == "actes")
+    ) + 1,
     0,
-    SP.administration.subs.findIndex(x => x[0] == "actes")
-  ) + 1,
-  0,
-  ["arretes", "Registre des arrêtés"]
-);
+    ["arretes", "Registre des arrêtés"]
+  );
 RP.arretes = ["maire", "cabinet", "secretariat"];
 SPL.arretes = "Registre des arrêtés";
 SUB.arretes = arView;
