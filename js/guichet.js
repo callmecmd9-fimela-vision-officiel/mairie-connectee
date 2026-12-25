@@ -302,7 +302,6 @@
       (pref ? "." : ". Référence d’impression introuvable : consultez la quittance depuis les recettes.");
     G.qurl = pref ? "/quittance.html?ref=" + encodeURIComponent(pref) : "";
     await gDone(["dem_pay", "paiements_taxes", "regie_enc"]);
-    if (G.qurl) setTimeout(() => location.assign(G.qurl), 1500);
   };
   const gVers = async () => {
     const g = gMoi();

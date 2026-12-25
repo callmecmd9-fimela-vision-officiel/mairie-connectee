@@ -50,7 +50,7 @@ function mk({role='secretariat',rows=[],vals={},conf=true,promptV='2000',montant
  ok('caisse : seulement les a_payer, échappé',/FIM-2026-000001/.test(h)&&!/FIM-2026-000002/.test(h)&&/&lt;i&gt;Moussa/.test(h)&&/data-id="a"/.test(h));
  await t.click('enc',{id:'a'});const r=t.rpcs[0]||[];
  ok('encaissement : RPC encaisser_demande (source guichet, réf. reçu)',r[0]=='encaisser_demande'&&r[1].p_id=='a'&&r[1].p_montant==2000&&r[1].p_source=='guichet'&&/^REC-\d{8}-[0-9A-F]{8}$/.test(r[1].p_ref_recu));
- ok('quittance affichée puis redirection vers quittance.html',/QUIT-2026-000001/.test(t.ctx.SUB.guichet())&&t.nav[0]=='/quittance.html?ref=QT-ABC123DEF456');
+ok('quittance affichée et conservée, avec lien et sans redirection automatique',/QUIT-2026-000001/.test(t.ctx.SUB.guichet())&&t.ctx.SUB.guichet().includes('href="/quittance.html?ref=QT-ABC123DEF456"')&&t.nav.length==0);
  t=mk({role:'finances',rows:R,promptV:'12x'});await t.click('tab',{v:'cai'});await t.click('enc',{id:'a'});ok('montant invalide : aucun appel',t.rpcs.length==0&&/Montant invalide/.test(t.ctx.SUB.guichet()));
  t=mk({role:'finances',rows:R,promptV:''});await t.click('tab',{v:'cai'});await t.click('enc',{id:'a'});ok('annulation du prompt : aucun appel',t.rpcs.length==0);
  t=mk({role:'finances',rows:R,rpcErr:{message:'Le montant encaissé (1) ne correspond pas'}});await t.click('tab',{v:'cai'});await t.click('enc',{id:'a'});ok('refus serveur affiché',/ne correspond pas/.test(t.ctx.SUB.guichet())&&t.nav.length==0);
