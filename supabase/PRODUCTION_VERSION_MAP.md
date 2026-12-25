@@ -209,3 +209,8 @@ Retour arrière : `supabase/rollback/20261217000000_lexicon_governance_circuit.d
 - `20261217010000_lexicon_lookup_search.sql` : **appliquée en production le 2026-12-17** (active pg_trgm et unaccent). Testée sur PostgreSQL jetable et rejouée en transaction annulée en production.
 - `20261217020000_ai_eval_test_split_lock.sql` : **appliquée en production le 2026-12-17**. Testée sur PostgreSQL jetable.
 - `20261218090000_kb_articles.sql` : **appliquée en production le 2026-12-18** (base de connaissances kb_*). Testée sur PostgreSQL jetable.
+
+## Relevé du 2026-12-25 (lecture seule)
+
+- `20261220061111_assistant_chat_outils.sql` : **appliquée en production**. Copie placée dans `migrations/` ; la proposition reste dans `proposed/`.
+- `20261225015004_assistant_voix_interrupteur.sql` : **appliquée en production** (interrupteur `assistant_voix`, suspendu). SQL recopié depuis l'historique Supabase. Lu par `js/assistant-voix.js` (bouton « Parler » masqué tant que suspendu), à partir de la prochaine publication du front.

@@ -230,7 +230,10 @@ const pendingFiles = [
   '20261216090000_lexicon_variant_kind_inflected.sql',
   '20261216090100_lexicon_scope_model.sql',
   // MAIRIE LEXICON — circuit de gouvernance, PROPOSÉE, non appliquée.
-  '20261217000000_lexicon_governance_circuit.sql'
+  '20261217000000_lexicon_governance_circuit.sql',
+  // Appliquées en production, SQL relu dans le journal Supabase le 2026-12-25.
+  '20261220061111_assistant_chat_outils.sql',
+  '20261225015004_assistant_voix_interrupteur.sql'
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();
