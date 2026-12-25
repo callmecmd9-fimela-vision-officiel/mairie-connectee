@@ -40,4 +40,4 @@ Le 18/11/2025, le ministre chargé des Collectivités territoriales a demandé a
 ## Sécurité : reste à faire (alertes Supabase du 25/12/2026)
 
 - Activer la protection contre les mots de passe compromis (tableau de bord, Authentication).
-- Revoir les fonctions SECURITY DEFINER appelables sans connexion (28 signalées) : une partie sert le portail public, aucune n’a été auditée ici.
+- Fonctions appelables sans connexion : 28 relues le 25/12/2026, deux durcies (migration 20261225115713). Les fonctions réservées aux comptes connectés restent à auditer.

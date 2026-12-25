@@ -1,4 +1,4 @@
--- PROPOSÉE, non appliquée et non testée. Audit du 25/12/2026 des RPC appelables sans connexion.
+-- APPLIQUÉE en production le 25/12/2026 (essai à blanc annulé au préalable). Audit du 25/12/2026 des RPC appelables sans connexion.
 -- 1. sigec_signaler : verrouille les relais avant de lire le blocage (des essais simultanés le contournaient).
 -- 2. transparence_commune : ne publie plus rien pour une commune hors « essai » / « actif ».
 begin;
