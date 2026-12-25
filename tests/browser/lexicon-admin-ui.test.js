@@ -2,7 +2,7 @@
 const H = require('./harness');
 
 (async () => {
-  const { open, check, stop } = await H.start();
+  const { open, check, stop, be } = await H.start();
 
   const admin = await open(12, 'aal2');
   let t = await admin.txt();
@@ -46,6 +46,13 @@ const H = require('./harness');
   check('Admin mairie sans lex_admin : aucune erreur JavaScript',
     mairieSansLexicon.errs.length === 0, mairieSansLexicon.errs.join(';'));
   await mairieSansLexicon.context().close();
+
+  await be.query("update test.interrupteurs set active = false where code = 'lexicon'");
+  const masque = await open(12, 'aal2');
+  t = await masque.txt();
+  check('Interrupteur lexique désactivé : portail accessible, menu absent même avec lex_admin',
+    /MAIRIE DE COMMUNE A/i.test(t) && !/MAIRIE LEXICON/.test(t) && await masque.evaluate(() => S.lexAdmin === false && S.lexEditor === false));
+  await masque.context().close();
 
   await stop();
 })().catch(e => { console.error('ERREUR TEST LEXICON', e); process.exit(2); });
