@@ -1,6 +1,44 @@
 /* Espace « admin municipal » (admin_mairie) : périmètre limité à SA mairie.
    Lecture (résumé, utilisateurs, journal) + identité. Garde serveur : public._garde_am (migration 20261121120000).
    Aucun accès aux sauvegardes, à la maintenance, aux modules, à la sécurité globale ni à la gestion des comptes. */
+/* Revue des accès (passation) : motif à vérifier pour un compte encore actif. Lecture seule. */
+const AM_DORMANT = 60;
+const amRevue = (u, now = Date.now()) => {
+  if (u.actif === false) return "";
+  if (!u.last_sign_in_at) return "Jamais connecté";
+  const j = Math.floor((now - Date.parse(u.last_sign_in_at)) / 86400000);
+  return j > AM_DORMANT ? "Inactif depuis " + j + " jours" : "";
+};
+/* CSV pour tableur : guillemets doublés, formules neutralisées */
+const amCsv = (us, now) =>
+  [["Nom", "E-mail", "Service", "Rôle", "État", "Dernière connexion", "À vérifier", "Décision (garder / désactiver)"]]
+    .concat(
+      us.map(u => [
+        u.nom,
+        u.email,
+        u.service,
+        u.role,
+        u.actif === false ? "Désactivé" : "Actif",
+        (u.last_sign_in_at || "").slice(0, 10),
+        amRevue(u, now),
+        ""
+      ])
+    )
+    .map(l =>
+      l
+        .map(v => String(v == null ? "" : v))
+        .map(v => '"' + (/^[=+\-@\t\r]/.test(v) ? "'" + v : v).replace(/"/g, '""') + '"')
+        .join(";")
+    )
+    .join("\r\n");
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-am=csv]") || !amOn() || !AMD.us.length) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + amCsv(AMD.us)], { type: "text/csv;charset=utf-8" }));
+  a.download = "revue-des-acces-" + new Date().toISOString().slice(0, 10) + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
 const amOn = () => S.pr === "admin_mairie" && !S.sa;
 const AMNAV = [
   ["am_dash", "Tableau de bord", "home"],
@@ -86,12 +124,13 @@ Object.assign(V, {
       pn(
         "Comptes",
         "users",
-        frm(inp("am_q", "Rechercher", "search", AMD.q || "", "Nom, e-mail ou service")) +
+        `<div class="al">${AMD.us.filter(u => amRevue(u)).length} compte(s) actif(s) à vérifier (jamais connecté, ou sans connexion depuis plus de ${AM_DORMANT} jours).</div><div class="sa-ac"><button class="bo" data-am="csv">Télécharger la revue des accès</button></div>` +
+          frm(inp("am_q", "Rechercher", "search", AMD.q || "", "Nom, e-mail ou service")) +
           `<div class="sa-ac"><button class="bt" data-am="uf">Filtrer</button></div>` +
           (l
             .map(u =>
               rw(
-                `<b>${esc(u.nom || u.email)}</b><div class="mut">${esc(u.email || "")}${u.service ? " · " + esc(u.service) : ""}</div><div class="mut">Dernière connexion : ${amDate(u.last_sign_in_at)}</div>`,
+                `<b>${esc(u.nom || u.email)}</b><div class="mut">${esc(u.email || "")}${u.service ? " · " + esc(u.service) : ""}</div><div class="mut">Dernière connexion : ${amDate(u.last_sign_in_at)}${amRevue(u) ? " · <b>" + amRevue(u) + "</b>" : ""}</div>`,
                 `<span class="tg bl" data-sty="cursor:default">${esc(RL[u.role] || u.role || "")}</span> <span class="tg ${u.actif === false ? "rd" : "ok"}" data-sty="cursor:default">${u.actif === false ? "Désactivé" : "Actif"}</span>`
               )
             )

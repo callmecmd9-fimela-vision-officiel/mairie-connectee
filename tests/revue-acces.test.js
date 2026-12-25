@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'admin-mairie.js'), 'utf8');
+const debut = src.indexOf('const AM_DORMANT'), fin = src.indexOf('document.addEventListener', debut);
+const { amRevue, amCsv } = vm.runInNewContext(src.slice(debut, fin) + ';({ amRevue, amCsv })');
+const now = Date.parse('2026-12-25');
+assert.equal(amRevue({ actif: true }, now), 'Jamais connecté');
+assert.equal(amRevue({ actif: false }, now), '');
+assert.equal(amRevue({ last_sign_in_at: '2026-12-20' }, now), '');
+assert.match(amRevue({ last_sign_in_at: '2026-09-01' }, now), /Inactif depuis \d+ jours/);
+assert.match(amCsv([{ nom: '=1+1', email: 'a"b' }], now), /"'=1\+1";"a""b"/);
+console.log('PASS: revue des accès');
