@@ -36,9 +36,12 @@ const taxes = () => {
   const L = D().paiements_taxes,
     ok = L.filter(x => x.statut == "paye"),
     at = L.filter(x => x.statut == "en_attente"),
-    tot = ok.reduce((a, x) => a + (+x.montant || 0), 0);
+    tot = ok.reduce((a, x) => a + (+x.montant || 0), 0),
+    jour = ok
+      .filter(x => new Date(x.date_paiement || x.created_at).toDateString() === new Date().toDateString())
+      .reduce((a, x) => a + (+x.montant || 0), 0);
   return (
-    `<div class="kp"><div class="kc k1"><div class="ki">${ic("coins", 28)}</div><div class="kl">Recettes perçues</div><div class="kv">${esc(ptF(tot))}</div><div class="ks">${ok.length} paiement${ok.length > 1 ? "s" : ""} payé${ok.length > 1 ? "s" : ""}</div></div>` +
+    `<div class="kp"><div class="kc k1"><div class="ki">${ic("coins", 28)}</div><div class="kl">Recettes perçues</div><div class="kv">${esc(ptF(tot))}</div><div class="ks">Aujourd’hui : ${esc(ptF(jour))} · ${ok.length} paiement${ok.length > 1 ? "s" : ""} payé${ok.length > 1 ? "s" : ""}</div></div>` +
     `<div class="kc k3"><div class="ki">${ic("alert", 28)}</div><div class="kl">En attente</div><div class="kv">${at.length}</div><div class="ks">${esc(ptF(at.reduce((a, x) => a + (+x.montant || 0), 0)))}</div></div></div>` +
     pn(
       "Paiements des taxes",
@@ -46,7 +49,7 @@ const taxes = () => {
       L.map(x => {
         const s = x.statut;
         return rw(
-          `<b>${esc(x.type_taxe || "Taxe")}</b> · ${esc(ptF(x.montant))}<div class="mut" data-sty="font-size:13px">${esc(ptD(x.created_at))} · Réf. ${esc(x.reference_paiement || "—")} · ${esc(PSR[x.source] || "")}</div>`,
+          `<b>${esc(x.type_taxe || "Taxe")}</b> · ${esc(ptF(x.montant))}<div class="mut" data-sty="font-size:13px">${esc(ptD(x.created_at))} · Réf. ${esc(x.reference_paiement || "—")}${x.num_quittance ? ` · <b>Quittance n° ${esc(x.num_quittance)}</b>` : ""}${s == "paye" && x.reference_paiement ? ` · <a href="/quittance.html?ref=${encodeURIComponent(x.reference_paiement)}" target="_blank" rel="noopener">Ouvrir la quittance</a>` : ""} · ${esc(PSR[x.source] || "")}</div>`,
           `<span data-sty="display:grid;gap:6px;justify-items:end">${st2(PTS[s] || s || "—", PTXC[s] || "rd")}${s == "en_attente" && x.source == "guichet" ? (S.pr === "finances" ? `<button class="bt" data-m="ptval" data-id="${esc(x.id)}">Valider (espèces)</button>` : "") : ""}</span>`
         );
       }).join("") || emp("Aucun paiement de taxe enregistré."),
