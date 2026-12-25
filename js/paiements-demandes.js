@@ -56,6 +56,7 @@ const dempay = () => {
         return rw(
           `<div${lt ? ' data-sty="border-left:4px solid #B91C1C;padding-left:8px"' : ""}><b>${esc(x.objet || x.type || "Demande")}</b> · ${esc(DPF(x.montant))}<div class="mut">${esc(x.nom || "")} · ${esc(x.telephone || "tél. non renseigné")} · N° ${esc(x.num_suivi || x.numero)}</div><div class="mut">Déposée le ${esc(DPD(x.created_at))} · Date limite : ${esc(DPD(x.date_limite))} ${lt ? st2("Délai dépassé", "rd") : ""}</div>${x.statut == "rejetee" && x.reponse ? `<div class="mut">Motif : ${esc(x.reponse)}</div>` : ""}</div>`,
           `<span data-sty="display:grid;gap:6px;justify-items:end">${st2(p[0], p[1])}${x.document_url ? st2("Document délivré", "ok") : ""}${
+            S.pr == "finances" &&
             x.statut_paiement == "non_paye" &&
             (!closed || x.statut == "pret_a_retirer") &&
             !["rejetee", "cloturee", "retire"].includes(x.statut)
@@ -65,7 +66,7 @@ const dempay = () => {
             closed
               ? ""
               : x.statut_paiement == "non_paye"
-                ? `<label class="bo" data-sty="cursor:pointer">Encaisser et délivrer (PDF)<input type="file" accept="application/pdf" hidden data-dpdel="${esc(x.id)}"></label>`
+                ? `<span class="mut">Délivrance après encaissement par les finances</span>`
                 : `<label class="bt" data-sty="cursor:pointer">Valider et délivrer (PDF)<input type="file" accept="application/pdf" hidden data-dpdel="${esc(x.id)}"></label>`
           }${closed ? "" : `<button class="bo" data-m="dprej" data-id="${esc(x.id)}">Rejeter</button>`}</span>`
         );
@@ -187,23 +188,7 @@ document.addEventListener("change", async e => {
     if (!x || !f) return;
     if (f.type != "application/pdf") throw new Error("Le document final doit être un fichier PDF.");
     if (f.size > 5242880) throw new Error("PDF trop volumineux (5 Mo maximum).");
-    if (x.statut_paiement == "non_paye") {
-      if (
-        !confirm(
-          "Paiement non enregistré. Encaisser " +
-            DPF(x.montant) +
-            " en espèces pour le dossier " +
-            (x.num_suivi || x.numero) +
-            " puis délivrer le document ?"
-        )
-      ) {
-        i.value = "";
-        return;
-      }
-      const p = await sb.rpc("encaisser_demande", { p_demande: x.id });
-      if (p.error) throw new Error("Encaissement refusé : " + p.error.message);
-      x.statut_paiement = "paye";
-    }
+    if (x.statut_paiement == "non_paye") throw new Error("Paiement requis : les finances doivent encaisser avant la délivrance.");
     path = S.cid + "/" + crypto.randomUUID() + ".pdf";
     const u = await sb.storage.from("documents-delivres").upload(path, f, { contentType: "application/pdf" });
     if (u.error) throw new Error("Envoi du PDF impossible : " + u.error.message);
