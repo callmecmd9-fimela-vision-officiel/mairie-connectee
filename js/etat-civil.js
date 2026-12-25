@@ -468,6 +468,7 @@ const registre = () => {
   const t = EC.tab,
     n = D().ec_dem.filter(d => ecKind(d) && d.statut == "traitee" && !ecCopy(d.id)).length;
   return (
+    `<p role="note"><b>Outil d’aide, non homologué : ce n’est pas le registre légal d’état civil.</b> Les actes officiels s’établissent dans le logiciel national de l’ANEC (NEKKAL) et les registres réglementaires.</p>` +
     `<div class="tabs">${[
       ["reg", "Registre"],
       ["new", EC.edit ? "Modification" : "Nouvel acte"],
@@ -475,7 +476,8 @@ const registre = () => {
       ["suv", "Suivi" + (ES.alertes.length ? " (" + ES.alertes.length + ")" : "")]
     ]
       .map(x => `<button class="tb2${t == x[0] ? " on" : ""}" data-m="ectab" data-v="${x[0]}">${ecE(x[1])}</button>`)
-      .join("")}</div>` + (t == "new" ? ecForm() : t == "cop" ? ecCopies() : t == "suv" ? ecSuivi() : ecList())
+      .join("")}</div>` +
+    (t == "new" ? ecForm() : t == "cop" ? ecCopies() : t == "suv" ? ecSuivi() : ecList())
   );
 };
 /* ---------- Suivi (P8) : centres d’état civil, second exemplaire, alertes. Migration 20261128141000_p8_etat_civil_suivi.sql.
@@ -658,7 +660,7 @@ const ecDoc = (a, ref, dem) => {
       .join("")}</dl>` +
     `<footer class="ecd-f"><div class="ecd-g"><p>Délivrée à ${ecE(com)}, le ${ecE(now)}${dem && dem.nom ? "<br>Demandeur : " + ecE(dem.nom) : ""}${dem && (dem.num_suivi || dem.numero) ? "<br>Dossier n° " + ecE(dem.num_suivi || dem.numero) : ""}</p><p class="ecd-o">L’officier de l’état civil</p><p class="ecd-sg"></p></div>` +
     `<div class="ecd-q">${qr}<p>Vérifier la référence du dossier.<br><b>${ecE(ref)}</b></p></div></footer>` +
-    `<p class="ecd-n">Cette copie n’est officielle qu’une fois revêtue du cachet de l’officier de l’état civil. Authenticité vérifiable en ligne sur ${ecE(location.origin)}/verifier.html avec la référence ci-dessus.</p></article>`
+    `<p class="ecd-n">Document préparé avec un outil non homologué, non issu du registre national de l’état civil. Cette copie n’est officielle qu’une fois revêtue du cachet de l’officier de l’état civil. Authenticité vérifiable en ligne sur ${ecE(location.origin)}/verifier.html avec la référence ci-dessus.</p></article>`
   );
 };
 const ecPrint = (a, ref, dem) => {

@@ -12,7 +12,7 @@
 | Nouveau CGI (projet de loi 45/2026) | Pas en vigueur ; examen prévu le 28/12/2026 | Module fiscalité | Ne changer aucun taux avant publication |
 | Code du travail (loi 2026-18) | Publié en septembre 2026 | Personnel, congés, paie | Vérifier pour les contractuels ; la fonction publique locale a son propre statut |
 | Déclaration de naissance | Code de la famille : un mois franc ; la FAQ de l’ANEC mentionne aussi 45 jours | Délai réglable, 30 j proposés | Faire confirmer par l’officier d’état civil |
-| Droit d’accès aux budgets, comptes et délibérations (CGCT) | Ouvert à tout habitant ou contribuable | Pas de publication sur le portail citoyen | À développer |
+| Droit d’accès aux budgets, comptes et délibérations (CGCT) | Ouvert à tout habitant ou contribuable | Transparence citoyenne, activée par le maire | Vérifier que chaque commune l’a activée |
 
 ## Incident de sécurité : conduite à tenir
 
@@ -25,3 +25,19 @@ La loi 2026-20 demande de signaler sans délai les incidents graves à l’Autor
 5. Consigner : faits, données et communes concernées, mesures, heures d’envoi.
 
 À désigner : responsable sécurité : ______ ; suppléant : ______ ; contact Autorité : ______.
+
+## État civil : logiciels non certifiés
+
+Le 18/11/2025, le ministre chargé des Collectivités territoriales a demandé aux communes de cesser d’utiliser des logiciels privés non certifiés ; l’ANEC présente NEKKAL comme le seul outil reconnu (APS, Osiris). Le module « Registre » n’est pas homologué : un avertissement figure à l’écran et sur les copies. La saisie est suspendue en production (interrupteur `etat_civil_registre`, vérifié le 25/12/2026) ; ne la réactiver qu’après agrément de l’ANEC.
+
+## À surveiller (rien à coder avant publication)
+
+- Statut des officiers d’état civil : en préparation, texte non publié.
+- OBFILOC : aucune interface publiée ; conserver l’export CSV neutre.
+- Acte IV : non adopté ; ne pas figer la liste des compétences dans le code.
+- Loi 2008-12 : révision annoncée ; la loi actuelle s’applique.
+
+## Sécurité : reste à faire (alertes Supabase du 25/12/2026)
+
+- Activer la protection contre les mots de passe compromis (tableau de bord, Authentication).
+- Fonctions appelables sans connexion : 28 relues le 25/12/2026, deux durcies (migration 20261225115713). Les fonctions réservées aux comptes connectés restent à auditer.
