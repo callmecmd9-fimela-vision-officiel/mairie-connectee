@@ -21,7 +21,7 @@
     ],
     [
       "Logiciels d’état civil",
-      "Le ministre a demandé le 18/11/2026 aux communes de cesser d’utiliser des logiciels privés non certifiés ; le logiciel de l’ANEC est homologué.",
+      "Le ministre a demandé le 18/11/2025 aux communes de cesser d’utiliser des logiciels privés non certifiés ; le logiciel de l’ANEC est homologué.",
       "En vigueur (consigne)",
       "Garder la mention « outil d’aide » ; ne rien délivrer comme acte officiel depuis l’application."
     ],
