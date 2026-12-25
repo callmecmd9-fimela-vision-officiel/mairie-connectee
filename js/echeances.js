@@ -35,14 +35,24 @@
       ];
     if (jours(auj, FIN_MANDAT) >= -365)
       L.push({
-        titre: "Fin du mandat des élus : préparer la passation",
+        titre: "Fin légale du mandat des élus : préparer la passation",
         date: FIN_MANDAT,
         fait: false,
-        source: "Scrutin du 23/01/2022 ; une prorogation suppose une loi"
+        source:
+          "Scrutin du 23/01/2022. Au 25/12/2026 : élections annoncées en 2027 sans date fixée ; vérifier la loi de prorogation au Journal officiel",
+        mandat: true
       });
     return L.map(e => ({ ...e, reste: jours(auj, e.date) })).sort((a, b) => a.date.localeCompare(b.date));
   }
-  const etat = e => (e.fait ? "Enregistré" : e.reste < 0 ? "Date dépassée de " + -e.reste + " j" : "Dans " + e.reste + " j");
+  /* Après la fin légale du mandat, seul le Journal officiel dit si les élus restent en fonction : ne rien conclure ici. */
+  const etat = e =>
+    e.fait
+      ? "Enregistré"
+      : e.reste >= 0
+        ? "Dans " + e.reste + " j"
+        : e.mandat
+          ? "Prorogation à vérifier"
+          : "Date dépassée de " + -e.reste + " j";
   window.MCEcheances = { echeances, etat };
 
   const liste = () => echeances(T, D().budgets, D().comptes_annuels),
