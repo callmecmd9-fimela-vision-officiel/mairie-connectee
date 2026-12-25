@@ -34,7 +34,7 @@ ok('mairie.html : seuls pwa-init, theme, dstyle, guard sont synchrones ; tous le
   const tags = [...read('mairie.html').matchAll(/<script\b[^>]*\bsrc="(\/js\/[^"?]+)[^"]*"[^>]*>/g)];
   const sync = tags.filter(t => !/\b(defer|async)\b/.test(t[0])).map(t => t[1]);
   assert.deepEqual(sync, ['/js/pwa-init.js', '/js/theme.js', '/js/dstyle.js', '/js/guard.js']);
-  assert.equal(tags.length, 66); // +12 : comptes-annuels.js, modules ajoutés depuis le socle initial, dont lexicon-admin.js, lexicon-editor.js, lexicon-editorial.js et ui-pro.js (interface pro, defer)
+  assert.equal(tags.length, 67); // +12 : comptes-annuels.js, modules ajoutés depuis le socle initial, dont lexicon-admin.js, lexicon-editor.js, lexicon-editorial.js et ui-pro.js (interface pro, defer)
 });
 
 ok('mairie.html : ordre d\'exécution conservé (supabase → core → modules → actions → offline-queue)', () => {
