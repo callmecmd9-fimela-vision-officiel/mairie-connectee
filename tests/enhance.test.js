@@ -31,6 +31,9 @@ function page(){const d=new JSDOM('<!doctype html><body><div id="app"><h1>Titre<
  let g2=0;w.document.addEventListener('click',e=>{if(e.target.closest('[data-a=go]'))g2++});app.querySelector('[data-a=go]').click();ok('hors-ligne : navigation libre',g2===1);
  Object.defineProperty(w.navigator,'onLine',{get:()=>true,configurable:true});w.dispatchEvent(new w.Event('online'));ok('retour réseau : bandeau retiré',!w.document.getElementById('mc-off'));
  app.querySelector('[data-a=addrdv]').click();ok('retour réseau : envoi possible',h===1);
+ // focus hors de #app (palette de recherche) conservé malgré un rendu
+ w=page();app=w.document.getElementById('app');const q=w.document.createElement('input');w.document.body.appendChild(q);q.focus();app.querySelector('h1').textContent='12:00:01';app.appendChild(w.document.createElement('i'));await sleep(100);
+ ok('recherche : le focus reste dans la zone de saisie',w.document.activeElement===q);
  // 5. pas de #app : sans effet
  const d2=new JSDOM('<!doctype html><body></body>',{runScripts:'outside-only'});let thrown=false;try{d2.window.eval(code)}catch(e){thrown=true}ok('sans #app : aucun effet ni erreur',!thrown);
  console.log(fail?'ECHECS: '+fail:'TOUS OK');process.exit(fail?1:0)})();

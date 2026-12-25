@@ -80,7 +80,7 @@ window.tsReady = function () {};
 })();
 document.addEventListener("DOMContentLoaded", function () {
   var s = document.createElement("script");
-  s.src = "/js/enhance.js?v=b5ab42a7cb";
+  s.src = "/js/enhance.js?v=df8fa8ef60";
   document.body.appendChild(s);
   var a = document.createElement("script");
   a.src = "/js/a11y.js?v=8bf171ba23";

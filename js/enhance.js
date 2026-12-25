@@ -76,7 +76,8 @@
   }).observe(app, { childList: true, subtree: true });
   function refocus() {
     var ae = document.activeElement;
-    if (ae && ae !== document.body && app.contains(ae)) return;
+    /* ne jamais reprendre le focus à un champ actif, même hors de #app (palette de recherche) */
+    if (ae && ae !== document.body) return;
     var el = null;
     if (last) {
       var q = '[data-a="' + last.a + '"]';
