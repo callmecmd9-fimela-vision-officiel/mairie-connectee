@@ -64,6 +64,31 @@
     },
     true
   );
+  /* champ en cours de saisie : retenu pour le retrouver si un rendu le remplace */
+  var champ = null;
+  function retenir(e) {
+    var t = e.target;
+    if (t && t.id && app.contains(t) && /^(search|text|tel|email|number|textarea)$/.test(t.type))
+      champ = { id: t.id, v: t.value, s: t.selectionStart, f: t.selectionEnd, t: t.type };
+  }
+  ["focusin", "input", "keyup"].forEach(function (n) {
+    document.addEventListener(n, retenir, true);
+  });
+  /* l'utilisateur touche autre chose : on n'y revient pas */
+  document.addEventListener(
+    "pointerdown",
+    function (e) {
+      if (champ && e.target.id !== champ.id) champ = null;
+    },
+    true
+  );
+  document.addEventListener(
+    "keydown",
+    function (e) {
+      if (e.key === "Tab" || e.key === "Enter" || e.key === "Escape") champ = null;
+    },
+    true
+  );
   /* après chaque rendu : déverrouille et rend le focus (le rendu remplace tout le DOM) */
   var pend = 0;
   new MutationObserver(function () {
@@ -78,7 +103,17 @@
     var ae = document.activeElement;
     /* ne jamais reprendre le focus à un champ actif, même hors de #app (palette de recherche) */
     if (ae && ae !== document.body) return;
-    var el = null;
+    var el = champ && document.getElementById(champ.id);
+    if (el && app.contains(el)) {
+      if (champ.t === "search") el.value = champ.v;
+      el.focus({ preventScroll: true });
+      if (champ.s != null)
+        try {
+          el.setSelectionRange(champ.s, champ.f);
+        } catch (x) {}
+      return;
+    }
+    el = null;
     if (last) {
       var q = '[data-a="' + last.a + '"]';
       ["i", "id", "v", "k", "s", "n"].forEach(function (k) {

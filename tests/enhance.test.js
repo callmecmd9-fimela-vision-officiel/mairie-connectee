@@ -34,6 +34,10 @@ function page(){const d=new JSDOM('<!doctype html><body><div id="app"><h1>Titre<
  // focus hors de #app (palette de recherche) conservé malgré un rendu
  w=page();app=w.document.getElementById('app');const q=w.document.createElement('input');w.document.body.appendChild(q);q.focus();app.querySelector('h1').textContent='12:00:01';app.appendChild(w.document.createElement('i'));await sleep(100);
  ok('recherche : le focus reste dans la zone de saisie',w.document.activeElement===q);
+ // champ remplacé par un rendu pendant la saisie
+ w=page();app=w.document.getElementById('app');app.innerHTML='<h1>T</h1><input id="rq" type="search">';let c=app.querySelector('#rq');c.focus();c.value='bud';c.dispatchEvent(new w.Event('input',{bubbles:true}));
+ app.innerHTML='<h1>T</h1><input id="rq" type="search">';await sleep(100);c=app.querySelector('#rq');
+ ok('champ remplacé : focus et texte retrouvés',w.document.activeElement===c&&c.value==='bud');
  // 5. pas de #app : sans effet
  const d2=new JSDOM('<!doctype html><body></body>',{runScripts:'outside-only'});let thrown=false;try{d2.window.eval(code)}catch(e){thrown=true}ok('sans #app : aucun effet ni erreur',!thrown);
  console.log(fail?'ECHECS: '+fail:'TOUS OK');process.exit(fail?1:0)})();
