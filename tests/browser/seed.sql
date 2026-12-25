@@ -133,3 +133,10 @@ INSERT INTO public.lex_user_roles(commune_id,user_id,role,granted_by,reason) VAL
   ('aaaaaaaa-0000-0000-0000-00000000000a',test.uid(12),'lex_admin',test.uid(12),'Test navigateur'),
   ('aaaaaaaa-0000-0000-0000-00000000000a',test.uid(13),'lex_contributor',test.uid(12),'Test navigateur');
 
+-- Interrupteur Super Admin « lexicon » (production : fonctionnalites_plateforme). Activé ici ; le parcours le désactive en fin de test.
+CREATE TABLE test.interrupteurs (code text PRIMARY KEY, active boolean NOT NULL);
+INSERT INTO test.interrupteurs VALUES ('lexicon', true);
+CREATE OR REPLACE FUNCTION public.fonctionnalite_active(p_code text) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS
+$$ SELECT coalesce((SELECT active FROM test.interrupteurs WHERE code = p_code), true) $$;
+GRANT EXECUTE ON FUNCTION public.fonctionnalite_active(text) TO authenticated;
