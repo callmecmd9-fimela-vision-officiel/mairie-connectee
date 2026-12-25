@@ -134,13 +134,14 @@ const ok = (nom, fn) => Promise.resolve().then(fn).then(() => { n++; console.log
     const agent = read("supabase/functions/assistant-chat/agent.mjs");
     assert.ok(!/from\("/.test(agent), "l'agent n'accède à aucune table : uniquement des fonctions SQL");
   });
-  await ok("migration proposée : service_role seulement, étroite (message, statut nouvelle), preuve téléphone, non placée dans migrations/", () => {
+  await ok("migration proposée : service_role seulement, étroite (message, statut nouvelle), preuve téléphone, copie appliquée dans migrations/", () => {
     const m = read("supabase/proposed/20261220_assistant_chat_outils.sql");
     assert.match(m, /revoke all on function public\.assistant_demande_modifier[^;]*from public, anon, authenticated/);
     assert.match(m, /grant execute on function public\.assistant_demande_modifier[^;]*to service_role/);
     assert.match(m, /x\.statut = 'nouvelle'/);
     assert.match(m, /update public\.demandes set message = msg where id = d\.id/);
-    assert.ok(!fs.readdirSync(path.join(root, "supabase/migrations")).some(f => /assistant_chat_outils/.test(f)));
+    const applique = read("supabase/migrations/20261220061111_assistant_chat_outils.sql").trim();
+    assert.ok(m.replace(/\r\n/g, "\n").includes(applique.replace(/\r\n/g, "\n")), "la copie appliquée doit rester identique à la proposition");
   });
   console.log(`\n${n} contrôles assistant-agent OK`);
 })().catch(e => { console.error("FAIL:", e.message); process.exit(1); });
