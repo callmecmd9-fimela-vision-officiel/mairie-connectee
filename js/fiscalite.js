@@ -7,7 +7,15 @@
    Module encapsulé. Dépend de core.js, core-ui.js, adjoints.js (fdd), maire.js (st2), taxes.js : à charger après. */
 (() => {
   const TC = { particulier: "Particulier", entreprise: "Entreprise" },
-    TT = { marche: "Marché", domaine_public: "Domaine public", patente: "Patente", autres: "Autres" },
+    TT = {
+      marche: "Marché",
+      domaine_public: "Domaine public",
+      cel: "Contribution économique locale (CEL)",
+      foncier_bati: "Contribution foncière (bâti)",
+      foncier_non_bati: "Contribution foncière (non bâti)",
+      patente: "Patente (ancien régime)",
+      autres: "Autres"
+    },
     PE = { mensuel: "Mensuel", trimestriel: "Trimestriel", annuel: "Annuel" },
     RS = { emise: "Émis", en_attente_paiement: "En attente de paiement", payee: "Payé", annulee: "Annulé" },
     RC = { emise: "or", en_attente_paiement: "or", payee: "ok", annulee: "rd" },
@@ -89,7 +97,11 @@
           "coins",
           frm(
             inp("fx_tlb", "Libellé", "text", "", "", 'maxlength="150"') +
-              sel("fx_tty", "Type", Object.entries(TT)) +
+              sel(
+                "fx_tty",
+                "Type",
+                Object.entries(TT).filter(([k]) => k != "patente")
+              ) +
               inp("fx_tmt", "Montant par période (FCFA)", "number", "", "", 'min="1" step="1"') +
               sel("fx_tpe", "Périodicité", Object.entries(PE))
           ) + bouton("fxtadd", "Ajouter")

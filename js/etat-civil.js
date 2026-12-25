@@ -1018,9 +1018,12 @@ document.addEventListener("click", async e => {
     if (m == "ecsvreload") await esLoad();
     else if (m == "ecsvpar") {
       if (!esCan("maire")) return;
-      const n = jours("Délai de déclaration d’une naissance", P.delai_declaration_naissance_jours);
+      const n = jours(
+        "Délai de déclaration d’une naissance (30 j proposés : un mois, à confirmer)",
+        P.delai_declaration_naissance_jours || 30
+      );
       if (n === undefined) return;
-      const d = jours("Délai de déclaration d’un décès", P.delai_declaration_deces_jours);
+      const d = jours("Délai de déclaration d’un décès (30 j proposés : un mois, à confirmer)", P.delai_declaration_deces_jours || 30);
       if (d === undefined) return;
       const x = jours("Délai de dépôt du second exemplaire (après signature)", P.delai_second_exemplaire_jours);
       if (x === undefined) return;
