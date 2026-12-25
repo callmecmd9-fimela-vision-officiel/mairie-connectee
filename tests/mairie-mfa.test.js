@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const core = fs.readFileSync(require("node:path").join(__dirname, "..", "js", "core.js"), "utf8");
 
-function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", status: "verified" }], active = true, lexAdmin = false } = {}) {
+function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", status: "verified" }], active = true, lexAdmin = false, lexOn = true } = {}) {
   const calls = [];
   const profile = { role, commune_id: role === "super_admin" ? null : "c1", actif: active };
   const sb = {
@@ -38,7 +38,7 @@ function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", 
       },
     },
     async rpc() {
-      return { data: false, error: null };
+      return { data: lexOn, error: null };
     },
     from(table) {
       const q = {
@@ -143,6 +143,13 @@ function setup({ role = "super_admin", aal = "aal1", factors = [{ id: "totp-1", 
     assert.equal(vm.runInContext("S.sa", x.context), false);
     assert.equal(vm.runInContext("S.lexAdmin", x.context), true);
     assert.equal(vm.runInContext("S.pr", x.context), "agent");
+  });
+
+  await test("lex_admin AAL2, interrupteur lexique désactivé : connexion autorisée, lexique masqué", async () => {
+    const x = setup({ role: "agent", aal: "aal2", lexAdmin: true, lexOn: false });
+    assert.equal(await vm.runInContext("profil()", x.context), true);
+    assert.equal(vm.runInContext("S.lexAdmin", x.context), false);
+    assert.equal(vm.runInContext("S.lexEditor", x.context), false);
   });
 
   await test("maire AAL1 : aucun défi MFA plateforme imposé", async () => {
