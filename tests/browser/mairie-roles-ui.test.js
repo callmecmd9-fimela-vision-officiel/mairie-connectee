@@ -7,7 +7,7 @@ const H = require('./harness'); const { uid } = H;
   const nUsers = async () => +(await q('select count(*) c from auth.users'))[0].c;
   const A = 'aaaaaaaa-0000-0000-0000-00000000000a', Bc = 'bbbbbbbb-0000-0000-0000-00000000000b';
   const users0 = await nUsers();
-  const click = async (p, sel) => { await p.click(sel); await p.waitForTimeout(900); };
+  const click = async (p, sel) => { await p.click(sel); await p.calme(); };
   const amAct = async (p, email, nom, slug, btn = '[data-sa="am_create"]') => { await p.fill('#ae', email); await p.fill('#an', nom || ''); await p.selectOption('#ac', slug); await click(p, btn); };
   const rowOf = async (p, email) => (await p.txt()).split('\n').findIndex(l => l.includes(email));
   const txtAfter = async (p, email, n = 3) => { const l = (await p.txt()).split('\n'); const i = l.findIndex(x => x.includes(email)); return i < 0 ? '' : l.slice(i - 1, i + n).join(' | '); };
@@ -15,7 +15,7 @@ const H = require('./harness'); const { uid } = H;
   /* ===== SUPER ADMIN ===== */
   let sa = await open(1, 'aal2');
   check('SA : MFA AAL2 -> accès au tableau de bord plateforme', /Gestion des utilisateurs/.test(await sa.txt()));
-  await sa.getByRole('button', { name: /Gestion des utilisateurs/ }).first().click(); await sa.waitForTimeout(800);
+  await sa.getByRole('button', { name: /Gestion des utilisateurs/ }).first().click(); await sa.calme();
   let t = await sa.txt();
   check('SA : panneau « Administrateurs municipaux » affiché', /Administrateurs municipaux/.test(t));
   check('SA : Admin A actif / Commune A', /u3@example\.test · Commune A\s*\nActif/.test(t));
@@ -91,10 +91,10 @@ const H = require('./harness'); const { uid } = H;
   check('Admin A : menu = Administration uniquement', await a3.evaluate(() => espV().map(x => x.n).join() === 'Administration'));
   check('Admin A : aucun droit métier (budget, personnel, paie, signature)', await a3.evaluate(() => ['budget', 'personnel', 'paie', 'remun', 'conseil', 'sdash', 'actes', 'citoyens', 'cabinet'].every(k => !can(k))));
   check('Admin A : droit org (organigramme et droits)', await a3.evaluate(() => can('org')));
-  await a3.getByRole('button', { name: /Administration/ }).first().click(); await a3.waitForTimeout(700); t = await a3.txt();
+  await a3.getByRole('button', { name: /Administration/ }).first().click(); await a3.calme(); t = await a3.txt();
   check('Admin A : organigramme de SA commune seulement', /Poste secrétariat A/.test(t) && !/Poste secrétariat B/.test(t) && /Compléter l’organigramme par défaut/.test(t));
   check('Admin A : pas d’onglet Délégations', !/Délégations/.test(t.split('Services et équipes')[1] || t));
-  await a3.getByText('Rôles et droits', { exact: true }).first().click(); await a3.waitForTimeout(600); t = await a3.txt();
+  await a3.getByText('Rôles et droits', { exact: true }).first().click(); await a3.calme(); t = await a3.txt();
   check('Admin A : écran Rôles et droits éditable (boutons actifs)', /Secrétaire A/.test(t) && !/Secrétaire B/.test(t) && await a3.locator('[data-m="orgdr"]:not([disabled])').count() > 0);
   const iso = await a3.evaluate(async () => {
     const pr = (await sb.from('profiles').select('id,commune_id')).data || [], cm = (await sb.from('communes').select('id')).data || [], po = (await sb.from('org_postes').select('code,commune_id')).data || [];
@@ -111,7 +111,7 @@ const H = require('./harness'); const { uid } = H;
   check('Admin A : aucune erreur JavaScript', a3.errs.length === 0, a3.errs.join(';')); await a3.context().close();
 
   /* ===== ADMIN MAIRIE B : isolation inverse ===== */
-  const b4 = await open(4, 'aal2'); await b4.getByRole('button', { name: /Administration/ }).first().click(); await b4.waitForTimeout(700); t = await b4.txt();
+  const b4 = await open(4, 'aal2'); await b4.getByRole('button', { name: /Administration/ }).first().click(); await b4.calme(); t = await b4.txt();
   check('Admin B : commune B, organigramme B seulement', /MAIRIE DE COMMUNE B/i.test(t) && /Poste secrétariat B/.test(t) && !/Poste secrétariat A/.test(t));
   const g = await b4.evaluate(async () => ({ a: (await sb.rpc('org_gest', { p_slug: 'commune-a' })).error?.message, c: (await sb.from('communes').select('id')).data.length }));
   check('Admin B : org_gest(commune-a) refusé, une seule commune visible', /refus/i.test(g.a || '') && g.c === 1, JSON.stringify(g)); await b4.context().close();
@@ -121,11 +121,11 @@ const H = require('./harness'); const { uid } = H;
   const p10 = await open(10); check('Admin affecté mais inactif : accès refusé', /n’a pas encore accès/.test(await p10.txt())); await p10.context().close();
 
   /* ===== MAIRE A : consultation seule de l'organigramme ===== */
-  const m2 = await open(2); await m2.getByRole('button', { name: /^Administration$/ }).first().click(); await m2.waitForTimeout(600);
-  await m2.getByText('Organigramme et droits').first().click(); await m2.waitForTimeout(900);
+  const m2 = await open(2); await m2.getByRole('button', { name: /^Administration$/ }).first().click(); await m2.calme();
+  await m2.getByText('Organigramme et droits').first().click(); await m2.calme();
   check('Maire : voit l’organigramme sans pouvoir le modifier', await m2.evaluate(() => can('org') && S.pr === 'maire') && /Poste secrétariat A/.test(await m2.txt()) && !/Poste secrétariat B/.test(await m2.txt()) && !/Compléter l’organigramme par défaut/.test(await m2.txt()));
   check('Maire : aucun bouton « Modifier » inerte sur les postes', await m2.locator('[data-m="orgpe"]').count() === 0);
-  await m2.getByText('Rôles et droits', { exact: true }).first().click(); await m2.waitForTimeout(600);
+  await m2.getByText('Rôles et droits', { exact: true }).first().click(); await m2.calme();
   const tot = await m2.locator('[data-m="orgdr"]').count(), act = await m2.locator('[data-m="orgdr"]:not([disabled])').count();
   check('Maire : droits des rôles non modifiables (boutons désactivés)', tot > 0 ? act === 0 : true, `${act}/${tot}`);
   check('Maire : préparation d’admin municipal refusée', /plateforme/i.test(await m2.evaluate(async () => (await sb.rpc('saas_preparer_admin_mairie', { p_email: 'u11@example.test' })).error?.message || '')));
