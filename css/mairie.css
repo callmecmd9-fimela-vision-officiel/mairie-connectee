@@ -190,3 +190,54 @@ html body:not(.sa) .lg.lg.lg .lh .lgx-tag{display:none}
 html body:not(.sa) .lg.lg.lg .lc{min-height:0}
 html body:not(.sa) .lg.lg.lg .lb{padding-top:16px;gap:8px}
 }
+/* En-tête du maire : compact et lisible (une heure simple, la date est au-dessus du titre). */
+.hero .mc-sous{margin:4px 0 0;font-size:16px;font-weight:600;color:#2b3b30}
+.hero:has(.mc-barre) .gr{padding-top:8px}
+.hero:has(.mc-barre) .mp{width:76px;height:76px;font-size:28px;border-width:3px}
+body:not(.sa) .hero:has(.mc-barre) .dc{height:48px;padding:0 14px!important}
+.hero:has(.mc-barre) .dc .hl-d,.hero:has(.mc-barre) .dc>svg{display:none}
+.hero:has(.mc-barre) .dc .hl-t{font-size:18px;letter-spacing:0}
+/* Échéances légales : lisibles en premier, rouge à 7 jours ou moins. */
+body .ct.mc-dash .urg{overflow:hidden;background:#fff;color:#12231b;border:1px solid #e1e7de;border-radius:16px;margin-bottom:14px}
+body .ct.mc-dash .urg h2{margin:0;padding:10px 16px;font-size:14px;border-bottom:1px solid #e1e7de}
+body .ct.mc-dash .urg>div{gap:12px;padding:8px 16px;border-top:1px solid #eef1eb;border-left:5px solid #f2b705}
+body .ct.mc-dash .urg>h2+div{border-top:0}
+body .ct.mc-dash .urg>div.proche{border-left-color:#b42318}
+body .ct.mc-dash .urg b{min-width:52px;font-size:20px;color:#6b4e00}
+body .ct.mc-dash .urg .proche b{color:#b42318}
+body .ct.mc-dash .urg>div>button{min-height:34px;padding:0 14px;background:#fff;color:#0b4f2e;border:1.5px solid #0b4f2e;font-size:13px}
+.mc-manque{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 18px;padding:10px 14px;border:1px dashed #b9c4b6;border-radius:14px;font-size:14px}
+.mc-manque .tg{min-height:34px}
+body .ct.mc-dash .kp .kc.calme .ki{opacity:.35}
+html[data-theme="dark"] .hero .mc-sous{color:#cfe3d5}
+html[data-theme="dark"] body .ct.mc-dash .urg{background:#161d19;color:#e8f0ea;border-color:#2a382f}
+html[data-theme="dark"] body .ct.mc-dash .urg h2,html[data-theme="dark"] body .ct.mc-dash .urg>div{border-bottom-color:#2a382f;border-top-color:#2a382f}
+html[data-theme="dark"] body .ct.mc-dash .urg b{color:#f2d474}
+html[data-theme="dark"] body .ct.mc-dash .urg .proche b{color:#ff9d92}
+html[data-theme="dark"] body .ct.mc-dash .urg>div>button{background:transparent;color:#cfe3d5;border-color:#4a6b57}
+
+/* ===== Tableau de bord du maire : habillage municipal ===== */
+.g3:has(>:only-child),.g3:has(>:nth-child(2):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+body .ct.mc-dash{position:relative;padding-top:22px}
+body .ct.mc-dash::before{content:"";position:absolute;left:16px;right:16px;top:8px;height:5px;border-radius:5px;background:linear-gradient(90deg,#00853f 0 33.3%,#fdef42 0 66.6%,#e31b23 0)}
+body .ct.mc-dash>h2{display:flex;align-items:center;gap:12px}
+body .ct.mc-dash>h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#e0b04a,transparent)}
+.mc-axe{display:flex;justify-content:space-between;font-size:12px;opacity:.7;padding:0 4px 8px}
+.mc-calme{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:12px 16px;border-radius:14px;border:1px solid rgba(20,99,63,.25);font-size:14px}
+.mc-calme svg{flex:none;color:#14633f}
+.mc-carte{display:inline-block;margin:4px 0;padding:6px 14px;border-radius:99px;border:1.5px solid currentColor;font-weight:700;font-size:13px;text-decoration:none;color:inherit}
+body .ct.mc-dash .mc-duo{align-items:stretch}
+.sb{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+html:not([data-theme="dark"]) body:not(.sa) .ct.mc-dash .kp .kc{background:#fff;color:#12231b;border:1px solid #e1e7de;border-top:4px solid #14633f;border-radius:14px}
+html:not([data-theme="dark"]) body:not(.sa) .ct.mc-dash .kp .kc::before,html:not([data-theme="dark"]) body:not(.sa) .ct.mc-dash .kp .kc::after{display:none}
+html:not([data-theme="dark"]) body:not(.sa) .ct.mc-dash .kp .kc:first-child{background:#0c3b2a;color:#fff;border-color:#0c3b2a;border-top-color:#e0b04a}
+html:not([data-theme="dark"]) body:not(.sa) .ct.mc-dash .kp .kc:first-child *{color:inherit}
+html:not([data-theme="dark"]) body:not(.sa) .ct.mc-dash .kp .kc:first-child .tg{background:#fff;color:#0c3b2a}
+html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre){position:relative;border-bottom:4px solid #e0b04a}
+html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre)::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,42,29,.96),rgba(8,42,29,.82) 50%,rgba(8,42,29,.25))}
+html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre) .tb{position:relative;z-index:2}
+html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre) .gr{position:relative;z-index:1}
+html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre) .gr h1,html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre) .gr .mc-sous,html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre) .gr .mc-date{color:#fff;text-shadow:none}
+html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre) .gr .mc-date{color:#f2d474}
+@media (min-width:1024px){body .ct.mc-dash .ecg,body .ct.mc-dash>h2:last-of-type{display:none}}
+html:not([data-theme="dark"]) body:not(.sa) #app .hero:has(.mc-barre) .gr h1 { color:#fff; }
