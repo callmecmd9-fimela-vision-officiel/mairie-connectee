@@ -72,6 +72,12 @@ html[data-theme="dark"] body:not(.sa) .hl-box{background:#161d19!important;borde
 html[data-theme="dark"] body:not(.sa) .hl-box .hl-t,html[data-theme="dark"] body:not(.sa) .hl-box .hl-d{color:#dcede5!important}
 html[data-theme="dark"] body:not(.sa) .dc,html[data-theme="dark"] body:not(.sa) .hl-box{background:#161d19!important;color:#dcede5!important;border:1px solid #474e44!important}
 html[data-theme="dark"] body:not(.sa) .dc div,html[data-theme="dark"] body:not(.sa) .dc .hl-t,html[data-theme="dark"] body:not(.sa) .dc .hl-d{color:#dcede5!important}
+html[data-theme="dark"] .ct .ph{background:#161d19;color:#d5f4e8;border-bottom:1px solid #474e44}
+html[data-theme="dark"] .ct .pn{border:1px solid #474e44}
+html[data-theme="dark"] .ecg .ec{background:#161d19;color:#dcede5;border:1px solid #474e44}
+html[data-theme="dark"] .ecg .ec svg{color:#c0efd9}
+html[data-theme="dark"] .ecg .ec b{color:#dcede5}
+html[data-theme="dark"] .ecg .ec span{color:#afbdb5}
 
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--sur);color:var(--tx);border-color:#3a4f43}
 html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8da095}

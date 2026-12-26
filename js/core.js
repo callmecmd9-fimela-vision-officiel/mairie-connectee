@@ -684,7 +684,8 @@ async function profil() {
   }
   S.sa = p.role == "super_admin";
   S.pr = p.role;
-  S.co = c ? c.nom : "";
+  /* « Commune de X » → « X » : les écrans ajoutent déjà « Commune de » ou « Mairie de ». */
+  S.co = c ? String(c.nom).replace(/^commune\s+(de\s+|d[’']\s*)/i, "") : "";
   S.cid = c ? c.id : null;
   S.role = "cab";
   S.view =
