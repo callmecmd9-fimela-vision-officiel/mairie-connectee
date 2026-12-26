@@ -20,7 +20,27 @@ const sel = (id, l, o, v) =>
   );
 const frm = b => `<div class="fr">${b}</div>`;
 const rw = (a, b) => `<div class="rw"><div class="rl">${a}</div><div>${b}</div></div>`;
-const tabs = (g, l) =>
-  `<div class="tabs">${l.map(x => `<button class="tb2${S.tab[g] == x[0] ? " on" : ""}" data-a="tab" data-g="${g}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
+const onglet = (g, v, label, on) => `<button class="tb2${on ? " on" : ""}" data-a="tab" data-g="${g}" data-v="${v}">${label}</button>`;
+/* Finances : quatre familles, puis les seuls onglets de la famille ouverte. Un onglet non listé va dans la dernière. */
+const FAMILLES = [
+  ["Budget", ["Budget et recettes", "Budgets", "Rapports budgétaires"]],
+  ["Recettes", ["Recettes / Taxes", "Fiscalité locale", "Tarifs", "Demandes payantes"]],
+  ["Dépenses et paie", ["Marchés publics", "Paie du personnel", "Rémunérations"]],
+  ["Contrôle et transparence", []]
+];
+const tabs = (g, l) => {
+  const rang = x => {
+      const i = FAMILLES.findIndex(f => f[1].includes(x[1]));
+      return i < 0 ? FAMILLES.length - 1 : i;
+    },
+    liste = L => `<div class="tabs">${L.map(x => onglet(g, x[0], x[1], S.tab[g] == x[0])).join("")}</div>`;
+  if (g !== "finances") return liste(l);
+  const courant = l.find(x => S.tab[g] == x[0]) || l[0],
+    familles = FAMILLES.map((f, i) => {
+      const L = l.filter(x => rang(x) === i);
+      return L.length ? onglet(g, L[0][0], f[0], rang(courant) === i) : "";
+    }).join("");
+  return `<div class="tabs familles">${familles}</div>${liste(l.filter(x => rang(x) === rang(courant)))}`;
+};
 const kp = (c, i, l, v, s) =>
-  `<div class="kc ${c}"><div class="ki">${ic(i, 34)}</div><div class="kl">${l}</div><div class="kv">${v}</div>${s ? `<div class="ks">${s}</div>` : ""}</div>`;
+  `<div class="kc ${c}${v === "Non renseigné" ? " vide" : ""}"><div class="ki">${ic(i, 34)}</div><div class="kl">${l}</div><div class="kv">${v}</div>${s ? `<div class="ks">${s}</div>` : ""}</div>`;

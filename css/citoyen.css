@@ -13,7 +13,7 @@ label{display:block;font:700 13px 'Nunito Sans',system-ui,sans-serif;color:var(-
 .pill{background:#DCFCE7;color:#166534;border-radius:99px;padding:4px 12px;font-weight:800;font-size:13px}
 .lk{background:none;border:0;color:#CFE6D5;text-decoration:underline;cursor:pointer;font-size:14px;min-height:44px}
 .hd h1{font:800 clamp(26px,5vw,38px)/1.15 'Nunito Sans',system-ui,sans-serif;margin:14px 0 4px}.sl{font-style:italic;color:#D6E8DA}
-.mn{margin:-34px auto 0;max-width:1100px;padding:0 16px 40px}
+.mn{margin:-34px auto 0;max-width:1100px;padding:0 16px 40px;position:relative;z-index:1}
 .mn.nh{margin:18px auto 0;max-width:760px}.mn.hm{margin:0 auto;padding-top:22px}
 .cd{background:#fff;border-radius:var(--r);box-shadow:0 4px 18px rgba(11,79,42,.12);padding:18px;margin-bottom:16px}
 .cd h1,.cd h2{font:800 20px 'Nunito Sans',system-ui,sans-serif;margin-bottom:8px}
@@ -268,3 +268,40 @@ a.bo{display:inline-flex;align-items:center;text-decoration:none}
 .mnx .mtm{min-height:46px;padding:0 18px;border-radius:99px;box-shadow:0 3px 10px rgba(11,79,42,.25)}
 @media(min-width:1000px){.mnx{display:none}}
 .al.tst{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:10000;width:min(560px,calc(100vw - 24px));margin:0;box-shadow:0 10px 30px rgba(0,0,0,.28);animation:tstv 12s forwards}@keyframes tstv{0%,90%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+
+
+/* ==== Habillage « Maison commune » : profondeur, or et arche de l'hôtel de ville. La couleur --g reste celle de la commune. ==== */
+:root{--nuit:color-mix(in srgb,var(--g) 38%,#04110C);--titre:'Bricolage Grotesque','Nunito Sans',system-ui,sans-serif}
+body{background:#F4F6F1}
+.tp{background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid #E1E7DE}
+.tn,.hero h1,.hd h1,.sh,.a3 b,.cd h2,.cd h1{font-family:var(--titre);letter-spacing:-.015em}
+.tn{color:var(--nuit)}
+.hero,.hd{background:radial-gradient(90% 120% at 85% 0%,color-mix(in srgb,var(--g) 80%,#000),transparent 70%),var(--nuit)}
+.hero:not(.ph)::after,.hd::after{content:"";position:absolute;right:max(24px,calc((100% - 1100px)/2));bottom:0;width:min(30vw,330px);height:82%;border:1.5px solid rgba(233,180,44,.75);border-bottom:0;border-radius:999px 999px 0 0;box-shadow:0 0 0 18px rgba(233,180,44,.10),0 0 0 19px rgba(233,180,44,.35),inset 0 0 80px rgba(233,180,44,.14);pointer-events:none}
+.hc,.hd .in{position:relative;z-index:1}
+.hc{padding-top:72px;padding-bottom:116px}
+.hero h1{font-size:clamp(34px,5.6vw,64px);line-height:1.02;max-width:680px;text-shadow:none}
+.sg{font:700 clamp(19px,2.4vw,24px)/1.3 var(--titre);color:#F2C14E;margin:20px 0 6px}
+.hsub{color:#C9D8CF;font-size:17px}
+.sr2{margin-top:28px;border-radius:16px;padding:8px 8px 8px 20px;box-shadow:0 24px 50px -18px rgba(0,0,0,.6)}
+.sr2 .bt{border-radius:10px}
+.c3{margin-top:-52px;gap:18px}
+.a3,.a3.y{background:#fff;color:var(--nuit);border-radius:20px;min-height:128px;padding:24px;box-shadow:0 1px 2px rgba(6,30,20,.08),0 22px 44px -26px rgba(6,30,20,.45)}
+.a3.y{background:#F0B52A}
+.a3:hover{box-shadow:0 28px 50px -24px rgba(6,30,20,.55)}
+.a3 b{font-size:23px}.a3 small{color:#4C5C53;margin-top:4px}.a3.y small{color:#3A2C05}
+.ar{width:46px;height:46px;background:var(--nuit);color:#fff}
+.sh{font-size:32px;border:0;padding:0;margin:28px 0 18px;color:var(--nuit)}
+.tl{gap:16px}
+.tt{border:1px solid #E1E7DE;border-radius:18px;padding:20px;min-height:104px}
+.tt:hover{border-color:#D9A01C;box-shadow:0 18px 32px -20px rgba(6,30,20,.45)}
+.ico{width:54px;height:54px;border-radius:999px 999px 12px 12px;background:var(--nuit);color:#F2C14E}
+.cd{border-radius:20px;border:1px solid #E1E7DE;box-shadow:0 24px 48px -36px rgba(6,30,20,.45)}
+@media(max-width:720px){.hero:not(.ph)::after,.hd::after{width:150px;height:46%;right:-40px;opacity:.45}.hc{padding:32px 18px 92px}.hero:not(.ph) .hc{padding-top:36px}.a3,.a3.y{min-height:96px;padding:18px}.sh{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.a3,.tt{transition:none}}
+.hero:not(.ph)::after,.hd::after{left:auto;top:auto;background:none;transform:none;animation:none;opacity:1;z-index:0;border-radius:999px 999px 0 0}
+.tp .in{max-width:1320px}.nl{white-space:nowrap;font-size:14px;padding:0 9px}.hn{flex:1 0 auto;max-width:300px}.ts{display:none}
+@media(min-width:1000px) and (max-width:1199px){.nv{display:none}.mb{display:grid}.mnv{display:grid}.hn{flex:1 1 auto}}
+@media(max-width:720px){.hero:not(.ph)::after,.hd::after{opacity:.4}.hn{flex:1 1 auto;max-width:none}}
+#tl .tt{flex-direction:column;align-items:flex-start;gap:14px}
+@media(max-width:560px){#tl .tt{flex-direction:row;align-items:center}}

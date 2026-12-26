@@ -173,6 +173,16 @@ const idCard = () => {
     `<div><b data-sty="font-size:18px">Commune de ${esc(S.co)}</b></div>${v("departement", "Département")}${v("region", "Région")}${v("pays", "Pays")}${v("devise", "Devise")}${v("slogan", "Slogan")}${v("contact_tel", "Téléphone")}${v("contact_adresse", "Adresse")}${v("horaires", "Horaires")}${v("contact_email", "E-mail")}${miss ? `<p class="mut" data-sty="margin-top:8px">Informations à compléter dans Administration > Paramètres. ${gb("administration", "params", "Compléter")}</p>` : ""}`
   );
 };
+/* Échéances légales non soldées à moins de 30 jours : ce que le maire doit voir en premier. */
+const urgences = () => {
+  if (S.pr !== "maire" || !window.MCEcheances) return "";
+  const L = window.MCEcheances.echeances(T, D().budgets, D().comptes_annuels)
+    .filter(e => !e.fait && e.reste >= 0 && e.reste <= 30)
+    .sort((a, b) => a.reste - b.reste);
+  return L.length
+    ? `<div class="urg">${L.map(e => `<div><b>${e.reste}<small> j</small></b><span>${esc(e.titre)}</span>${gb("finances", "echeances", "Ouvrir")}</div>`).join("")}</div>`
+    : "";
+};
 /* ---- tableau de bord ---- */
 const mairieDash = () => {
   const d = D(),
@@ -187,8 +197,8 @@ const mairieDash = () => {
       ? `<img class="mp" src="${esc(mph(true))}" alt="Photo du Maire">`
       : `<div class="mp" aria-hidden="true">${esc((S.co || "M")[0])}</div>`,
     rq = RS.map((l, i) => [l, d.req.filter(r => r.st == l).length]);
-  return `<div class="hero" ${bg}>${url("bandeau") ? "" : palms}${tb("")}<div class="gr">${ph}<div><h1>Bonjour, Monsieur le Maire</h1><i>Commune de ${esc(S.co)} : situation générale</i></div></div></div><div class="ct">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
-${pn("Décisions et alertes", "alert", t.slice(0, 6).map(trow).join("") || emp("Aucune décision en attente. Tout est à jour."), t.length > 6 ? gb("maire", "valid", "Tout voir (" + t.length + ")") : "")}
+  return `<div class="hero" ${bg}>${tb("")}<div class="gr">${ph}<div><h1>Bonjour, Monsieur le Maire</h1><i>Commune de ${esc(S.co)} : situation générale</i></div></div></div><div class="ct">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
+${urgences()}${pn("Décisions et alertes", "alert", t.slice(0, 6).map(trow).join("") || emp("Aucune décision en attente. Tout est à jour."), t.length > 6 ? gb("maire", "valid", "Tout voir (" + t.length + ")") : "")}
 <h2 data-sty="font:800 17px 'Nunito Sans';margin:6px 0 10px">Situation de la commune</h2>
 <div class="kp">${kp("k1", "users", "Population", NP(I.population), I.croissance ? `${I.croissance > 0 ? "▲ +" : "▼ "}${I.croissance}%` : "")}${kp("k2", "home", "Villages et localités", NP(I.villages))}${kp("k4", "users", "Agents municipaux", NP(s.ag))}${kp("k3", "coins", "Budget annuel", s.B ? fm(s.B) + " FCFA" : "Non renseigné")}${kp("k1", "trend", "Recettes " + Y, fm(s.rec))}${kp("k3", "coins", "Dépenses " + Y, fm(s.dep))}${kp("k5", "chart", "Exécution budgétaire", s.B ? s.ex + "%" : "—")}</div>
 <h2 data-sty="font:800 17px 'Nunito Sans';margin:6px 0 10px">Activité</h2>
