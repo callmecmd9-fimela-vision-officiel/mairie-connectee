@@ -118,3 +118,8 @@ label{display:block;font:700 12px 'Nunito Sans';color:var(--mut);margin:0 0 4px}
 .asst .asst-ok{background:#DCFCE7;color:#14532D}.asst .asst-err{background:#FEE2E2;color:#7F1D1D}
 .asst .asst-menu li,.asst .asst-handoff,.asst .asst-modeles li{border-bottom:1px solid var(--ln);padding:8px 0;list-style:none}
 .asst ul{padding:0;margin:0 0 10px}
+
+.urg{background:#12231B;color:#fff;border-radius:16px;margin-bottom:16px}.urg>div{display:flex;align-items:center;gap:16px;padding:16px 20px;border-top:1px solid #2F5A46}.urg>div:first-child{border-top:0}.urg b{font-size:34px;color:#F5BC1C;min-width:76px}.urg small{font-size:14px}.urg span{flex:1;font-weight:700}.urg button{min-height:44px}
+.kc.vide .kv{font-size:14px;font-weight:600;opacity:.75}
+.tabs.familles{border-bottom:1px solid #DCE4DF;gap:24px}.familles .tb2{border:0;border-bottom:4px solid transparent;border-radius:0;background:none;padding:0 0 4px;color:inherit}.familles .tb2.on{background:none;color:inherit;border-bottom-color:#E9AE18}
+.urg>div>button{background:#F5BC1C;color:#12231B;border:0;border-radius:8px;padding:0 18px;font-weight:800;cursor:pointer}
