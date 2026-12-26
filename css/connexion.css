@@ -1,0 +1,32 @@
+/* Accueil et connexion sans animation, légers sur téléphone. Chargée avant refonte.css.
+   - sphères et gouttes décoratives supprimées ; aucune entrée animée, aucun balayage après « Se connecter » ;
+   - le flou d'arrière-plan de effets.css sur la carte est retiré (la carte est opaque : il coûtait cher sans se voir) ;
+   - seul le petit indicateur d'attente du bouton reste (retour utile à l'utilisateur) ;
+   - le bas de page laisse la place aux boutons flottants ; le remplissage automatique reprend les couleurs de la page. */
+.lg .lc {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.lgx-orb,
+.lgx-drop {
+  display: none;
+}
+.lgx-av {
+  animation: none;
+}
+body .lg.lgx-go .lc::after {
+  display: none;
+}
+body .lg.lgx-go .lh > *,
+body .lg.lgx-go .lb > * {
+  animation: none !important;
+}
+body .lg {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+html:not([data-theme="dark"]) .lg input:-webkit-autofill,
+html:not([data-theme="dark"]) .lg input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  -webkit-text-fill-color: #14231a;
+  caret-color: #14231a;
+}
