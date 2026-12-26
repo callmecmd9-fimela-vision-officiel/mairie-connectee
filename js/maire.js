@@ -140,9 +140,21 @@ const okq = async p => {
   if (r.error) throw new Error(r.error.code == "23505" ? "Cette valeur existe déjà (numéro unique)." : r.error.message);
   return r;
 };
-const trow = x =>
+/* Étiquette d’urgence d’une ligne « à traiter » (tableau de bord du maire). */
+const mcTag = x => {
+  const [c, l] =
+    x.i == "alert"
+      ? ["mc-rouge", "En retard"]
+      : x.q
+        ? ["mc-bleu", "Validation"]
+        : x.i == "coins"
+          ? ["mc-or", "À signer"]
+          : ["mc-vert", "Info"];
+  return `<span class="mc-tag ${c}">${l}</span>`;
+};
+const trow = (x, etiquette) =>
   rw(
-    `<div class="ai">${ic(x.i, 22)}<b>${esc(x.t)}</b></div>`,
+    `<div class="ai">${etiquette === true ? mcTag(x) : ic(x.i, 22)}<b>${esc(x.t)}</b></div>`,
     act2(
       (x.q ? `<button class="tg ok" data-m="${x.q}" data-id="${x.id}">${x.ql}</button>` : "") +
         gb(
@@ -185,6 +197,32 @@ const urgences = () => {
 };
 /* Donnée absente : le maire va droit au formulaire (Administration > Paramètres). */
 const ajouter = v => (!v && S.pr === "maire" ? gb("administration", "params", "Ajouter") : "");
+/* Demandes reçues sur 30 jours (par tranches de 3 jours) et répartition par type. */
+const demandes30 = req => {
+  const JOUR = 864e5,
+    now = Date.now(),
+    L = req.filter(r => now - Date.parse(r.c) < 30 * JOUR);
+  if (!L.length) return emp("Aucune demande reçue sur les 30 derniers jours.");
+  const n = Array(10).fill(0),
+    types = {};
+  L.forEach(r => {
+    n[9 - Math.min(9, Math.floor(Math.max(0, now - Date.parse(r.c)) / (3 * JOUR)))]++;
+    const k = r.t || "Autres";
+    types[k] = (types[k] || 0) + 1;
+  });
+  const mx = Math.max(...n),
+    pts = n.map((v, i) => [10 + i * 52, 140 - (v / mx) * 120]),
+    d = pts.map((q, i) => (i ? "L" : "M") + q[0] + "," + q[1].toFixed(1)).join(""),
+    fin = pts[9],
+    tri = Object.entries(types).sort((a, b) => b[1] - a[1]),
+    top = tri.slice(0, 2),
+    reste = L.length - top.reduce((s, x) => s + x[1], 0);
+  if (reste) top.push(["Autres types", reste]);
+  return `<svg class="mc-courbe" viewBox="0 0 490 150" width="100%" role="img" aria-label="${L.length} demandes reçues sur 30 jours"><path class="aire" d="${d}L478,140L10,140Z"/><path class="trait" d="${d}"/><circle cx="${fin[0]}" cy="${fin[1].toFixed(1)}" r="6"/></svg><div class="mc-puces">${top
+    .map(x => `<span>${esc(x[0])} : ${Math.round((x[1] / L.length) * 100)} %</span>`)
+    .join("")}</div>`;
+};
+const CLOSES = ["traitee", "redirigee", "rejetee", "cloturee"];
 /* ---- tableau de bord ---- */
 const mairieDash = () => {
   const d = D(),
@@ -198,9 +236,22 @@ const mairieDash = () => {
     ph = mph(true)
       ? `<img class="mp" src="${esc(mph(true))}" alt="Photo du Maire">`
       : `<div class="mp" aria-hidden="true">${esc((S.co || "M")[0])}</div>`,
-    rq = RS.map((l, i) => [l, d.req.filter(r => r.st == l).length]);
-  return `<div class="hero" ${bg}>${tb("")}<div class="gr">${ph}<div><h1>Bonjour, Monsieur le Maire</h1><i>Commune de ${esc(S.co)} : situation générale</i></div></div></div><div class="ct">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
-${urgences()}${pn("Décisions et alertes", "alert", t.slice(0, 6).map(trow).join("") || emp("Aucune décision en attente. Tout est à jour."), t.length > 6 ? gb("maire", "valid", "Tout voir (" + t.length + ")") : "")}
+    rq = RS.map((l, i) => [l, d.req.filter(r => r.st == l).length]),
+    cours = d.req.filter(r => !CLOSES.includes(r.sk)).length,
+    semaine = d.req.filter(r => Date.now() - Date.parse(r.c) < 7 * 864e5).length,
+    mois = d.fin.filter(r => +r.mois === new Date().getMonth() + 1).reduce((a, r) => a + +r.recettes, 0),
+    jour = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  return `<div class="hero" ${bg}>${tb("")}<div class="gr">${ph}<div><p class="mc-date">${esc(jour)}</p><h1>Bonjour, Monsieur le Maire</h1><i>Commune de ${esc(S.co)} : ${t.length ? (t.length > 1 ? t.length + " dossiers attendent" : "1 dossier attend") + " votre décision" : "aucune décision en attente"}</i><div class="mc-barre"><button type="button" class="mc-rech" data-mc="rech">${ic("search", 20)}<span>Rechercher un dossier, un citoyen</span></button><button type="button" class="mc-cloche" data-mc="cloche" aria-label="Notifications">${ic("bell", 22)}${badgeN() ? `<b>${badgeN()}</b>` : ""}</button>${gb("maire", "valid", "Ouvrir les dossiers à signer", ' data-mc="cta"')}</div></div></div></div><div class="ct">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
+<div class="kp mc-top">${kp("k1", "mail", "Demandes en cours", cours, semaine ? "+" + semaine + " cette semaine" : "")}${kp("k4", "alert", "À traiter", t.length)}${kp("k3", "coins", "Recettes du mois", mois ? fm(mois) + " FCFA" : "Non renseigné", ajouter(mois))}</div>
+${urgences()}<div class="mc-duo">${pn(
+    "À traiter aujourd’hui",
+    "alert",
+    t
+      .slice(0, 6)
+      .map(x => trow(x, true))
+      .join("") || emp("Aucune décision en attente. Tout est à jour."),
+    t.length > 6 ? gb("maire", "valid", "Tout voir (" + t.length + ")") : ""
+  )}${pn("Demandes sur 30 jours", "trend", demandes30(d.req))}</div>
 <h2 data-sty="font:800 17px 'Nunito Sans';margin:6px 0 10px">Situation de la commune</h2>
 <div class="kp">${kp("k1", "users", "Population", NP(I.population), I.croissance ? `${I.croissance > 0 ? "▲ +" : "▼ "}${I.croissance}%` : ajouter(I.population))}${kp("k2", "home", "Villages et localités", NP(I.villages), ajouter(I.villages))}${kp("k4", "users", "Agents municipaux", NP(s.ag), ajouter(s.ag))}${kp("k3", "coins", "Budget annuel", s.B ? fm(s.B) + " FCFA" : "Non renseigné", ajouter(s.B))}${kp("k1", "trend", "Recettes " + Y, fm(s.rec))}${kp("k3", "coins", "Dépenses " + Y, fm(s.dep))}${kp("k5", "chart", "Exécution budgétaire", s.B ? s.ex + "%" : "—")}</div>
 <h2 data-sty="font:800 17px 'Nunito Sans';margin:6px 0 10px">Activité</h2>
@@ -220,6 +271,13 @@ ${idCard()}<h2 data-sty="font:800 17px 'Nunito Sans';margin:6px 0 10px">Mes espa
     .map(x => `<button class="ec ${x.c}" data-a="go" data-v="${x.v}">${ic(x.i, 28)}<b>${x.n}</b><span>${x.d}</span></button>`)
     .join("")}</div></div>`;
 };
+/* La barre du tableau de bord reprend la recherche et la cloche du bandeau (mêmes actions). */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest('[data-mc="rech"], [data-mc="cloche"]');
+  if (!b) return;
+  if (b.dataset.mc === "rech") window.MCRecherche && window.MCRecherche.show();
+  else document.querySelector(".tb .bl")?.click();
+});
 const dash0 = V.dash;
 V.dash = () => (S.pr == "maire" && !S.sa ? mairieDash() : dash0());
 /* ---- espace personnel ---- */

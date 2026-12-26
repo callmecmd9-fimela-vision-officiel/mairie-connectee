@@ -145,3 +145,23 @@ h1[tabindex="-1"]:focus{outline:none}
 .ecg .ec svg{color:#0B4F2E;fill:currentColor}.ecg .ec b{color:#12231B}.ecg .ec span{color:#56655D}
 .ecg .ec:hover{border-color:#D9A01C}
 aside,aside *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
+
+/* Tableau de bord du maire (maquette) */
+.mc-date{margin:0 0 2px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.mc-barre{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
+.mc-rech,.mc-cloche{height:48px;border:1px solid #c9d1c6;border-radius:14px;background:#fff;color:#4f6355;cursor:pointer;font:inherit}
+.mc-rech{display:flex;align-items:center;gap:10px;width:300px;max-width:100%;padding:0 16px;text-align:left;white-space:nowrap;overflow:hidden}
+.mc-cloche{position:relative;display:grid;place-items:center;width:48px;color:#06301b}
+.mc-cloche b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#f2b705;color:#06301b;font-size:12px;display:grid;place-items:center}
+.hero .gr [data-mc="cta"]{height:48px;padding:0 20px;border-radius:14px;background:#0b5a2e;border-color:#0b5a2e;color:#fff;font-size:15px}
+/* la recherche et la cloche sont dans la barre : pas de doublon en haut de page */
+.hero:has(.mc-barre) .tb .fv-btn,.hero:has(.mc-barre) .tb .bl{display:none}
+html[data-theme="dark"] .mc-rech,html[data-theme="dark"] .mc-cloche{background:#161d19;border-color:#33443a;color:#cfe3d5}
+.kp.mc-top{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
+.mc-duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.mc-tag{flex:none;min-width:86px;padding:5px 10px;border-radius:99px;text-align:center;font-size:12px;font-weight:800;background:#dcf3e4;color:#0b5a2e}
+.mc-rouge{background:#fde2de;color:#8f1d14}.mc-or{background:#fbeec2;color:#6b4e00}.mc-bleu{background:#deebfb;color:#174a8c}
+.mc-courbe .trait{fill:none;stroke:#1d7a45;stroke-width:3}.mc-courbe .aire{fill:#1d7a45;opacity:.12}.mc-courbe circle{fill:#f2b705}
+.mc-puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mc-puces span{padding:7px 12px;border-radius:10px;background:var(--bg,#f4f2ec);font-size:13px;font-weight:800}
+html[data-theme="dark"] .mc-puces span{background:#1c221b}
+@media(max-width:900px){.mc-duo{grid-template-columns:minmax(0,1fr)}.kp.mc-top{grid-template-columns:minmax(0,1fr)}}

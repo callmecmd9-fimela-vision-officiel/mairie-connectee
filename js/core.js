@@ -538,6 +538,7 @@ const okv = v =>
           (v == "cabinet" ? can("cabinet") : espAll().some(x => x.v == v)));
 const cmp = (a, b) => (a.d + (a.h || "")).localeCompare(b.d + (b.h || ""));
 const IC = {
+  search: '<path d="M10 3a7 7 0 105.2 11.7l4.6 4.6 1.4-1.4-4.6-4.6A7 7 0 0010 3zm0 2a5 5 0 110 10 5 5 0 010-10z"/>',
   home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6zM17 14c3 0 5 1.5 5 5h-4"/>',
@@ -1286,17 +1287,18 @@ const badgeN = () =>
     : alerts().reduce((s, x) => s + (x.n || 0), 0) + D().nt.filter(n => !n.lu).length;
 /* Met à jour la pastille sans refaire l'écran (aucune perte de saisie) */
 const majBadge = () => {
-  const b = document.querySelector(".tb .bl");
-  if (!b) return;
   const n = badgeN();
-  let e = b.querySelector("b");
-  if (n) {
-    if (!e) {
-      e = document.createElement("b");
-      b.appendChild(e);
-    }
-    e.textContent = n;
-  } else if (e) e.remove();
+  /* bandeau et, sur le tableau de bord du maire, barre sous le titre */
+  document.querySelectorAll(".tb .bl, .mc-cloche").forEach(b => {
+    let e = b.querySelector("b");
+    if (n) {
+      if (!e) {
+        e = document.createElement("b");
+        b.appendChild(e);
+      }
+      e.textContent = n;
+    } else if (e) e.remove();
+  });
 };
 const tb = t => {
   const nb = badgeN();
