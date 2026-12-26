@@ -305,3 +305,6 @@ body{background:#F4F6F1}
 @media(max-width:720px){.hero:not(.ph)::after,.hd::after{opacity:.4}.hn{flex:1 1 auto;max-width:none}}
 #tl .tt{flex-direction:column;align-items:flex-start;gap:14px}
 @media(max-width:560px){#tl .tt{flex-direction:row;align-items:center}}
+/* Carte « Installer » : entre la bannière et les trois cartes, qui ne doivent plus la recouvrir. */
+.hero+.cd{width:calc(100% - 32px);max-width:1068px;margin:16px auto 0}
+.hero+.cd+.c3{margin-top:16px}
