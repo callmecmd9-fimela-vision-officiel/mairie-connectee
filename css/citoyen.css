@@ -22,7 +22,20 @@ label{display:block;font:700 13px 'Nunito Sans',system-ui,sans-serif;color:var(-
 .nb{min-width:34px;height:34px;border-radius:99px;display:grid;place-items:center;font-weight:800;padding:0 8px}
 .b1{background:#DBEAFE;color:#1E40AF}.b2{background:#FFEDD5;color:#9A3412}.b3{background:#DCFCE7;color:#166534}
 .bd{display:inline-block;border-radius:99px;padding:3px 12px;font-weight:800;font-size:13px;background:#FEF3C7;color:#92400E}.bd.ok{background:#DCFCE7;color:#166534}.bd.bl{background:#DBEAFE;color:#1E40AF}
-.stp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}.stp i{display:block;height:6px;border-radius:99px;background:#E5E7EB}.stp i.on{background:#16A34A}.stp small{display:block;font-size:11px;color:var(--mut);margin-top:4px;text-align:center}
+/* Suivi d'une demande : étapes verticales (✓ faite, numéro doré = en cours). */
+.stp{display:flex;flex-direction:column;margin:14px 0;counter-reset:etape}
+.stp>div{position:relative;display:flex;align-items:center;gap:12px;padding-bottom:20px;counter-increment:etape}
+.stp>div:last-child{padding-bottom:0}
+.stp>div:not(:last-child)::after{content:"";position:absolute;left:14px;top:30px;bottom:0;width:4px;border-radius:2px;background:#dcd9cd}
+.stp i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e6e3d8;color:#4f6355;font-style:normal;font-weight:800;font-size:14px}
+.stp i::before{content:counter(etape)}
+.stp i.on{background:#0b5a2e;color:#fff}
+.stp i.on::before{content:"✓"}
+.stp>div:has(+div i:not(.on)) i.on{background:#f2b705;color:#06301b}
+.stp>div:has(+div i:not(.on)) i.on::before{content:counter(etape)}
+.stp>div:has(+div i.on)::after{background:#0b5a2e}
+.stp small{font-size:15px;font-weight:700;color:var(--tx,inherit)}
+.stp i:not(.on)+small{color:var(--mut)}
 .al{background:#FEE2E2;color:#7F1D1D;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:14px}.okb{background:#DCFCE7;color:#14532D;border-radius:12px;padding:14px;margin-bottom:14px}
 .mu{color:var(--mut)}.sm{font-size:13px}
 .hs{padding:0 0 0 18px;margin:6px 0}

@@ -1194,7 +1194,7 @@ const mfaLogin = () => {
 const login = () =>
   S.mfa
     ? mfaLogin()
-    : `<div class="lg"><main class="lc"><div class="lh"><p class="mut" data-sty="font-weight:800;letter-spacing:.1em;font-size:12px">MAIRIE CONNECTÉE</p><h1>Espace de la mairie</h1></div><div class="lb">${S.err ? `<div class="al" role="alert" data-sty="margin:0">${esc(S.err)}</div>` : ""}${inp("em", "E-mail", "email", "", "", 'autocomplete="username"')}${inp("pw", "Mot de passe", "password", "", "", 'autocomplete="current-password"')}<div id="ts"></div><button class="bt" data-a="enter">Se connecter</button><p class="mut" data-sty="font-size:13px;margin:0">Les comptes sont créés par l’administrateur. Contactez-le si vous n’avez pas encore vos accès.</p></div></main></div>`;
+    : `<div class="lg"><main class="lc"><div class="lh"><p class="mut" data-sty="font-weight:800;letter-spacing:.1em;font-size:12px">MAIRIE CONNECTÉE</p><h1>Votre mairie, dans votre poche.</h1></div><div class="lb">${S.err ? `<div class="al" role="alert" data-sty="margin:0">${esc(S.err)}</div>` : ""}${inp("em", "E-mail", "email", "", "", 'autocomplete="username"')}${inp("pw", "Mot de passe", "password", "", "", 'autocomplete="current-password"')}<div id="ts"></div><button class="bt" data-a="enter">Se connecter</button><p class="mut" data-sty="font-size:13px;margin:0">Les comptes sont créés par l’administrateur. Contactez-le si vous n’avez pas encore vos accès.</p></div></main></div>`;
 function render() {
   try {
     render0();

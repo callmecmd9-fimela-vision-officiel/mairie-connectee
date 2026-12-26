@@ -190,3 +190,19 @@ html[data-theme="dark"] .mcx-dk[aria-current=page]{color:#F2C566}
 }
 @media print{.mcx-dock,.mcx-tip,.mcx-fold,.mcx-th,.pwx-btn,.mcx-bub{display:none!important}}
 @media(prefers-reduced-motion:reduce){.lgx-orb,.lgx-drop,.lgx-av{animation:none}.lgx-busy::after{animation-duration:1.6s!important}.mcx-pill,.mcx-bub,.sx-side,.sb,.sx-main,.mn{transition:none}}
+
+/* Connexion sur téléphone (maquette) : fond vert plein, formulaire en feuille basse. */
+@media(max-width:600px){
+body:not(.sa) .lg{display:block;padding:0;background:#06301b}
+body:not(.sa) .lg .lc{display:flex;flex-direction:column;min-height:100vh;max-width:none;border-radius:0;box-shadow:none;background:transparent}
+body:not(.sa) .lg .lh{flex:1;justify-content:flex-start;padding:56px 24px 32px;border-radius:0;background:transparent}
+body:not(.sa) .lg .lh h1{font:800 34px/1.1 "Bricolage Grotesque","Nunito Sans",system-ui,sans-serif}
+body:not(.sa) .lg .lh .lgx-tag{display:block;font-size:15px}
+body:not(.sa) .lg .lb{padding:26px 22px 30px;border-radius:28px 28px 0 0;background:#f4f2ec}
+body:not(.sa) .lg .lc::after{display:none}
+body:not(.sa) .lg .lgx-orb,body:not(.sa) .lg .lgx-drop,body:not(.sa) .lg .lgx-av{display:none}
+body:not(.sa) .lg .lh::before,body:not(.sa) .lg .lh::after{content:"";position:absolute;pointer-events:none;border:3px solid rgba(242,212,116,.16);transform:rotate(45deg)}
+body:not(.sa) .lg .lh::before{width:240px;height:240px;right:-90px;top:-40px}
+body:not(.sa) .lg .lh::after{width:130px;height:130px;right:-35px;top:15px}
+html[data-theme="dark"] body:not(.sa) .lg .lb{background:#131a16}
+}

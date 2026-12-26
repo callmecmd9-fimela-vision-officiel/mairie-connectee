@@ -138,12 +138,6 @@ html[data-mode="cit"]:not([data-theme="dark"]) .cd h2 {
   font-family: var(--rf-titre);
   color: var(--rf-forest);
 }
-html[data-mode="cit"]:not([data-theme="dark"]) .stp i {
-  height: 8px;
-}
-html[data-mode="cit"]:not([data-theme="dark"]) .stp i.on {
-  background: var(--rf-green);
-}
 html[data-mode="cit"]:not([data-theme="dark"]) .bt {
   border-radius: 14px;
 }
