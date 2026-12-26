@@ -179,3 +179,28 @@ body .ct.mc-dash .kp .kc .kv{font-size:22px;line-height:1.25}
 body .ct.mc-dash .kp .kc.vide .kv{font-size:14px}
 body .ct.mc-dash .kp .kc .ks{font-size:12px}
 body .ct.mc-dash .kp .kc .ks button{margin-top:4px;min-height:32px;padding:0 12px;font-size:12px}
+/* En-tête du maire : compact et lisible (une heure simple, la date est au-dessus du titre). */
+.hero .mc-sous{margin:4px 0 0;font-size:16px;font-weight:600;color:#2b3b30}
+.hero:has(.mc-barre) .gr{padding-top:8px}
+.hero:has(.mc-barre) .mp{width:76px;height:76px;font-size:28px;border-width:3px}
+body:not(.sa) .hero:has(.mc-barre) .dc{height:48px;padding:0 14px!important}
+.hero:has(.mc-barre) .dc .hl-d,.hero:has(.mc-barre) .dc>svg{display:none}
+.hero:has(.mc-barre) .dc .hl-t{font-size:18px;letter-spacing:0}
+/* Échéances légales : lisibles en premier, rouge à 7 jours ou moins. */
+body .ct.mc-dash .urg{overflow:hidden;background:#fff;color:#12231b;border:1px solid #e1e7de;border-radius:16px;margin-bottom:14px}
+body .ct.mc-dash .urg h2{margin:0;padding:10px 16px;font-size:14px;border-bottom:1px solid #e1e7de}
+body .ct.mc-dash .urg>div{gap:12px;padding:8px 16px;border-top:1px solid #eef1eb;border-left:5px solid #f2b705}
+body .ct.mc-dash .urg>h2+div{border-top:0}
+body .ct.mc-dash .urg>div.proche{border-left-color:#b42318}
+body .ct.mc-dash .urg b{min-width:52px;font-size:20px;color:#6b4e00}
+body .ct.mc-dash .urg .proche b{color:#b42318}
+body .ct.mc-dash .urg>div>button{min-height:34px;padding:0 14px;background:#fff;color:#0b4f2e;border:1.5px solid #0b4f2e;font-size:13px}
+.mc-manque{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 18px;padding:10px 14px;border:1px dashed #b9c4b6;border-radius:14px;font-size:14px}
+.mc-manque .tg{min-height:34px}
+body .ct.mc-dash .kp .kc.calme .ki{opacity:.35}
+html[data-theme="dark"] .hero .mc-sous{color:#cfe3d5}
+html[data-theme="dark"] body .ct.mc-dash .urg{background:#161d19;color:#e8f0ea;border-color:#2a382f}
+html[data-theme="dark"] body .ct.mc-dash .urg h2,html[data-theme="dark"] body .ct.mc-dash .urg>div{border-bottom-color:#2a382f;border-top-color:#2a382f}
+html[data-theme="dark"] body .ct.mc-dash .urg b{color:#f2d474}
+html[data-theme="dark"] body .ct.mc-dash .urg .proche b{color:#ff9d92}
+html[data-theme="dark"] body .ct.mc-dash .urg>div>button{background:transparent;color:#cfe3d5;border-color:#4a6b57}
