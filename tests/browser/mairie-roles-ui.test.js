@@ -121,7 +121,7 @@ const H = require('./harness'); const { uid } = H;
   const p10 = await open(10); check('Admin affecté mais inactif : accès refusé', /n’a pas encore accès/.test(await p10.txt())); await p10.context().close();
 
   /* ===== MAIRE A : consultation seule de l'organigramme ===== */
-  const m2 = await open(2); await m2.getByRole('button', { name: /^Administration$/ }).first().click(); await m2.calme();
+  const m2 = await open(2, 'aal2'); await m2.getByRole('button', { name: /^Administration$/ }).first().click(); await m2.calme();
   await m2.getByText('Organigramme et droits').first().click(); await m2.calme();
   check('Maire : voit l’organigramme sans pouvoir le modifier', await m2.evaluate(() => can('org') && S.pr === 'maire') && /Poste secrétariat A/.test(await m2.txt()) && !/Poste secrétariat B/.test(await m2.txt()) && !/Compléter l’organigramme par défaut/.test(await m2.txt()));
   check('Maire : aucun bouton « Modifier » inerte sur les postes', await m2.locator('[data-m="orgpe"]').count() === 0);
