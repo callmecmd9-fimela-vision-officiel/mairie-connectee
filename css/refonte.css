@@ -28,19 +28,19 @@ html:not([data-theme="dark"]) body:not(.sa) .nvb.on {
 html:not([data-theme="dark"]) body:not(.sa) .bn {
   font-family: var(--rf-titre);
 }
-html:not([data-theme="dark"]) body:not(.sa) .hero {
+html:not([data-theme="dark"]):not([data-mode="cit"]) body:not(.sa) .hero {
   background: var(--rf-paper);
   border-radius: 0;
 }
-html:not([data-theme="dark"]) body:not(.sa) .hero .pm {
+html:not([data-theme="dark"]):not([data-mode="cit"]) body:not(.sa) .hero .pm {
   display: none;
 }
-html:not([data-theme="dark"]) body:not(.sa) .hero .gr h1 {
+html:not([data-theme="dark"]):not([data-mode="cit"]) body:not(.sa) .hero .gr h1 {
   color: var(--rf-forest);
   text-shadow: none;
   letter-spacing: -0.02em;
 }
-html:not([data-theme="dark"]) body:not(.sa) .hero .gr i {
+html:not([data-theme="dark"]):not([data-mode="cit"]) body:not(.sa) .hero .gr i {
   color: var(--rf-mut);
   text-shadow: none;
 }
@@ -141,3 +141,29 @@ html[data-mode="cit"]:not([data-theme="dark"]) .cd h2 {
 html[data-mode="cit"]:not([data-theme="dark"]) .bt {
   border-radius: 14px;
 }
+
+/* ===== Connexion mairie ===== */
+:root {
+  --mc-vert: #0c3b2a;
+  --mc-action: #14633f;
+  --mc-ivoire: #f7f5ee;
+  --mc-or: #e0b04a;
+}
+html:not([data-theme="dark"]) body:not(.sa) .lg { background: var(--mc-vert); }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lc { background: var(--mc-ivoire); box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.6); }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lh { background: var(--mc-vert); border-radius: 0; width: 100%; padding-right: 46px; border-bottom: 3px solid var(--mc-or); }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lb { padding-bottom: 88px; }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lgx-orb,
+html:not([data-theme="dark"]) body:not(.sa) .lg .lgx-drop,
+html:not([data-theme="dark"]) body:not(.sa) .lg .lgx-av { display: none; }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lb .bt { background: var(--mc-action); }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lh::before,
+html:not([data-theme="dark"]) body:not(.sa) .lg .lh::after { border-radius: 50%; transform: none; border: 1px solid rgba(224, 176, 74, 0.35); }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lh .mut::before { content: "MC"; display: flex; align-items: center; justify-content: center; width: 68px; height: 68px; box-sizing: border-box; margin-bottom: 20px; border: 4px double var(--mc-or); border-radius: 50%; color: var(--mc-or); font: 800 22px var(--rf-titre); letter-spacing: 0; }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lh h1 { font-family: var(--rf-titre); }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lb .lgx-ttl { text-align: left; font-family: var(--rf-titre); }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lb label { font-size: 14px; color: var(--rf-ink); }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lb input:not([type="checkbox"]):not([type="radio"]) { min-height: 54px; border: 1px solid #7f8d85; border-radius: 14px; background: #ffffff; font-size: 16px; }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lb input:not([type="checkbox"]):not([type="radio"]):focus { border-color: var(--mc-action); }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lb .bt { min-height: 56px; border-radius: 14px; font-size: 16px; }
+html:not([data-theme="dark"]) body:not(.sa) .lg .lb .pwx .pwx-btn { top: auto; bottom: 7px; }
