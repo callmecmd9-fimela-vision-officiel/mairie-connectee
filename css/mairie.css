@@ -148,12 +148,12 @@ aside,aside *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transpa
 
 /* Tableau de bord du maire (maquette) */
 .mc-date{margin:0 0 2px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-.mc-barre{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
+.mc-barre{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto;min-width:0}
 .mc-rech,.mc-cloche{height:48px;border:1px solid #c9d1c6;border-radius:14px;background:#fff;color:#4f6355;cursor:pointer;font:inherit}
 .mc-rech{display:flex;align-items:center;gap:10px;width:300px;max-width:100%;padding:0 16px;text-align:left;white-space:nowrap;overflow:hidden}
 .mc-cloche{position:relative;display:grid;place-items:center;width:48px;color:#06301b}
 .mc-cloche b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#f2b705;color:#06301b;font-size:12px;display:grid;place-items:center}
-.hero .gr [data-mc="cta"]{height:48px;padding:0 20px;border-radius:14px;background:#0b5a2e;border-color:#0b5a2e;color:#fff;font-size:15px}
+.hero .tb [data-mc="cta"]{white-space:nowrap;height:48px;padding:0 20px;border-radius:14px;background:#0b5a2e;border-color:#0b5a2e;color:#fff;font-size:15px}
 /* la recherche et la cloche sont dans la barre : pas de doublon en haut de page */
 .hero:has(.mc-barre) .tb .fv-btn,.hero:has(.mc-barre) .tb .bl{display:none}
 html[data-theme="dark"] .mc-rech,html[data-theme="dark"] .mc-cloche{background:#161d19;border-color:#33443a;color:#cfe3d5}
@@ -165,3 +165,17 @@ html[data-theme="dark"] .mc-rech,html[data-theme="dark"] .mc-cloche{background:#
 .mc-puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mc-puces span{padding:7px 12px;border-radius:10px;background:var(--bg,#f4f2ec);font-size:13px;font-weight:800}
 html[data-theme="dark"] .mc-puces span{background:#1c221b}
 @media(max-width:900px){.mc-duo{grid-template-columns:minmax(0,1fr)}.kp.mc-top{grid-template-columns:minmax(0,1fr)}}
+/* Barre en haut de page : passe à la ligne quand la place manque. */
+.hero .tb:has(.mc-barre){flex-wrap:wrap}
+.hero .tb:has(.mc-barre)>span{display:none}
+@media(max-width:640px){.hero .tb .mc-barre{order:3;width:100%;flex-wrap:wrap;justify-content:flex-start}.mc-rech{flex:1;width:auto}.hero .tb [data-mc="cta"]{width:100%}.hero .tb:has(.mc-barre) .tr{margin-left:auto}}
+/* Cartes compactes : icône à gauche, texte à droite. */
+body .ct.mc-dash .kp .kc{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:12px;padding:12px 14px;border-radius:14px}
+body .ct.mc-dash .kp .kc .ki{grid-column:1;grid-row:1/span 3;align-self:center;margin:0}
+body .ct.mc-dash .kp .kc .ki svg{width:24px;height:24px}
+body .ct.mc-dash .kp .kc .kl,body .ct.mc-dash .kp .kc .kv,body .ct.mc-dash .kp .kc .ks{grid-column:2}
+body .ct.mc-dash .kp .kc .kl{font-size:12.5px}
+body .ct.mc-dash .kp .kc .kv{font-size:22px;line-height:1.25}
+body .ct.mc-dash .kp .kc.vide .kv{font-size:14px}
+body .ct.mc-dash .kp .kc .ks{font-size:12px}
+body .ct.mc-dash .kp .kc .ks button{margin-top:4px;min-height:32px;padding:0 12px;font-size:12px}
