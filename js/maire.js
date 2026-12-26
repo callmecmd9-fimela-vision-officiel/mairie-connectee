@@ -142,7 +142,14 @@ const okq = async p => {
 };
 /* Étiquette d’urgence d’une ligne « à traiter » (tableau de bord du maire). */
 const mcTag = x => {
-  const [c, l] = x.i == "alert" ? ["rd", "En retard"] : x.q ? ["bl", "Validation"] : x.i == "coins" ? ["or", "À signer"] : ["ok", "Info"];
+  const [c, l] =
+    x.i == "alert"
+      ? ["mc-rouge", "En retard"]
+      : x.q
+        ? ["mc-bleu", "Validation"]
+        : x.i == "coins"
+          ? ["mc-or", "À signer"]
+          : ["mc-vert", "Info"];
   return `<span class="mc-tag ${c}">${l}</span>`;
 };
 const trow = (x, etiquette) =>
@@ -234,7 +241,7 @@ const mairieDash = () => {
     semaine = d.req.filter(r => Date.now() - Date.parse(r.c) < 7 * 864e5).length,
     mois = d.fin.filter(r => +r.mois === new Date().getMonth() + 1).reduce((a, r) => a + +r.recettes, 0),
     jour = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-  return `<div class="hero" ${bg}>${tb("")}<div class="gr">${ph}<div><p class="mc-date">${esc(jour)}</p><h1>Bonjour, Monsieur le Maire</h1><i>Commune de ${esc(S.co)} : ${t.length ? (t.length > 1 ? t.length + " dossiers attendent" : "1 dossier attend") + " votre décision" : "aucune décision en attente"}</i>${t.length ? `<p>${gb("maire", "valid", "Ouvrir les dossiers à traiter", ' data-mc="cta"')}</p>` : ""}</div></div></div><div class="ct">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
+  return `<div class="hero" ${bg}>${tb("")}<div class="gr">${ph}<div><p class="mc-date">${esc(jour)}</p><h1>Bonjour, Monsieur le Maire</h1><i>Commune de ${esc(S.co)} : ${t.length ? (t.length > 1 ? t.length + " dossiers attendent" : "1 dossier attend") + " votre décision" : "aucune décision en attente"}</i><div class="mc-barre"><button type="button" class="mc-rech" data-mc="rech">${ic("search", 20)}<span>Rechercher un dossier, un citoyen</span></button><button type="button" class="mc-cloche" data-mc="cloche" aria-label="Notifications">${ic("bell", 22)}${badgeN() ? `<b>${badgeN()}</b>` : ""}</button>${gb("maire", "valid", "Ouvrir les dossiers à signer", ' data-mc="cta"')}</div></div></div></div><div class="ct">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
 <div class="kp mc-top">${kp("k1", "mail", "Demandes en cours", cours, semaine ? "+" + semaine + " cette semaine" : "")}${kp("k4", "alert", "À traiter", t.length)}${kp("k3", "coins", "Recettes du mois", mois ? fm(mois) + " FCFA" : "Non renseigné", ajouter(mois))}</div>
 ${urgences()}<div class="mc-duo">${pn(
     "À traiter aujourd’hui",
@@ -264,6 +271,13 @@ ${idCard()}<h2 data-sty="font:800 17px 'Nunito Sans';margin:6px 0 10px">Mes espa
     .map(x => `<button class="ec ${x.c}" data-a="go" data-v="${x.v}">${ic(x.i, 28)}<b>${x.n}</b><span>${x.d}</span></button>`)
     .join("")}</div></div>`;
 };
+/* La barre du tableau de bord reprend la recherche et la cloche du bandeau (mêmes actions). */
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest('[data-mc="rech"], [data-mc="cloche"]');
+  if (!b) return;
+  if (b.dataset.mc === "rech") window.MCRecherche && window.MCRecherche.show();
+  else document.querySelector(".tb .bl")?.click();
+});
 const dash0 = V.dash;
 V.dash = () => (S.pr == "maire" && !S.sa ? mairieDash() : dash0());
 /* ---- espace personnel ---- */

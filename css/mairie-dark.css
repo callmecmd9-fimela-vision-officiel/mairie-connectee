@@ -78,10 +78,12 @@ html[data-theme="dark"] .ecg .ec{background:#161d19;color:#dcede5;border:1px sol
 html[data-theme="dark"] .ecg .ec svg{color:#c0efd9}
 html[data-theme="dark"] .ecg .ec b{color:#dcede5}
 html[data-theme="dark"] .ecg .ec span{color:#afbdb5}
+html[data-theme="dark"] .mc-rech,html[data-theme="dark"] .mc-cloche{border:1px solid #4d6155;background:#161d19;color:#b2c0b8}
+html[data-theme="dark"] .mc-cloche{color:#d5f4e4}
 html[data-theme="dark"] .mc-tag{background:#1e3125;color:#baeed1}
-html[data-theme="dark"] .mc-tag.rd{background:#331915;color:#e59d97}
-html[data-theme="dark"] .mc-tag.or{background:#40371a;color:#eddeb7}
-html[data-theme="dark"] .mc-tag.bl{background:#162333;color:#97b9e5}
+html[data-theme="dark"] .mc-rouge{background:#331915;color:#e59d97}
+html[data-theme="dark"] .mc-or{background:#40371a;color:#eddeb7}
+html[data-theme="dark"] .mc-bleu{background:#162333;color:#97b9e5}
 html[data-theme="dark"] .mc-puces span{background:var(--bg,#27251e)}
 
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--sur);color:var(--tx);border-color:#3a4f43}
