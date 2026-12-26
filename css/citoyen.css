@@ -321,3 +321,13 @@ body{background:#F4F6F1}
 /* Carte « Installer » : entre la bannière et les trois cartes, qui ne doivent plus la recouvrir. */
 .hero+.cd{width:calc(100% - 32px);max-width:1068px;margin:16px auto 0}
 .hero+.cd+.c3{margin-top:16px}
+
+/* Accueil citoyen : grille sans débordement, tuiles verticales, bouton Signaler plus discret */
+.sw>*{min-width:0}
+.tl{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+html[data-mode="cit"] #tl .tt{display:flex;flex-direction:column;grid-template-columns:none;align-items:flex-start;justify-content:space-between;gap:14px;min-height:128px;min-width:0;padding:14px;text-align:left;border-radius:20px}
+html[data-mode="cit"] #tl .tt .tx{text-align:left}
+html[data-mode="cit"] #tl .tt .ico{border-radius:14px}
+.sig-fab{min-height:44px;padding:0 16px;font-size:14px}
+body{padding-bottom:72px}
+@media (max-width:360px){html[data-mode="cit"] body .hero input{min-width:0;font-size:13px;padding-left:4px;padding-right:4px}}
