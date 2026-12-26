@@ -206,3 +206,8 @@ body:not(.sa) .lg .lh::before{width:240px;height:240px;right:-90px;top:-40px}
 body:not(.sa) .lg .lh::after{width:130px;height:130px;right:-35px;top:15px}
 html[data-theme="dark"] body:not(.sa) .lg .lb{background:#131a16}
 }
+
+/* Liseré tricolore en tête de l'écran de connexion. */
+body:not(.sa) .lg .lb{background-image:linear-gradient(90deg,#00853f 0 33.3%,#fdef42 0 66.6%,#e31b23 0);background-size:100% 5px;background-repeat:no-repeat}
+/* Barre du bas sur téléphone : libellés sur deux lignes plutôt que coupés. */
+.mcx-dk span{white-space:normal;line-height:1.15;text-align:center;font-size:10.5px}

@@ -341,3 +341,12 @@ html[data-mode="cit"] body .in.c3 .a3 .at{flex:none;min-width:0;text-align:cente
 html[data-mode="cit"] body .in.c3 .a3 .at b{display:block;font-size:13px;line-height:1.25}
 html[data-mode="cit"] body .in.c3 .a3 small,html[data-mode="cit"] body .in.c3 .a3 .ar{display:none}
 }
+
+/* ===== Habillage municipal des pages publiques (même signature que le tableau de bord du maire) ===== */
+/* La réserve du haut ne sert qu'aux pages à barre fixe. */
+body:has(.hd):not(:has(.tp)){padding-top:0}
+.hd,.hero{border-top:5px solid;border-image:linear-gradient(90deg,#00853f 0 33.3%,#fdef42 0 66.6%,#e31b23 0) 1}
+.hd{overflow:hidden}
+.hd .sl{font-style:normal}
+#sv-f .bt{width:100%;margin-top:6px}
+#sv-t{margin-top:6px}

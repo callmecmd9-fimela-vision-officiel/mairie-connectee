@@ -241,3 +241,8 @@ html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre) .gr h1,html:not
 html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre) .gr .mc-date{color:#f2d474}
 @media (min-width:1024px){body .ct.mc-dash .ecg,body .ct.mc-dash>h2:last-of-type{display:none}}
 html:not([data-theme="dark"]) body:not(.sa) #app .hero:has(.mc-barre) .gr h1 { color:#fff; }
+
+/* Sans photo de bandeau : fond forêt plein (pas de dégradé qui laisse voir un ciel délavé). */
+html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre):not([style*="url"])::after{background:linear-gradient(120deg,#082a1d,#0e4a31)}
+/* Activité : des cartes de taille régulière, même quand il n'y en a qu'une. */
+body .ct.mc-dash .kp.mc-act{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
