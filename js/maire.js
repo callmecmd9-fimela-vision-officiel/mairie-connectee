@@ -254,7 +254,7 @@ const activite = s => {
   ];
   const oui = L.filter(x => x[3]),
     non = L.filter(x => !x[3]).map(x => x[2].toLowerCase());
-  return `${oui.length ? `<div class="kp">${oui.map(x => kp(...x)).join("")}</div>` : ""}${non.length ? `<p class="mc-calme">${ic("check", 18)}<span><b>Rien à signaler :</b> ${non.join(", ")}.</span></p>` : ""}`;
+  return `${oui.length ? `<div class="kp mc-act">${oui.map(x => kp(...x)).join("")}</div>` : ""}${non.length ? `<p class="mc-calme">${ic("check", 18)}<span><b>Rien à signaler :</b> ${non.join(", ")}.</span></p>` : ""}`;
 };
 /* ---- tableau de bord ---- */
 const mairieDash = () => {
@@ -269,7 +269,7 @@ const mairieDash = () => {
     ph = mph(true)
       ? `<img class="mp" src="${esc(mph(true))}" alt="Photo du Maire">`
       : `<div class="mp" aria-hidden="true">${esc((S.co || "M")[0])}</div>`,
-    rq = RS.map((l, i) => [l, d.req.filter(r => r.st == l).length]),
+    rq = RS.map((l, i) => [l, d.req.filter(r => r.st == l).length]).filter(x => x[1]),
     cours = d.req.filter(r => !CLOSES.includes(r.sk)).length,
     semaine = d.req.filter(r => Date.now() - Date.parse(r.c) < 7 * 864e5).length,
     mois = d.fin.filter(r => +r.mois === new Date().getMonth() + 1).reduce((a, r) => a + +r.recettes, 0),
