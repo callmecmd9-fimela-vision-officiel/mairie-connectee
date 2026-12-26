@@ -17,7 +17,7 @@ const garde=(k,x)=>{if(!x||!x.ok||x.type!=="basic")return Promise.resolve();cons
 return propre(x).then(y=>caches.open(C).then(h=>h.put(k,y).then(()=>borne(h)))).catch(()=>{})};
 /* Shell mairie préchargé à l'installation (hors-ligne) : /mairie (= mairie.html) + les /js/ et /css/ qu'il référence, avec leur ?v= exact lu dans la page (jamais figé ici).
    Meilleur effort : un échec du préchargement n'empêche pas l'installation. Les appels Supabase ne sont jamais interceptés ni mis en cache (cf. fetch : même origine uniquement). */
-const shell=c=>fetch("/mairie.html",{cache:"reload"}).then(r=>{if(!r.ok)return;return propre(r.clone()).then(p=>c.put("/mairie",p)).then(()=>r.text()).then(t=>{const u=[];t.replace(/(?:src|href)="(\/(?:js|css)\/[^"]+)"/g,(m,x)=>{u.push(x);return m});return Promise.all(u.map(x=>fetch(x,{cache:"reload"}).then(y=>{if(y.ok)return c.put(x,y)}).catch(()=>{})))})}).catch(()=>{});
+const shell=c=>fetch("/mairie.html",{cache:"reload"}).then(r=>{if(!r.ok)return;return propre(r.clone()).then(p=>c.put("/mairie",p)).then(()=>r.text()).then(t=>{const u=[];t.replace(/(?:src|href)="(\/(?:js|css)\/[^"]+)"/g,(m,x)=>{u.push(x);return m});return Promise.all(u.map(x=>fetch(x).then(y=>{if(y.ok)return c.put(x,y)}).catch(()=>{})))})}).catch(()=>{});
 /* Pas de skipWaiting() ici : le nouveau SW attend que l'utilisateur accepte (message mc-skip-waiting) ou que tous les onglets soient fermés. */
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>fetch("/js/guard.js",{cache:"reload"}).then(r=>{if(!r.ok)throw 0;return c.put("/js/guard.js",r)}).then(()=>shell(c)))));
 /* Purge de toutes les anciennes versions de cache à l'activation. */
