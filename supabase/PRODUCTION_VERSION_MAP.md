@@ -216,3 +216,4 @@ Retour arrière : `supabase/rollback/20261217000000_lexicon_governance_circuit.d
 - `20261225015004_assistant_voix_interrupteur.sql` : **appliquée en production** (interrupteur `assistant_voix`, suspendu). SQL recopié depuis l'historique Supabase. Lu par `js/assistant-voix.js` (bouton « Parler » masqué tant que suspendu), à partir de la prochaine publication du front.
 - `20261225030433_lexicon_interrupteur.sql` : **appliquée le 2026-12-25** (interrupteur `lexicon`, suspendu). Retour arrière dans `rollback/`.
 - `20261225130000_encaisser_demande_finances_seules.sql` : **appliquée en production le 2026-12-25** par l’éditeur SQL, sans ligne dans l’historique Supabase (encaissement réservé aux finances).
+- `20261226061505_actes_delivres_organigramme_personnel_seul.sql` : **appliquée en production le 2026-12-26** (version `20261226061505`). Actes délivrés et organigramme fermés aux citoyens. Retour arrière : supabase/rollback/.
