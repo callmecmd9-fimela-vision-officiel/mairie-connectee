@@ -35,10 +35,10 @@ const fmt = n => Number(n || 0).toLocaleString("fr-FR"),
   dt = () => {
     const n = new Date(),
       o = { timeZone: "Africa/Dakar" },
-      p = new Intl.DateTimeFormat("en-US", { ...o, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).formatToParts(n),
+      p = new Intl.DateTimeFormat("en-US", { ...o, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(n),
       g = k => (p.find(x => x.type === k) || {}).value || "",
       d = n.toLocaleDateString("fr-FR", { ...o, weekday: "short", day: "numeric", month: "short", year: "numeric" });
-    return `<span class="hl-t">${g("hour")}:${g("minute")}:${g("second")}</span><span class="hl-ap">${g("dayPeriod")}</span><span class="hl-d">${d}</span>`;
+    return `<span class="hl-t">${g("hour")}:${g("minute")}</span><span class="hl-d">${d}</span>`;
   };
 const T = new Date().toISOString().slice(0, 10),
   Y = new Date().getFullYear();

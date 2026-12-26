@@ -183,6 +183,8 @@ const urgences = () => {
     ? `<div class="urg">${L.map(e => `<div><b>${e.reste}<small> j</small></b><span>${esc(e.titre)}</span>${gb("finances", "echeances", "Ouvrir")}</div>`).join("")}</div>`
     : "";
 };
+/* Donnée absente : le maire va droit au formulaire (Administration > Paramètres). */
+const ajouter = v => (!v && S.pr === "maire" ? gb("administration", "params", "Ajouter") : "");
 /* ---- tableau de bord ---- */
 const mairieDash = () => {
   const d = D(),
@@ -200,7 +202,7 @@ const mairieDash = () => {
   return `<div class="hero" ${bg}>${tb("")}<div class="gr">${ph}<div><h1>Bonjour, Monsieur le Maire</h1><i>Commune de ${esc(S.co)} : situation générale</i></div></div></div><div class="ct">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
 ${urgences()}${pn("Décisions et alertes", "alert", t.slice(0, 6).map(trow).join("") || emp("Aucune décision en attente. Tout est à jour."), t.length > 6 ? gb("maire", "valid", "Tout voir (" + t.length + ")") : "")}
 <h2 data-sty="font:800 17px 'Nunito Sans';margin:6px 0 10px">Situation de la commune</h2>
-<div class="kp">${kp("k1", "users", "Population", NP(I.population), I.croissance ? `${I.croissance > 0 ? "▲ +" : "▼ "}${I.croissance}%` : "")}${kp("k2", "home", "Villages et localités", NP(I.villages))}${kp("k4", "users", "Agents municipaux", NP(s.ag))}${kp("k3", "coins", "Budget annuel", s.B ? fm(s.B) + " FCFA" : "Non renseigné")}${kp("k1", "trend", "Recettes " + Y, fm(s.rec))}${kp("k3", "coins", "Dépenses " + Y, fm(s.dep))}${kp("k5", "chart", "Exécution budgétaire", s.B ? s.ex + "%" : "—")}</div>
+<div class="kp">${kp("k1", "users", "Population", NP(I.population), I.croissance ? `${I.croissance > 0 ? "▲ +" : "▼ "}${I.croissance}%` : ajouter(I.population))}${kp("k2", "home", "Villages et localités", NP(I.villages), ajouter(I.villages))}${kp("k4", "users", "Agents municipaux", NP(s.ag), ajouter(s.ag))}${kp("k3", "coins", "Budget annuel", s.B ? fm(s.B) + " FCFA" : "Non renseigné", ajouter(s.B))}${kp("k1", "trend", "Recettes " + Y, fm(s.rec))}${kp("k3", "coins", "Dépenses " + Y, fm(s.dep))}${kp("k5", "chart", "Exécution budgétaire", s.B ? s.ex + "%" : "—")}</div>
 <h2 data-sty="font:800 17px 'Nunito Sans';margin:6px 0 10px">Activité</h2>
 <div class="kp">${kp("k2", "tools", "Projets en cours", s.pc)}${kp("k1", "check", "Projets terminés", s.pt)}${kp("k6", "alert", "Projets en retard", s.pl)}${kp("k5", "mail", "Demandes citoyennes", s.rq, s.rqn ? s.rqn + " nouvelle(s)" : "")}${kp("k3", "mail", "Courriers en attente", s.cin)}${kp("k4", "cal", "Réunions et audiences", s.ru.length, s.au ? s.au + " audience(s)" : "")}${kp("k2", "mega", "Décisions à prendre", t.length)}</div>
 <div class="g3">${pn("Évolution des finances", "trend", lineC(d.fin))}${pn("Avancement des projets", "pie", progP(sc))}${pn("Demandes citoyennes par statut", "mail", d.req.length ? bars(rq) : emp("Aucune demande."))}</div>

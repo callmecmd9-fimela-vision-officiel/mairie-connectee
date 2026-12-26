@@ -62,6 +62,16 @@ html[data-theme="dark"] .asst .asst-ok{background:#153420;color:#b9eece}
 html[data-theme="dark"] .asst .asst-err{background:#311414;color:#e69b9b}
 html[data-theme="dark"] .urg b{color:#e8d6a3}
 html[data-theme="dark"] .tabs.familles{border-bottom:1px solid #464f4a}
+html[data-theme="dark"] .kp .kc{background:#161d19;color:#dcede5;border:1px solid #474e44}
+html[data-theme="dark"] .kp .kc .ki{color:#c0efd9}
+html[data-theme="dark"] .kp .kc .kl{color:#afbdb5}
+html[data-theme="dark"] .kp .kc .kv{color:#dcede5}
+html[data-theme="dark"] .kp .kc.vide .kv{color:#afbdb5}
+html[data-theme="dark"] .kp .kc .ks button{background:#161d19;color:#c0efd9}
+html[data-theme="dark"] body:not(.sa) .hl-box{background:#161d19!important;border:1px solid #474e44!important}
+html[data-theme="dark"] body:not(.sa) .hl-box .hl-t,html[data-theme="dark"] body:not(.sa) .hl-box .hl-d{color:#dcede5!important}
+html[data-theme="dark"] body:not(.sa) .dc,html[data-theme="dark"] body:not(.sa) .hl-box{background:#161d19!important;color:#dcede5!important;border:1px solid #474e44!important}
+html[data-theme="dark"] body:not(.sa) .dc div,html[data-theme="dark"] body:not(.sa) .dc .hl-t,html[data-theme="dark"] body:not(.sa) .dc .hl-d{color:#dcede5!important}
 
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--sur);color:var(--tx);border-color:#3a4f43}
 html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8da095}
