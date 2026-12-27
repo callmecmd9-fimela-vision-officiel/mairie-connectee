@@ -41,12 +41,37 @@
   };
   let pending = null,
     held = null;
-  const move = (block, el, scroll) => {
+  /* fenêtre au premier plan : l'API popover évite de déplacer le bloc et ne bloque jamais la page */
+  const close = b => {
+    if (b.hidePopover && b.matches(":popover-open")) b.hidePopover();
+    b.removeAttribute("popover");
+    b.classList.remove("fv-here");
+    b.querySelectorAll(":scope > .fv-x").forEach(x => x.remove());
+  };
+  const open = b => {
+    if (!b.querySelector('[data-a="cld"]')) {
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "tg fv-x";
+      x.textContent = "Fermer la fenêtre";
+      x.addEventListener("click", () => {
+        pending = held = null;
+        close(b);
+      });
+      b.prepend(x);
+    }
+    if (b.showPopover) {
+      b.setAttribute("popover", "manual");
+      b.showPopover();
+    }
+  };
+  const move = (block, el) => {
     const at = spot(el);
     if (block == at || block.contains(at) || at.contains(block)) return false;
+    app.querySelectorAll(".fv-here").forEach(b => b != block && close(b));
     block.classList.add("fv-here");
     at.after(block);
-    if (scroll && block.scrollIntoView) block.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    open(block);
     return true;
   };
   function apply() {
@@ -64,7 +89,7 @@
         /* plus de 3 blocs différents : c'est un changement d'écran, pas un formulaire */
         if (found.length && found.length <= 3) {
           const block = found.find(b => fields(b).length) || found[0];
-          if (move(block, el, true)) {
+          if (move(block, el)) {
             held = { key: key(block), title: title(block), find: pending.find };
             pending = null;
             return;
@@ -77,9 +102,14 @@
         block = blocks().find(b => key(b) == held.key);
       /* titre changé (annulé, enregistré) : le formulaire reprend sa place normale */
       if (!block || title(block) != held.title) held = null;
-      else if (el && !block.classList.contains("fv-here")) move(block, el, false);
+      else if (el && !block.classList.contains("fv-here")) move(block, el);
     }
   }
+  document.addEventListener("keydown", e => {
+    if (e.key != "Escape") return;
+    pending = held = null;
+    app.querySelectorAll(".fv-here").forEach(close);
+  });
   document.addEventListener(
     "click",
     e => {
