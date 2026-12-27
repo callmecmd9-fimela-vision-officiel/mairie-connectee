@@ -6,7 +6,8 @@
   if (!app) return;
   const ROW = ".rw,tr,li,article";
   const NAV = '.nvb,.tb2,.ec,.tb,[data-a="go"],[data-a="tab"],[data-m="go"],[data-a="out"],[data-v^="sa_"],nav,summary';
-  const blocks = () => [...app.querySelectorAll(".pn,.fr,details.sx-nw")];
+  /* une fenêtre modale reste à sa place : la déplacer laisserait son voile bloquer la page */
+  const blocks = () => [...app.querySelectorAll(".pn,.fr,details.sx-nw")].filter(b => !b.closest('[aria-modal="true"]'));
   const fields = b => [...b.querySelectorAll("input:not([type=hidden]),select,textarea")];
   const title = b => ((b.querySelector("h2,h3,summary") || {}).textContent || "").trim();
   const key = b => b.tagName + "|" + b.classList[0] + "|" + (fields(b).map(f => f.id || f.name).join(",") || title(b));
