@@ -68,7 +68,7 @@
           ? frm(
               inp("se_nom", "Nom") + sel("se_fn", "Fonction", FN) + inp("se_loc", "Village ou quartier") + inp("se_tel", "Téléphone", "tel")
             ) +
-            `<p><button class="bt" data-m="seadd">Ajouter le relais</button></p><p class="mut">Page mobile à lui communiquer : ${esc(location.origin)}/signaler.html</p>`
+            `<p><button class="bt" data-m="seadd">Ajouter le relais</button></p><p class="mut">Page mobile à lui communiquer : ${esc(location.origin)}/signaler</p><p><button class="bo" data-partage-relais="1">Partager le lien</button></p>`
           : "") +
         D()
           .relais_ec.map(r =>
@@ -90,6 +90,18 @@
     V.s_sigec = () => page("Naissances et décès signalés", ecran());
   }
   document.addEventListener("click", async e => {
+    if (e.target.closest("[data-partage-relais]")) {
+      const url = location.origin + "/signaler";
+      try {
+        if (navigator.share) await navigator.share({ title: "Signaler une naissance ou un décès", url });
+        else {
+          await navigator.clipboard.writeText(url);
+          fait = "Lien copié.";
+          render();
+        }
+      } catch (x) {}
+      return;
+    }
     const t = e.target.closest("[data-m^=se]"),
       m = t && t.dataset.m;
     if (!m || !/^se(stat|add|code|off)$/.test(m) || busy || !peut(m == "sestat" ? SUIVI : GESTION)) return;
