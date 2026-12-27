@@ -59,7 +59,7 @@ const taxes = () => {
   );
 };
 SP.finances.subs.push(["taxes", "Recettes / Taxes"]);
-RP.taxes = ["maire", "finances", "secretariat", "agent"];
+RP.taxes = ["maire", "finances"];
 SPL.taxes = "Recettes / Taxes";
 SUB.taxes = taxes;
 document.addEventListener("click", e => {

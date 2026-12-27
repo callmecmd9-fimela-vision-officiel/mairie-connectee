@@ -110,8 +110,8 @@ const TFS = () => {
     )
   );
 };
-SP.finances.subs.push(["tarifs", "Tarifs"], ["dempay", "Demandes payantes"]);
-RP.tarifs = ["maire", "finances", "secretariat"];
+SP.finances.subs.push(["tarifs", "Tarifs"], ["dempay", "Paiements et délivrance"]);
+RP.tarifs = ["maire", "finances"];
 RP.dempay = ["maire", "adjoint", "cabinet", "secretariat", "finances", "agent", "technique"];
 SPL.tarifs = "Tarifs";
 SPL.dempay = "Demandes";

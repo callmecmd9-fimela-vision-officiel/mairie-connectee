@@ -501,7 +501,8 @@
     "maire",
     "adjoint",
     "cabinet",
-    "secretariat"
+    "secretariat",
+    "conseiller"
   ]; /* lecture : périmètre des politiques RLS de sessions_conseil et deliberations */
   SPL.suiviconseil = "Suivi des sessions";
   SUB.suiviconseil = deliberations;
