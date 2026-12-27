@@ -240,6 +240,11 @@ const TBL = {
     projets: "Projet"
   },
   ACL = { INSERT: "cr\u00e9\u00e9", UPDATE: "modifi\u00e9", DELETE: "supprim\u00e9" };
+/* accord au féminin : « Instruction créée », « Session du Conseil modifiée » */
+const aclib = h =>
+  ACL[h.action]
+    ? ACL[h.action] + (/^(Instruction|Session|Réunion|Délibération|Délégation|Archive|Tâche)/.test(TBL[h.table_name] || "") ? "e" : "")
+    : "";
 const sDash = () => {
   const d = D(),
     s = sstat(),
@@ -297,7 +302,7 @@ const sDash = () => {
         .slice(0, 8)
         .map(
           h =>
-            `<div class="rw"><div class="rl" data-sty="font-size:14px">${esc(TBL[h.table_name] || h.table_name)} ${ACL[h.action] || ""} <span class="mut">${esc(((h.apres || h.avant || {}).reference || (h.apres || h.avant || {}).numero || (h.apres || h.avant || {}).titre || (h.apres || h.avant || {}).objet || "").toString().slice(0, 40))}</span></div><span class="mut" data-sty="font-size:12px;white-space:nowrap">${fdt(h.created_at)}</span></div>`
+            `<div class="rw"><div class="rl" data-sty="font-size:14px">${esc(TBL[h.table_name] || h.table_name)} ${aclib(h)} <span class="mut">${esc(((h.apres || h.avant || {}).reference || (h.apres || h.avant || {}).numero || (h.apres || h.avant || {}).titre || (h.apres || h.avant || {}).objet || "").toString().slice(0, 40))}</span></div><span class="mut" data-sty="font-size:12px;white-space:nowrap">${fdt(h.created_at)}</span></div>`
         )
         .join("") || emp("Aucune op\u00e9ration enregistr\u00e9e.")
     )}${pn("Alertes sur les \u00e9ch\u00e9ances", "bell", R.map(a => `<div class="rw"><div class="ai">${ic(a.i, 24)}<b>${esc(a.t)}</b></div></div>`).join("") || emp("Aucune \u00e9ch\u00e9ance proche."))}</div>`
@@ -1166,7 +1171,7 @@ Object.entries(SP).forEach(([k, x]) => {
 const SRUB = [
   ["", ["s_dash"]],
   ["Courrier et actes", ["s_cin", "s_cout", "s_actes", "s_dos", "s_arch"]],
-  ["Citoyens", ["citoyens", "s_sigec", "comm"]],
+  ["Citoyens", ["citoyens", "s_sigec", "s_assist", "comm"]],
   ["Conseil et réunions", ["s_cm", "s_gv", "s_reun", "s_instr"]],
   ["Services et territoire", ["s_serv", "s_pb", "s_svt", "s_cim", "s_dech", "s_permis"]],
   ["Mon espace", ["s_msgi", "s_notif", "s_rap", "s_prof"]]
