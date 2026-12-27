@@ -129,6 +129,42 @@
     );
   };
 
+  /* D) Délivrance en ligne : activation par l'admin de la mairie, commune par commune (fermée par défaut) */
+  let dl = { uid: null, etat: null, err: "", occupe: false };
+  const admin = () => !S.sa && S.pr === "admin_mairie";
+  async function dlAppeler(nom, args) {
+    if (dl.occupe) return;
+    dl.occupe = true;
+    try {
+      const r = await sb.rpc(nom, args);
+      if (r.error) throw r.error;
+      dl.etat = nom === "delivrance_en_ligne_activer" ? (args.p_actif ? true : false) : r.data === true;
+      S.dpel = dl.etat;
+      dl.err = "";
+    } catch (x) {
+      dl.err = (x && x.message) || "Erreur réseau. Réessayez.";
+      if (dl.etat === null) dl.etat = false;
+    }
+    dl.occupe = false;
+    render();
+  }
+  const delivrance = () => {
+    const uid = S.user && S.user.id;
+    if (dl.uid !== uid) dl = { uid, etat: null, err: "", occupe: false };
+    if (dl.etat === null) {
+      dlAppeler("delivrance_en_ligne_etat");
+      return emp("Chargement…");
+    }
+    const corps = dl.etat
+      ? `<p><b>Délivrance en ligne activée pour votre mairie.</b> Les agents peuvent délivrer un PDF que le citoyen télécharge depuis son suivi.</p><p><button class="bt" data-m="dloff">Désactiver (retour au retrait en mairie)</button></p>`
+      : `<p><b>Délivrance en ligne désactivée.</b> Les documents se retirent en mairie.</p><p class="mut">N’activez qu’avec l’accord écrit de l’État. La référence de cet accord est obligatoire et conservée dans le journal d’audit.</p><div class="fr">${inp("dl_ref", "Référence de l’accord de l’État (courrier, décision)", "text", "")}</div><p><button class="bt" data-m="dlon">Activer pour ma mairie</button></p>`;
+    return pn("Délivrance en ligne des documents", "doc", (dl.err ? `<div class="al" role="alert">${esc(dl.err)}</div>` : "") + corps);
+  };
+  if (typeof AMNAV !== "undefined" && typeof V !== "undefined") {
+    AMNAV.push(["am_deliv", "Délivrance en ligne", "doc"]);
+    V.am_deliv = () => page("Délivrance en ligne", admin() ? delivrance() : emp("Accès réservé à l’admin de la mairie."));
+  }
+
   /* Branchement dans le menu Administration */
   SP.administration.subs.push(["veille", "Veille juridique"], ["cdp", "Formalités CDP"]);
   RP.veille = ["maire", "adjoint", "secretariat"];
@@ -149,5 +185,24 @@
       return render();
     }
     appeler("cdp_formalite_enregistrer", { p_etape: cle, p_fait_le: d.value, p_reference: r ? r.value : null });
+  });
+
+  document.addEventListener("click", e => {
+    const b = e.target && e.target.closest && e.target.closest("[data-m=dlon],[data-m=dloff]");
+    if (!b || !admin()) return;
+    if (b.dataset.m === "dloff") return dlAppeler("delivrance_en_ligne_activer", { p_actif: false, p_reference: null });
+    const r = document.getElementById("dl_ref"),
+      ref = r ? String(r.value || "").trim() : "";
+    if (ref.length < 5) {
+      dl.err = "Indiquez la référence de l’accord de l’État (5 caractères minimum).";
+      return render();
+    }
+    if (
+      !confirm(
+        "Les documents seront délivrés en ligne et téléchargeables par les citoyens. Confirmez-vous l’accord de l’État (" + ref + ") ?"
+      )
+    )
+      return;
+    dlAppeler("delivrance_en_ligne_activer", { p_actif: true, p_reference: ref });
   });
 })();

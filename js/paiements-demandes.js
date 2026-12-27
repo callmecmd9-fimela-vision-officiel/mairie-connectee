@@ -39,12 +39,23 @@ const DPC = ["traitee", "rejetee", "cloturee", "pret_a_retirer", "retire"],
     (f == "retard" && DPL(x)) ||
     (f == "rejetee" && x.statut == "rejetee") ||
     (f == "delivree" && !!x.document_url);
-/* Délivrance en ligne : autorisée seulement si l'interrupteur « delivrance_en_ligne » existe ET n'est pas suspendu (fermé par défaut). */
-const DPEL = () =>
-  typeof FFS != "undefined" &&
-  Object.prototype.hasOwnProperty.call(FFS.motif, "delivrance_en_ligne") &&
-  !FFS.off.includes("delivrance_en_ligne");
+/* Délivrance en ligne : fermée par défaut. Ouverte seulement si la commune l'a activée (admin de la mairie) ; l'état est lu côté serveur. */
+const DPEL = () => S.dpel === true;
+const dpelLoad = () => {
+  if (S.dpel !== undefined) return;
+  S.dpel = null;
+  Promise.resolve(sb.rpc("delivrance_en_ligne_etat")).then(
+    r => {
+      S.dpel = !r.error && r.data === true;
+      render();
+    },
+    () => {
+      S.dpel = false;
+    }
+  );
+};
 const dempay = () => {
+  dpelLoad();
   const f = S.dpf || "all",
     L = D().dem_pay.filter(x => (+x.montant || 0) > 0 || x.statut_paiement != "gratuit" || DPL(x)),
     V = L.filter(x => DPM(x, f)),
