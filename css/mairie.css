@@ -250,3 +250,10 @@ body .ct.mc-dash .kp.mc-act{grid-template-columns:repeat(auto-fill,minmax(220px,
 .av.avn{width:72px;height:72px;flex:none;overflow:hidden;text-transform:none}
 .avn svg{width:100%;height:100%}
 .avn text{fill:#fff;font-size:17px;font-weight:800}
+.kp.mc-top .kc{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);align-content:center;align-items:center;column-gap:14px;cursor:pointer}
+.kp.mc-top .kc .ki{grid-column:1;grid-row:1/span 3;margin:0}
+.kp.mc-top .kc>:not(.ki){grid-column:2}
+.kp.mc-top .kc .tg::after{content:"";position:absolute;inset:0}
+.kp.mc-top .kc:hover{box-shadow:0 6px 18px rgba(11,79,42,.18)}
+.urg .dt{display:block;font-size:12px;font-weight:600;opacity:.7}
+.mc-total{margin:0 0 6px;font-size:14px}.mc-total b{font-size:22px}
