@@ -199,11 +199,24 @@ const urgences = () => {
     .filter(e => !e.fait && e.reste >= 0 && e.reste <= 30)
     .sort((a, b) => a.reste - b.reste);
   return L.length
-    ? `<section class="urg" aria-label="Échéances légales"><h2>Échéances légales</h2>${L.map(e => `<div${e.reste <= 7 ? ' class="proche"' : ""}><b>${e.reste}<small> j</small></b><span>${esc(e.titre)}</span>${gb("finances", "echeances", "Ouvrir")}</div>`).join("")}</section>`
+    ? `<section class="urg" aria-label="Échéances légales"><h2>Échéances légales</h2>${L.map(e => `<div${e.reste <= 7 ? ' class="proche"' : ""}><b>${e.reste}<small> j</small></b><span>${esc(e.titre)}<small class="dt">${e.reste ? "avant le " : "aujourd’hui, "}${esc(new Date(e.date + "T00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }))}</small></span>${gb("finances", "echeances", "Ouvrir")}</div>`).join("")}</section>`
     : "";
 };
 /* Donnée absente : le maire va droit au formulaire (Administration > Paramètres). */
 const ajouter = v => (!v && S.pr === "maire" ? gb("administration", "params", "Ajouter") : "");
+/* Argent réellement encaissé (paiements au statut « payé »), mois en cours et mois précédent. */
+const encaisse = L => {
+  const cle = d => d.getFullYear() * 12 + d.getMonth(),
+    now = cle(new Date()),
+    r = { mois: 0, avant: 0, n: 0 };
+  L.forEach(x => {
+    if (x.statut != "paye") return;
+    const k = cle(new Date(x.date_paiement || x.created_at));
+    if (k == now) ((r.mois += +x.montant || 0), r.n++);
+    else if (k == now - 1) r.avant += +x.montant || 0;
+  });
+  return r;
+};
 /* Demandes reçues sur 30 jours (par tranches de 3 jours) et répartition par type. */
 const demandes30 = req => {
   const JOUR = 864e5,
@@ -225,8 +238,8 @@ const demandes30 = req => {
     top = tri.slice(0, 2),
     reste = L.length - top.reduce((s, x) => s + x[1], 0);
   if (reste) top.push(["Autres types", reste]);
-  return `<svg class="mc-courbe" viewBox="0 0 490 150" width="100%" role="img" aria-label="${L.length} demandes reçues sur 30 jours"><path class="aire" d="${d}L478,140L10,140Z"/><path class="trait" d="${d}"/><circle cx="${fin[0]}" cy="${fin[1].toFixed(1)}" r="6"/></svg><div class="mc-axe"><span>Il y a 30 jours</span><span>Aujourd’hui</span></div><div class="mc-puces">${top
-    .map(x => `<span>${esc(x[0])} : ${Math.round((x[1] / L.length) * 100)} %</span>`)
+  return `<p class="mc-total"><b>${L.length}</b> demande(s) reçue(s) · pic : ${mx} en 3 jours</p><svg class="mc-courbe" viewBox="0 0 490 150" width="100%" role="img" aria-label="${L.length} demandes reçues sur 30 jours"><path class="aire" d="${d}L478,140L10,140Z"/><path class="trait" d="${d}"/><circle cx="${fin[0]}" cy="${fin[1].toFixed(1)}" r="6"/></svg><div class="mc-axe"><span>Il y a 30 jours</span><span>Aujourd’hui</span></div><div class="mc-puces">${top
+    .map(x => `<span>${esc(x[0])} : ${x[1]} (${Math.round((x[1] / L.length) * 100)} %)</span>`)
     .join("")}</div>`;
 };
 const CLOSES = ["traitee", "redirigee", "rejetee", "cloturee"];
@@ -272,11 +285,22 @@ const mairieDash = () => {
     rq = RS.map((l, i) => [l, d.req.filter(r => r.st == l).length]).filter(x => x[1]),
     cours = d.req.filter(r => !CLOSES.includes(r.sk)).length,
     semaine = d.req.filter(r => Date.now() - Date.parse(r.c) < 7 * 864e5).length,
-    mois = d.fin.filter(r => +r.mois === new Date().getMonth() + 1).reduce((a, r) => a + +r.recettes, 0),
+    enc = encaisse(d.paiements_taxes || []),
+    vieux = d.req.filter(r => !CLOSES.includes(r.sk) && Date.now() - Date.parse(r.c) > 7 * 864e5).length,
     jour = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   const barre = `<div class="mc-barre"><button type="button" class="mc-rech" data-mc="rech">${ic("search", 20)}<span>Rechercher un dossier, un citoyen</span></button><button type="button" class="mc-cloche" data-mc="cloche" aria-label="Notifications">${ic("bell", 22)}${badgeN() ? `<b>${badgeN()}</b>` : ""}</button>${gb("maire", "valid", "Ouvrir les dossiers à signer", ' data-mc="cta"')}</div>`;
   return `<div class="hero" ${bg}>${tb("").replace('<div class="tr">', barre + '<div class="tr">')}<div class="gr">${ph}<div><p class="mc-date">${esc(jour)}</p><h1>Bonjour, ${esc(S.nom || "Monsieur le Maire")}</h1><p class="mc-sous">${S.nom ? "Monsieur le Maire · " : ""}Commune de ${esc(S.co)} : ${t.length ? (t.length > 1 ? t.length + " dossiers attendent" : "1 dossier attend") + " votre décision" : "aucune décision en attente"}</p></div></div></div><div class="ct mc-dash">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
-${urgences()}<div class="kp mc-top">${kp("k1", "mail", "Demandes en cours", cours, (semaine ? "+" + semaine + " cette semaine · " : "") + gb("citoyens", "citoyens", "Voir"))}${kp(t.length ? "k4" : "k4 calme", "alert", "Décisions à prendre", t.length, t.length ? gb("maire", "valid", "Voir") : "")}${kp("k3", "coins", "Recettes du mois", mois ? fm(mois) + " FCFA" : "Non renseigné", ajouter(mois))}</div>
+${urgences()}<div class="kp mc-top">${kp("k1", "mail", "Demandes en cours", cours, (semaine ? "+" + semaine + " cette semaine · " : "") + (vieux ? vieux + " depuis plus de 7 jours<br>" : "") + gb("citoyens", "citoyens", "Voir"))}${kp(t.length ? "k4" : "k4 calme", "alert", "Décisions à prendre", t.length, t.length ? gb("maire", "valid", "Voir") : "")}${kp(
+    "k3",
+    "coins",
+    "Encaissé ce mois",
+    fm(enc.mois) + " FCFA",
+    (enc.n ? enc.n + " paiement(s) · " : "Aucun paiement · ") +
+      "mois dernier : " +
+      fm(enc.avant) +
+      " FCFA " +
+      gb("finances", "taxes", "Voir")
+  )}</div>
 <div class="mc-duo">${pn(
     "À traiter aujourd’hui",
     "alert",
@@ -287,7 +311,7 @@ ${urgences()}<div class="kp mc-top">${kp("k1", "mail", "Demandes en cours", cour
     t.length > 6 ? gb("maire", "valid", "Tout voir (" + t.length + ")") : ""
   )}${pn("Demandes sur 30 jours", "trend", demandes30(d.req))}</div>
 <h2 data-sty="font:800 17px 'Nunito Sans',system-ui,sans-serif;margin:6px 0 10px">Situation de la commune</h2>
-<div class="kp">${I.population ? kp("k1", "users", "Population", NP(I.population), I.croissance ? `${I.croissance > 0 ? "▲ +" : "▼ "}${I.croissance}%` : "") : ""}${I.villages ? kp("k2", "home", "Villages et localités", NP(I.villages)) : ""}${s.ag ? kp("k4", "users", "Agents municipaux", NP(s.ag)) : ""}${s.B ? kp("k3", "coins", "Budget annuel", fm(s.B) + " FCFA") : ""}${kp("k1", "trend", "Recettes " + Y, fm(s.rec))}${kp("k3", "coins", "Dépenses " + Y, fm(s.dep))}${kp("k5", "chart", "Exécution budgétaire", s.B ? s.ex + "%" : "—")}</div>${manque(I, s)}
+<div class="kp">${I.population ? kp("k1", "users", "Population", NP(I.population), I.croissance ? `${I.croissance > 0 ? "▲ +" : "▼ "}${I.croissance}%` : "") : ""}${I.villages ? kp("k2", "home", "Villages et localités", NP(I.villages)) : ""}${s.ag ? kp("k4", "users", "Agents municipaux", NP(s.ag)) : ""}${s.B ? kp("k3", "coins", "Budget annuel", fm(s.B) + " FCFA") : ""}${kp("k1", "trend", "Recettes saisies " + Y, fm(s.rec))}${kp("k3", "coins", "Dépenses " + Y, fm(s.dep))}${kp("k5", "chart", "Exécution budgétaire", s.B ? s.ex + "%" : "—")}</div>${manque(I, s)}
 <h2 data-sty="font:800 17px 'Nunito Sans',system-ui,sans-serif;margin:6px 0 10px">Activité</h2>
 ${activite(s)}
 <div class="g3">${d.fin.length ? pn("Évolution des finances", "trend", lineC(d.fin)) : ""}${d.proj.length ? pn("Avancement des projets", "pie", progP(sc)) : ""}${pn("Demandes citoyennes par statut", "mail", d.req.length ? bars(rq) : emp("Aucune demande."))}</div>
