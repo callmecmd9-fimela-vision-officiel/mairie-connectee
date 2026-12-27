@@ -352,3 +352,6 @@ body:has(.hd):not(:has(.tp)){padding-top:0}
 #sv-t{margin-top:6px}
 /* Pied de page : le lien « Ce n'est pas votre commune ? » était vert sur vert, donc invisible */
 .ft .lk{color:#fff!important;font:600 14px/1.4 'Nunito Sans',system-ui,sans-serif;font-style:normal;margin-top:6px}
+/* « Signaler » : dans la page et le menu sur téléphone, plus de bouton flottant par-dessus le contenu */
+.sig-in{display:none}
+@media(max-width:999px){.sig-fab{display:none}.sig-in{display:block;width:calc(100% - 32px);min-height:48px;margin:10px auto 0;border:2px solid #C8102E;border-radius:14px;background:#fff;color:#A50E25;font:800 15px 'Nunito Sans',system-ui,sans-serif;cursor:pointer}.mnv .sig-in{width:100%;margin:4px 0}}

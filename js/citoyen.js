@@ -1059,7 +1059,7 @@ const NAVL = [
 ];
 const navb = c => NAVL.map(n => `<button class="${c}" data-a="goto" data-t="${n[0]}">${n[1]}</button>`).join("") + `<button class="${c}" data-a="mtx">Mes Taxes</button>`;
 const head = () =>
-  `<header class="tp" id="top"><a class="sk" href="#mc">${tr("u_aller_au_contenu")}</a><div class="in hdr">${logo()}<div class="hn"><b class="tn"><small>${tr("x_commune_de")}</small> ${esc(cnm())}</b><i class="ts">${esc(S.info.slogan || tr("v_votre_mairie_a_votre"))}</i></div><nav class="nv" aria-label="${tr("u_menu_principal")}">${navb("nl")}</nav>${langSel()}<button class="bt tm" data-a="esp">${btl()}</button><button class="mb" data-a="mnu" aria-label="${tr("u_menu")}" aria-expanded="${S.menu ? "true" : "false"}" aria-controls="mnav">${ic(S.menu ? "x" : "menu", 26)}</button></div>${S.menu ? `<nav id="mnav" class="mnv" aria-label="${tr("u_menu_principal")}">${navb("ml")}<div class="mnx">${langSel()}<button class="bt mtm" data-a="esp">${btl()}</button></div></nav>` : ""}</header>`;
+  `<header class="tp" id="top"><a class="sk" href="#mc">${tr("u_aller_au_contenu")}</a><div class="in hdr">${logo()}<div class="hn"><b class="tn"><small>${tr("x_commune_de")}</small> ${esc(cnm())}</b><i class="ts">${esc(S.info.slogan || tr("v_votre_mairie_a_votre"))}</i></div><nav class="nv" aria-label="${tr("u_menu_principal")}">${navb("nl")}</nav>${langSel()}<button class="bt tm" data-a="esp">${btl()}</button><button class="mb" data-a="mnu" aria-label="${tr("u_menu")}" aria-expanded="${S.menu ? "true" : "false"}" aria-controls="mnav">${ic(S.menu ? "x" : "menu", 26)}</button></div>${S.menu ? `<nav id="mnav" class="mnv" aria-label="${tr("u_menu_principal")}">${navb("ml")}<button type="button" class="ml sig-ml" data-sig>Signaler un problème</button><div class="mnx">${langSel()}<button class="bt mtm" data-a="esp">${btl()}</button></div></nav>` : ""}</header>`;
 const bnP = () => {
   const u = bnUrl();
   return u
@@ -1969,7 +1969,7 @@ const home = () => {
     fi = m.filter(x => ["traitee", "redirigee", "cloturee", "rejetee"].includes(x.statut)).length,
     I = S.info,
     P = S.pt || {};
-  return `${head()}${hero()}${instCard()}<div class="in c3"><button class="a3 g" data-a="goto" data-t="services"><span class="ai">${ic("docp", 34)}</span><span class="at"><b>${tr("h_req")}</b><small>${tr("h_req_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button><button class="a3 y" data-a="goto" data-t="suivi"><span class="ai">${ic("search", 34)}</span><span class="at"><b>${tr("h_trk")}</b><small>${tr("h_trk_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button><button class="a3 g" data-a="rdv"><span class="ai">${ic("cal", 34)}</span><span class="at"><b>${tr("h_rdv")}</b><small>${tr("h_rdv_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button></div>
+  return `${head()}${hero()}${instCard()}<div class="in c3"><button class="a3 g" data-a="goto" data-t="services"><span class="ai">${ic("docp", 34)}</span><span class="at"><b>${tr("h_req")}</b><small>${tr("h_req_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button><button class="a3 y" data-a="goto" data-t="suivi"><span class="ai">${ic("search", 34)}</span><span class="at"><b>${tr("h_trk")}</b><small>${tr("h_trk_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button><button class="a3 g" data-a="rdv"><span class="ai">${ic("cal", 34)}</span><span class="at"><b>${tr("h_rdv")}</b><small>${tr("h_rdv_s")}</small></span><span class="ar">${ic("arr", 20)}</span></button></div><div class="in"><button type="button" class="sig-in" data-sig>Signaler un problème</button></div>
 <main id="mc" class="mn hm">${msgs()}<section id="services" class="sw"><div><h2 class="sh">${tr("h_svc")}</h2><div class="tl" id="tl">${tiles()}</div></div>${acct()}</section>
 <div class="sv" id="suivi" data-f="tk"><div><b class="c-fs22">${tr("h_trk")}</b><br><span class="sm">${tr("h_trk_p")}</span></div><input id="tk" placeholder="${esc(tr("h_trk_ph"))}" aria-label="${tr("u_numero_de_suivi")}" autocapitalize="characters" value="${esc(S.tr)}"><button class="bg" data-a="track">${tr("h_go")}</button></div>
 <div class="g2c"><div class="cd" id="mes"><h2>${tr("h_mine")}</h2>${m.length ? `<div class="rw c-cdf"><span>${tr("h_dep")}</span><span class="nb b1">${m.length}</span></div><div class="rw c-cdf"><span>${tr("h_cur")}</span><span class="nb b2">${en}</span></div><div class="rw c-cdf"><span>${tr("h_done")}</span><span class="nb b3">${fi}</span></div>${m.map(x => `<button class="rw" data-a="open" data-n="${esc(x.numero)}"><span><b>${esc(x.type)}</b><br><span class="mu sm">${esc(x.num_suivi || x.numero)}</span></span>${bd(x.statut)}</button>`).join("")}` : `<p class="mu">${S.user ? tr("x_aucune_demande") : tr("x_connectez_demandes")}</p>`}</div>
@@ -3062,7 +3062,7 @@ async function sigSend() {
 }
 document.addEventListener("click", e => {
   const id = e.target && e.target.id;
-  if (id == "sig-open") sigOpen();
+  if (id == "sig-open" || (e.target.closest && e.target.closest("[data-sig]"))) sigOpen();
   else if (id == "sig-x" || id == "sig") sigClose();
   else if (id == "sig-send") sigSend();
 });
