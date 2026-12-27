@@ -349,6 +349,14 @@
       if (acc) theme(acc, acc.firstChild);
     } else {
       theme(s, s.querySelector("hr"));
+      var rb = el("button", "nvb mcx-rb");
+      rb.type = "button";
+      rb.textContent = "Signaler un problème";
+      rb.addEventListener("click", function () {
+        var f = document.getElementById("rb-btn");
+        if (f) f.click();
+      });
+      s.insertBefore(rb, s.querySelector("hr"));
     }
   }
 

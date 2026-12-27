@@ -184,6 +184,8 @@ body.mcx-dock-on .mcx-dock{display:grid;grid-template-columns:repeat(5,1fr);posi
 body.mcx-dock-on .mn{padding-bottom:108px}
 body.mcx-dock-on .mc-theme-btn{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 body.mcx-dock-on #rb-btn{bottom:calc(98px + env(safe-area-inset-bottom,0px))!important}
+body.mcx-dock-on .sb .mcx-rb{display:flex}
+body.mcx-dock-on.mcx-th-on .mc-theme-btn,body.mcx-dock-on #rb-btn{display:none}
 html[data-theme="dark"] body.mcx-dock-on .mcx-dock{background:rgba(20,28,23,.86);border-color:rgba(255,255,255,.1)}
 html[data-theme="dark"] .mcx-dk{color:#A9BBAF}
 html[data-theme="dark"] .mcx-dk[aria-current=page]{color:#F2C566}
@@ -212,3 +214,4 @@ body:not(.sa) .lg .lb{background-image:linear-gradient(90deg,#00853f 0 33.3%,#fd
 /* Barre du bas sur téléphone : libellés sur deux lignes plutôt que coupés. */
 .mcx-dk span{white-space:normal;line-height:1.15;text-align:center;font-size:10.5px}
 .mcx-dk{padding-left:0;padding-right:0}.mcx-dk span{hyphens:auto;overflow-wrap:anywhere;font-size:10px}
+.sb .mcx-rb{display:none}
