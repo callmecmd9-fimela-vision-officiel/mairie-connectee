@@ -193,7 +193,9 @@ document.addEventListener("click", async e => {
       S.dtxt = null;
     } else if (a == "dact") {
       const r = d.req.find(x => x.id == S.dd);
-      if (r && t.dataset.dc) {
+      if (r && CLOS.includes(r.sk)) {
+        S.err = "Ce dossier est clos : il ne peut plus être modifié.";
+      } else if (r && t.dataset.dc) {
         S.dconf = null;
       } else if (r && t.dataset.s == "pret_a_retirer" && !t.dataset.cf) {
         /* Étape 1 : message prérempli, à confirmer (modifiable) avant l'envoi au citoyen */

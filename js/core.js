@@ -1436,7 +1436,12 @@ async function openD() {
     ? ((await sb.storage.from("pieces").createSignedUrls(r.pc, 3600)).data || []).map(x => x.signedUrl).filter(Boolean)
     : [];
 }
+/* Dossier clos : lecture seule, seul le rappel au citoyen reste possible. */
+const CLOS = ["cloturee", "rejetee", "retire"];
+const dclos = r =>
+  `<div class="pn" data-sty="border:2px solid var(--g)"><header class="ph"><h2>${esc(r.t)} \u00b7 ${esc(r.n)}</h2><button class="tg" data-a="cld">Fermer</button></header><div class="pb"><p><b>${esc(r.w)}</b>${r.ct ? ` \u00b7 ${esc(r.ct)}` : ""}<br>${r.o ? `<i>${esc(r.o)}</i><br>` : ""}${esc(r.m)}</p>${S.dp.length ? `<p><b>Pièces jointes :</b> ${S.dp.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Pièce ${i + 1}</a>`).join(" \u00b7 ")}</p>` : ""}<p><b>Dossier clos (${esc(RS[RC.indexOf(r.sk)] || r.sk)})</b> : consultation seule.</p><p><b>Service :</b> ${esc(svn(r.sv))}</p>${r.rp ? `<p><b>Réponse envoyée :</b> ${esc(r.rp)}</p>` : ""}${r.mr ? `<p><b>Motif du rejet :</b> ${esc(r.mr)}</p>` : ""}${S.sa ? "" : `<p><button class="bo" data-m="ntwa" data-rappel="1" data-id="${esc(r.id)}">Envoyer un rappel au citoyen</button></p>`}<h3 data-sty="font-size:15px">Historique</h3>${S.dh.map(h => `<div class="mut" data-sty="font-size:13px">${fdt(h.created_at)} : ${esc(RS[RC.indexOf(h.statut)] || h.statut)}${h.service ? " \u2014 " + esc(svn(h.service)) : ""}</div>`).join("") || emp("Aucun historique.")}</div></div>`;
 const dpanel = r => {
+  if (CLOS.includes(r.sk)) return dclos(r);
   const o = ["maire", "adjoint", "cabinet", "secretariat"].includes(S.pr) || S.sa,
     v = ["maire", "adjoint"].includes(S.pr) || S.sa;
   return `<div class="pn" data-sty="border:2px solid var(--g)"><header class="ph"><h2>${esc(r.t)} \u00b7 ${esc(r.n)}</h2><button class="tg" data-a="cld">Fermer</button></header><div class="pb"><p><b>${esc(r.w)}</b>${r.ct ? ` \u00b7 ${esc(r.ct)}` : ""}<br>${r.o ? `<i>${esc(r.o)}</i><br>` : ""}${esc(r.m)}</p>${S.dp.length ? `<p><b>Pi\u00e8ces jointes :</b> ${S.dp.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Pi\u00e8ce ${i + 1}</a>`).join(" \u00b7 ")}</p>` : ""}
