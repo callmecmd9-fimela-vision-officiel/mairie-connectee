@@ -35,6 +35,8 @@ for (const item of manifest.migrations) {
 }
 
 const pendingFiles = [
+  // Dossiers clos en lecture seule : appliquée en production le 2026-12-27.
+  '20261227002836_dossiers_clos_lecture_seule.sql',
   // Actes délivrés et organigramme fermés aux citoyens : appliquée en production le 2026-12-26.
   '20261226061505_actes_delivres_organigramme_personnel_seul.sql',
   '20261218090000_kb_articles.sql',
