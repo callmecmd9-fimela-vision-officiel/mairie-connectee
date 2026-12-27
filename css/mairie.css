@@ -246,3 +246,4 @@ html:not([data-theme="dark"]) body:not(.sa) #app .hero:has(.mc-barre) .gr h1 { c
 html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre):not([style*="url"])::after{background:linear-gradient(120deg,#082a1d,#0e4a31)}
 /* Activité : des cartes de taille régulière, même quand il n'y en a qu'une. */
 body .ct.mc-dash .kp.mc-act{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.nvg{margin:14px 14px 4px;color:#F2C94C;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
