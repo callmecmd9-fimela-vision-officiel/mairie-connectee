@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="/manifest-signaler.webmanifest"><meta name="theme-color" content="#073A1E"><link rel="apple-touch-icon" href="/icon-citoyen-192.png">
 <title>Signaler une naissance ou un décès</title><link rel="stylesheet" href="/css/signaler.css?v=4d61495b66"></head>
 <body><main><h1>Naissance ou décès</h1>
 <p>Réservé aux chefs de village et délégués de quartier. Ce signalement <b>ne remplace pas la déclaration</b> à l’état civil : la famille doit déclarer dans le délai d’un mois.</p>
@@ -14,5 +15,6 @@
 <label>Parent ou proche à contacter<input id="contact_nom" maxlength="160" required></label>
 <label>Son téléphone<input id="contact_tel" type="tel" maxlength="20"></label>
 <button>Envoyer au centre d’état civil</button><p id="msg" role="status"></p><p id="att" role="status"></p></form>
-<p><small>Données transmises à la seule mairie pour l’état civil (loi n° 2008-12).</small></p></main>
-<script src="/js/supabase.js?v=8596965fe9"></script><script src="/js/signaler.js?v=f2667b4917"></script></body></html>
+<p><small>Données transmises à la seule mairie pour l’état civil (loi n° 2008-12).</small></p>
+<p><button type="button" id="installer">Installer l’application</button></p><p><button type="button" id="partager">Partager le lien</button></p><p id="app-msg" role="status"></p></main>
+<script src="/js/supabase.js?v=8596965fe9"></script><script src="/js/signaler.js?v=f2667b4917"></script><script src="/js/pwa-init.js?v=8cf671f8ef"></script><script src="/js/signaler-app.js?v=f0363605c0"></script></body></html>
