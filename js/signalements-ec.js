@@ -21,7 +21,17 @@
       return new Date() > d && (x.statut == "signale" || x.statut == "contacte");
     };
   let code = "",
+    fait = "",
     busy = false;
+  /* « Déclaré » et « Classé » closent le signalement : consultation et rappel seulement. */
+  const clos = x => x.statut == "declare" || x.statut == "classe",
+    rappel = x => {
+      let n = String(x.contact_tel || "").replace(/\D/g, "");
+      if (n.length == 9) n = "221" + n;
+      return n
+        ? ` <a class="bo" target="_blank" rel="noopener noreferrer" href="https://wa.me/${n}?text=${encodeURIComponent(`Bonjour, rappel de la mairie de ${S.co || ""} au sujet du signalement de ${x.type == "deces" ? "décès" : "naissance"} du ${new Date(x.date_fait + "T00:00").toLocaleDateString("fr-FR")}.`)}">Envoyer un rappel</a>`
+        : "";
+    };
   E0.signalements_ec = [];
   E0.relais_ec = [];
   LG.signalements_ec = [() => LQ("signalements_ec").order("created_at", { ascending: false }), r => (S.db.signalements_ec = r || [])];
@@ -33,19 +43,22 @@
     pn(
       "Naissances et décès signalés",
       "file",
-      D()
-        .signalements_ec.map(x => {
-          const r = D().relais_ec.find(y => y.id == x.relais_id) || {};
-          return rw(
-            `<b>${x.type == "deces" ? "Décès" : "Naissance"} · ${esc(x.personne || "nom non précisé")}</b><div class="mut">${esc(new Date(x.date_fait + "T00:00").toLocaleDateString("fr-FR"))} · ${esc(x.lieu)} · contact : ${esc(x.contact_nom)} ${esc(x.contact_tel || "")}<br>Signalé par ${esc(r.nom || "—")}${tard(x) ? " · <b>⚠ délai d’un mois dépassé</b>" : ""}</div>`,
-            peut(SUIVI)
-              ? `<select id="se_${esc(x.id)}" aria-label="Statut">${Object.entries(ST)
-                  .map(([k, l]) => `<option value="${k}"${k == x.statut ? " selected" : ""}>${l}</option>`)
-                  .join("")}</select> <button class="bo" data-m="sestat" data-id="${esc(x.id)}">Valider</button>`
-              : esc(ST[x.statut])
-          );
-        })
-        .join("") || emp("Aucun signalement.")
+      (fait ? `<div class="al ok" role="status">${esc(fait)}</div>` : "") +
+        D()
+          .signalements_ec.map(x => {
+            const r = D().relais_ec.find(y => y.id == x.relais_id) || {};
+            return rw(
+              `<b>${x.type == "deces" ? "Décès" : "Naissance"} · ${esc(x.personne || "nom non précisé")}</b><div class="mut">${esc(new Date(x.date_fait + "T00:00").toLocaleDateString("fr-FR"))} · ${esc(x.lieu)} · contact : ${esc(x.contact_nom)} ${esc(x.contact_tel || "")}<br>Signalé par ${esc(r.nom || "—")}${tard(x) ? " · <b>⚠ délai d’un mois dépassé</b>" : ""}</div>`,
+              clos(x)
+                ? `<b>✓ ${esc(ST[x.statut])}</b>${x.statut_maj_le ? ` <span class="mut">le ${esc(new Date(x.statut_maj_le).toLocaleDateString("fr-FR"))}</span>` : ""}${peut(SUIVI) ? rappel(x) : ""}`
+                : peut(SUIVI)
+                  ? `<select id="se_${esc(x.id)}" aria-label="Statut">${Object.entries(ST)
+                      .map(([k, l]) => `<option value="${k}"${k == x.statut ? " selected" : ""}>${l}</option>`)
+                      .join("")}</select> <button class="bo" data-m="sestat" data-id="${esc(x.id)}">Valider</button>`
+                  : esc(ST[x.statut])
+            );
+          })
+          .join("") || emp("Aucun signalement.")
     ) +
     pn(
       "Relais communautaires",
@@ -83,6 +96,7 @@
     busy = true;
     S.err = "";
     code = "";
+    fait = "";
     const g = id => (($("#" + id) || {}).value || "").trim();
     try {
       let r;
@@ -109,6 +123,7 @@
           r.error.code == "23505" ? "Ce téléphone est déjà enregistré." : "Opération refusée : vérifiez les champs et vos droits."
         );
       await load(["signalements_ec", "relais_ec"]);
+      if (m == "sestat") fait = "Statut enregistré.";
     } catch (x) {
       S.err = x.message;
     }
