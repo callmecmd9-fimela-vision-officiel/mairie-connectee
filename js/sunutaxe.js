@@ -696,7 +696,7 @@
     if (v) return verifier(v);
     sb.auth.getSession().then(function (s) {
       var u = s.data && s.data.session && s.data.session.user;
-      if (!u) return msg("ko", "Connectez-vous d’abord à l’espace mairie (mairie.html), puis revenez ici.");
+      if (!u) return msg("ko", "Connectez-vous d’abord à l’espace mairie, puis revenez ici.");
       Promise.all([
         sb.rpc("module_actif", { p_code: "sunutaxe" }),
         sb.from("profiles").select("role,commune_id").eq("id", u.id).maybeSingle()

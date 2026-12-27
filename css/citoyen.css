@@ -350,3 +350,5 @@ body:has(.hd):not(:has(.tp)){padding-top:0}
 .hd .sl{font-style:normal}
 #sv-f .bt{width:100%;margin-top:6px}
 #sv-t{margin-top:6px}
+/* Pied de page : le lien « Ce n'est pas votre commune ? » était vert sur vert, donc invisible */
+.ft .lk{color:#fff!important;font:600 14px/1.4 'Nunito Sans',system-ui,sans-serif;font-style:normal;margin-top:6px}
