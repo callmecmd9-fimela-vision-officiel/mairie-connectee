@@ -1376,7 +1376,7 @@ const dash = () => {
       can("cabinet") && S.pr != "maire" ? [{ v: "cabinet", n: "Cabinet du Maire", i: "user", c: "k6", d: "Agenda et courrier" }] : []
     ).concat(espV());
   if (RPRI[S.pr]) cards.sort((a, b) => (b.v == RPRI[S.pr]) - (a.v == RPRI[S.pr]));
-  return `<div class="hero" ${bg}>${url("bandeau") ? "" : palms}${tb("")}<div class="gr">${ph}<div><h1>Bonjour, ${esc(who)}</h1><i>${esc(!S.sa && RSUB[S.pr] ? RSUB[S.pr] : "Voici la situation g\u00e9n\u00e9rale de votre commune")}</i></div></div></div><div class="ct">${S.err ? `<div class="${alCls(S.err)} tst" role="alert">${esc(S.err)}</div>` : ""}
+  return `<div class="hero" ${bg}>${url("bandeau") ? "" : palms}${tb("")}<div class="gr">${ph}<div><h1>Bonjour, ${esc(S.nom || who)}</h1><i>${esc((S.nom ? who + " · " : "") + (!S.sa && RSUB[S.pr] ? RSUB[S.pr] : "Voici la situation g\u00e9n\u00e9rale de votre commune"))}</i></div></div></div><div class="ct">${S.err ? `<div class="${alCls(S.err)} tst" role="alert">${esc(S.err)}</div>` : ""}
 ${
   al.length
     ? `<div class="as" role="region" aria-label="Alertes importantes">${al
