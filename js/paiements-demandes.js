@@ -112,11 +112,16 @@ const TFS = () => {
 };
 SP.finances.subs.push(["tarifs", "Tarifs"], ["dempay", "Demandes payantes"]);
 RP.tarifs = ["maire", "finances", "secretariat"];
-RP.dempay = ["maire", "adjoint", "cabinet", "secretariat", "finances", "agent", "etat_civil", "technique"];
+RP.dempay = ["maire", "adjoint", "cabinet", "secretariat", "finances", "agent", "technique"];
 SPL.tarifs = "Tarifs";
 SPL.dempay = "Demandes";
 SUB.tarifs = TFS;
 SUB.dempay = dempay;
+/* L’état civil délivre les actes payants sans accéder au menu Finances : même écran, sous « Citoyens ». */
+RP.dempayec = ["etat_civil"];
+if (SP.citoyens) SP.citoyens.subs.push(["dempayec", "Demandes payantes"]);
+SPL.dempayec = "Demandes";
+SUB.dempayec = dempay;
 const dpDone = async (m, keys) => {
   await load(keys);
   S.err = m;

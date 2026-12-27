@@ -521,7 +521,7 @@ SP.administration.subs.push(["patbiens", "Biens communaux"]);
 SP.administration.subs.push(["marchecom", "March\u00e9s et droits de place"]);
 const espAll = () =>
   Object.entries(SP)
-    .filter(([k, x]) => (S.mod || {})[k] !== false && x.subs.some(y => can(y[0])))
+    .filter(([k, x]) => !(k === "finances" && S.pr === "etat_civil") && (S.mod || {})[k] !== false && x.subs.some(y => can(y[0])))
     .map(e => e[1]);
 const espV = () => espAll().filter(x => !x.h);
 const okv = v =>
