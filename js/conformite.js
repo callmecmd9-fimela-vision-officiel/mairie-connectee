@@ -47,7 +47,7 @@
       "Loi 2026-20 (sécurité numérique)",
       "En vigueur ; signalement sans délai des incidents graves, données publiques en principe au Sénégal.",
       "En vigueur",
-      "Avis juridique sur l’hébergement (voir docs/HEBERGEMENT.md)."
+      "Avis juridique sur l’hébergement (voir HEBERGEMENT.md)."
     ]
   ];
   const veille = () =>
