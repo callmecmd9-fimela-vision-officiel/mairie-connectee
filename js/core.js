@@ -630,12 +630,13 @@ async function profil() {
   Object.keys(SGN).forEach(k => delete SGN[k]);
   S.uid = u.id;
   S.email = u.email || "";
-  const p = (await sb.from("profiles").select("role,commune_id,actif").eq("id", u.id).maybeSingle()).data;
+  const p = (await sb.from("profiles").select("role,commune_id,actif,nom").eq("id", u.id).maybeSingle()).data;
   if (!p || p.actif === false || !AL.concat("super_admin", "admin_mairie").includes(p.role)) {
     S.err = "Ce compte n’a pas encore accès à l’espace mairie. Contactez l’administrateur.";
     await sb.auth.signOut();
     return false;
   }
+  S.nom = String(p.nom || "").trim();
   S.lexAdmin = false;
   S.lexEditor = false;
   S.lexOn = false;
@@ -1302,7 +1303,7 @@ const majBadge = () => {
 };
 const tb = t => {
   const nb = badgeN();
-  return `<div class="tb"><button class="mb" data-a="menu" aria-label="Menu">${ic("menu", 26)}</button>${t ? `<h1 class="tt">${t}</h1>` : "<span></span>"}<div class="tr"><div class="dc">${ic("cal", 22)}<div>${dt()}</div></div><button class="bl" ${S.pr == "maire" && !S.sa ? 'data-m="go" data-sp="maire" data-t="notif"' : `data-a="go" data-v="${isA() ? "a_notif" : isS() ? "s_notif" : "dash"}"`} aria-label="Notifications">${ic("bell", 24)}${nb ? `<b>${nb}</b>` : ""}</button><div class="av" title="${esc(S.email)}">${esc((S.email || "?")[0])}</div></div></div>`;
+  return `<div class="tb"><button class="mb" data-a="menu" aria-label="Menu">${ic("menu", 26)}</button>${t ? `<h1 class="tt">${t}</h1>` : "<span></span>"}<div class="tr"><div class="dc">${ic("cal", 22)}<div>${dt()}</div></div><button class="bl" ${S.pr == "maire" && !S.sa ? 'data-m="go" data-sp="maire" data-t="notif"' : `data-a="go" data-v="${isA() ? "a_notif" : isS() ? "s_notif" : "dash"}"`} aria-label="Notifications">${ic("bell", 24)}${nb ? `<b>${nb}</b>` : ""}</button><div class="who" title="${esc(S.email)}"><b>${esc(S.nom || S.email)}</b><span>${esc(RL[S.sa ? "super_admin" : S.pr] || "")}</span></div><div class="av" aria-hidden="true">${esc((S.nom || S.email || "?")[0])}</div></div></div>`;
 };
 const page = (t, b) =>
   S.inS ? b : `<div class="tbw">${tb(t)}</div><div class="ct">${S.err ? `<div class="${alCls(S.err)} tst" role="alert">${esc(S.err)}</div>` : ""}${b}</div>`;
