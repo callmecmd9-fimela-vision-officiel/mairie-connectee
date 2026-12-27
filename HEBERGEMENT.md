@@ -6,6 +6,40 @@ Audit documentaire du 2026-11-28. **Aucune modification de code** : ce fichier e
 
 La loi n° 2026-20 du 10 septembre 2026 (JO n° 7939 du 17 octobre 2026) pose que les données publiques sont en principe hébergées et traitées au Sénégal, sauf dérogation. La production est à Francfort. L’option B (section 6) ne doit donc plus être considérée comme suffisante sans dérogation écrite ou avis juridique. Détail : `docs/CONFORMITE_2026.md`.
 
+## Décision à prendre (ajout du 2026-12-27)
+
+Constat : la production est à Francfort. Selon les informations de presse relevées (loi n° 2026-20), les données publiques sont en principe hébergées au Sénégal, sauf dérogation. Le texte au Journal officiel n'a pas été lu : ⚠️ non vérifié, un juriste doit confirmer.
+
+**Revérification du 2026-12-27 (lecture seule, `storage.buckets`)** : le bucket `signalements-photos` est désormais **privé** (✅ vérifié). Cela remplace le « point d'attention » de la section 2. Seul `icones-pwa` reste public (icônes, aucune donnée personnelle). À contrôler dans l'application : l'affichage des photos de signalement pour les agents autorisés.
+
+### Étape 1 : avis juridique écrit (à obtenir avant toute migration)
+
+Questions à poser au juriste :
+
+1. Les données d'une commune (état civil, demandes, fiscalité locale) sont-elles des « données publiques » au sens de la loi 2026-20 ?
+2. Une dérogation existe-t-elle ? Qui l'accorde, sous quelles conditions, pour quelle durée ?
+3. La loi vise-t-elle une commune qui utilise un prestataire privé étranger, ou seulement l'administration centrale et les infrastructures critiques ?
+4. Les sauvegardes chiffrées conservées chez GitHub sont-elles concernées ?
+5. Un décret d'application ou un délai de mise en conformité est-il annoncé ?
+
+### Étape 2 : mesures utiles quel que soit l'avis (faibles risques)
+
+- Désigner un responsable de la sécurité et un suppléant (voir `docs/CONFORMITE_2026.md`).
+- Activer la protection contre les mots de passe compromis (tableau de bord Supabase, Authentication).
+- Faire un test réel de restauration d'une sauvegarde (section 3).
+- Contrôler les exécutions de `db-backup.yml` et le plan Supabase réel (section 7, points 1 et 2).
+- Filtrer les données personnelles avant tout appel à l'IA (section 4, flux 3).
+
+### Étape 3 : choisir selon l'avis
+
+| Avis reçu | Suite |
+|---|---|
+| Dérogation possible et obtenue par écrit | Option B (section 6) : clauses, registre, formalités CDP. |
+| Hébergement au Sénégal exigé | Option A en cible (≈ 60 à 90 j-p), option B en première étape. Chiffrer l'infrastructure d'État disponible avant de s'engager. |
+| Avis incertain ou texte d'application attendu | Option B maintenue, étape 2 faite, nouvelle revue à la publication du texte. |
+
+Ne pas commencer la migration avant l'étape 1 : elle est coûteuse, et le risque de casser la production est réel. Toute migration se prépare d'abord sur un projet de test, avec les jeux d'essai d'isolation entre communes.
+
 ## Légende et méthode
 
 | Marque | Sens |

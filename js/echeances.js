@@ -72,6 +72,7 @@
           c => "- " + c.exercice + " : " + (c.transmis_le ? "transmis" : c.ca_vote_le ? "voté, à transmettre" : "compte de gestion reçu")
         ),
         "",
+        ...(window.MCPlan ? [...window.MCPlan.lignes(D().proj, T), ""] : []),
         "VOLUMES (données visibles par ce compte)",
         "- Projets : " + n("proj"),
         "- Marchés : " + n("mar"),
