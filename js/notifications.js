@@ -284,11 +284,11 @@ document.addEventListener("click", async e => {
         tel = d ? notifTelephone(d) : "";
       if (!d) throw new Error("Demande introuvable.");
       if (!tel) throw new Error("Aucun numéro de téléphone associé à cette demande.");
-      const msg =
-        `Bonjour ${d.nom || ""}, votre demande ${d.type || d.objet || ""} (n° ${d.num_suivi || d.numero}) est prête à être retirée en mairie.\n— Mairie de ${S.co || ""}`.slice(
-          0,
-          1000
-        );
+      const msg = (
+        t.dataset.rappel
+          ? `Bonjour ${d.nom || ""}, rappel : votre demande ${d.type || d.objet || ""} (n° ${d.num_suivi || d.numero}) est close. Pour toute question, contactez la mairie avec ce numéro.\n— Mairie de ${S.co || ""}`
+          : `Bonjour ${d.nom || ""}, votre demande ${d.type || d.objet || ""} (n° ${d.num_suivi || d.numero}) est prête à être retirée en mairie.\n— Mairie de ${S.co || ""}`
+      ).slice(0, 1000);
       ntResultat(await envoyerNotification(tel, msg, { commune_id: S.cid, demande_id: d.id }), tel);
       await load(["notif_wa"]);
       render();
