@@ -247,7 +247,6 @@ html:not([data-theme="dark"]) body:not(.sa) .hero:has(.mc-barre):not([style*="ur
 /* Activité : des cartes de taille régulière, même quand il n'y en a qu'une. */
 body .ct.mc-dash .kp.mc-act{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .nvg{margin:14px 14px 4px;color:#F2C94C;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.who{display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.25;max-width:240px;overflow-wrap:anywhere}
-.who b{font-size:14px}
-.who span{font-size:12px;opacity:.75}
-@media(max-width:600px){.who{max-width:120px}.who b{font-size:12px}.who span{font-size:11px}}
+.av.avn{width:72px;height:72px;flex:none;overflow:hidden;text-transform:none}
+.avn svg{width:100%;height:100%}
+.avn text{fill:#fff;font-size:17px;font-weight:800}

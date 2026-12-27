@@ -1303,8 +1303,23 @@ const majBadge = () => {
 };
 const tb = t => {
   const nb = badgeN();
-  return `<div class="tb"><button class="mb" data-a="menu" aria-label="Menu">${ic("menu", 26)}</button>${t ? `<h1 class="tt">${t}</h1>` : "<span></span>"}<div class="tr"><div class="dc">${ic("cal", 22)}<div>${dt()}</div></div><button class="bl" ${S.pr == "maire" && !S.sa ? 'data-m="go" data-sp="maire" data-t="notif"' : `data-a="go" data-v="${isA() ? "a_notif" : isS() ? "s_notif" : "dash"}"`} aria-label="Notifications">${ic("bell", 24)}${nb ? `<b>${nb}</b>` : ""}</button><div class="who" title="${esc(S.email)}"><b>${esc(S.nom || S.email)}</b><span>${esc(RL[S.sa ? "super_admin" : S.pr] || "")}</span></div><div class="av" aria-hidden="true">${esc((S.nom || S.email || "?")[0])}</div></div></div>`;
+  return `<div class="tb"><button class="mb" data-a="menu" aria-label="Menu">${ic("menu", 26)}</button>${t ? `<h1 class="tt">${t}</h1>` : "<span></span>"}<div class="tr"><div class="dc">${ic("cal", 22)}<div>${dt()}</div></div><button class="bl" ${S.pr == "maire" && !S.sa ? 'data-m="go" data-sp="maire" data-t="notif"' : `data-a="go" data-v="${isA() ? "a_notif" : isS() ? "s_notif" : "dash"}"`} aria-label="Notifications">${ic("bell", 24)}${nb ? `<b>${nb}</b>` : ""}</button>${pastille()}</div></div>`;
 };
+/* Pastille du compte : prénom en arc et nom de famille en bas ; sans nom enregistré, première lettre de l’e-mail.
+   Prénoms multiples trop longs : le premier reste entier, les suivants sont abrégés. */
+function pastille() {
+  const titre = [S.nom || S.email, RL[S.sa ? "super_admin" : S.pr] || ""].filter(Boolean).join(" · "),
+    mots = String(S.nom || "")
+      .split(/\s+/)
+      .filter(Boolean);
+  if (!mots.length) return `<div class="av" title="${esc(titre)}">${esc((S.email || "?")[0])}</div>`;
+  const famille = mots.length > 1 ? mots.pop() : "";
+  let prenom = mots.join(" ");
+  if (prenom.length > 10) prenom = [mots[0], ...mots.slice(1).map(m => m[0] + ".")].join(" ");
+  /* encore trop long : le dessin est resserré pour tenir dans le rond, sans couper le texte */
+  const serre = (t, max) => (t.length * 10 > max ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : "");
+  return `<div class="av avn" title="${esc(titre)}"><svg viewBox="0 0 100 100" role="img" aria-label="${esc(titre)}"><path id="avn-arc" d="M14 52a36 36 0 0 1 72 0" fill="none"/><text${serre(prenom, 104)}><textPath href="#avn-arc" startOffset="50%" text-anchor="middle">${esc(prenom)}</textPath></text><text x="50" y="73" text-anchor="middle"${serre(famille, 76)}>${esc(famille)}</text></svg></div>`;
+}
 const page = (t, b) =>
   S.inS ? b : `<div class="tbw">${tb(t)}</div><div class="ct">${S.err ? `<div class="${alCls(S.err)} tst" role="alert">${esc(S.err)}</div>` : ""}${b}</div>`;
 const NAV = () => {
