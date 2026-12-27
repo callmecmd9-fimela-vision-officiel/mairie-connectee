@@ -259,12 +259,12 @@
   };
 
   SP.finances.subs.push(["fiscalite", "Fiscalité locale"]);
-  RP.fiscalite = ["maire", "adjoint", "finances", "secretariat"];
+  RP.fiscalite = ["maire", "adjoint", "finances"];
   SPL.fiscalite = "Fiscalité locale";
   SUB.fiscalite = vue;
   /* Le secrétariat a sa propre navigation (SNAV) et n'utilise pas les espaces SP. */
   if (typeof SNAV != "undefined" && !SNAV.some(n => n[0] == "s_fisc")) {
-    SNAV.push(["s_fisc", "Fiscalité locale", "coins"]);
+    /* le secrétariat n’a plus la fiscalité dans son menu : ce n’est pas son poste */
     V.s_fisc = () => page("Fiscalité locale", vue());
   }
 

@@ -16,7 +16,7 @@ function mk({rows=[],rpcRes={data:{succes:true},error:null},conf=true,pr='financ
   {id:'p3',type_taxe:'Droits de place',montant:2500,statut:'paye',source:'taxe',reference_paiement:'TAX-3',created_at:'2026-11-22T10:00:00Z'},
   {id:'p4',type_taxe:'Patente',montant:7000,statut:'en_attente',source:'en_ligne_simule',reference_paiement:'TAX-4',created_at:'2026-11-23T10:00:00Z'}];
  let t=mk({rows:R});const h=t.ctx.SUB.taxes();
- ok('onglet Finances > Recettes / Taxes avec droits',t.ctx.SP.finances.subs.some(s=>s[0]=='taxes')&&t.ctx.RP.taxes.includes('agent'));
+ ok('onglet Finances > Recettes / Taxes avec droits',t.ctx.SP.finances.subs.some(s=>s[0]=='taxes')&&t.ctx.RP.taxes.includes('finances')&&!t.ctx.RP.taxes.includes('agent')&&!t.ctx.RP.taxes.includes('secretariat'));
  ok('total = somme des montants payés uniquement',/27[\s\u202f\u00a0]500 FCFA/.test(h)&&!/32[\s\u202f\u00a0]500/.test(h));
  ok('lignes : type échappé, référence, statut',/Taxe &lt;i&gt;foncière/.test(h)&&/TAX-3/.test(h)&&/En attente/.test(h)&&/Payé/.test(h));
  ok('bouton de validation : en attente ET source guichet seulement (pas en ligne, pas payé)',(h.match(/data-m="ptval"/g)||[]).length==1&&/data-id="p1"/.test(h)&&!/data-id="p4"/.test(h));
