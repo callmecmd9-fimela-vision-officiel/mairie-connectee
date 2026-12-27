@@ -399,7 +399,7 @@ const decis = () => {
           ops
             .map(
               h =>
-                `<div class="rw"><div class="rl" data-sty="font-size:14px">${esc(TBL[h.table_name] || h.table_name)} ${ACL[h.action] || ""} <span class="mut">${esc(((h.apres || h.avant || {}).reference || (h.apres || h.avant || {}).numero || (h.apres || h.avant || {}).objet || "").toString().slice(0, 50))}</span></div><span class="mut" data-sty="font-size:12px;white-space:nowrap">${fdt(h.created_at)}</span></div>`
+                `<div class="rw"><div class="rl" data-sty="font-size:14px">${esc(TBL[h.table_name] || h.table_name)} ${aclib(h)} <span class="mut">${esc(((h.apres || h.avant || {}).reference || (h.apres || h.avant || {}).numero || (h.apres || h.avant || {}).objet || "").toString().slice(0, 50))}</span></div><span class="mut" data-sty="font-size:12px;white-space:nowrap">${fdt(h.created_at)}</span></div>`
             )
             .join("")
         )
