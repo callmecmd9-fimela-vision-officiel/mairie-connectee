@@ -1162,10 +1162,36 @@ const spacePage = k => {
 Object.entries(SP).forEach(([k, x]) => {
   V[x.v] = () => spacePage(k);
 });
+/* Menu du secrétariat rangé par rubriques (les autres postes gardent leur menu). Tout écran non classé reste visible sous « Autres ». */
+const SRUB = [
+  ["", ["s_dash"]],
+  ["Courrier et actes", ["s_cin", "s_cout", "s_actes", "s_dos", "s_arch"]],
+  ["Citoyens", ["citoyens", "s_sigec", "comm"]],
+  ["Conseil et réunions", ["s_cm", "s_gv", "s_reun", "s_instr"]],
+  ["Services et territoire", ["s_serv", "s_pb", "s_svt", "s_cim", "s_dech", "s_permis"]],
+  ["Mon espace", ["s_msgi", "s_notif", "s_rap", "s_prof"]]
+];
+function rubriques(nav) {
+  if (S.sa || S.pr != "secretariat") return nav;
+  const out = [],
+    vus = new Set();
+  for (const [titre, ids] of SRUB) {
+    const l = ids.map(id => nav.find(n => n[0] == id)).filter(Boolean);
+    if (l.length && titre) out.push(titre);
+    l.forEach(n => (vus.add(n[0]), out.push(n)));
+  }
+  const reste = nav.filter(n => !vus.has(n[0]));
+  return reste.length ? out.concat("Autres", reste) : out;
+}
+
 const cab = () => {
   const V0 = okv(S.view) ? V[S.view] : S.sa ? V.sa_dash : isA() ? V.a_dash : isS() ? V.s_dash : V.dash;
-  return `<aside class="sb${S.menu ? " open" : ""}">${brand()}<nav>${NAV()
-    .map(n => `<button class="nvb${S.view == n[0] ? " on" : ""}" data-a="go" data-v="${n[0]}">${ic(n[2], 22)}<span>${n[1]}</span></button>`)
+  return `<aside class="sb${S.menu ? " open" : ""}">${brand()}<nav>${rubriques(NAV())
+    .map(n =>
+      typeof n == "string"
+        ? `<p class="nvg">${n}</p>`
+        : `<button class="nvb${S.view == n[0] ? " on" : ""}" data-a="go" data-v="${n[0]}">${ic(n[2], 22)}<span>${n[1]}</span></button>`
+    )
     .join(
       ""
     )}</nav><div class="sp"></div><hr><button class="nvb" data-mdp="1">${ic("shield", 22)}<span>Mon mot de passe</span></button><button class="nvb" data-a="out">${ic("out", 22)}<span>D\u00e9connexion</span></button><div class="dv">${esc(S.ind.devise || "")}</div></aside><div class="ov${S.menu ? " on" : ""}" data-a="menu"></div><div class="mn">${V0()}</div>`;
