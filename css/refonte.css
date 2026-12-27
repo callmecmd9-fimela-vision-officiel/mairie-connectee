@@ -110,7 +110,7 @@ html:not([data-theme="dark"]) body:not(.sa) .urg {
 html:not([data-theme="dark"]) body:not(.sa) .urg b {
   font-variant-numeric: tabular-nums;
 }
-html:not([data-theme="dark"]) body:not(.sa) .tb2.on {
+html:not([data-theme="dark"]) body:not(.sa) :not(.familles) > .tb2.on {
   background: var(--rf-forest);
   border-color: var(--rf-forest);
 }

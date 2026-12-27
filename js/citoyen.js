@@ -924,6 +924,8 @@ function vTransparence(t) {
   const f = n => Number(n || 0).toLocaleString("fr-FR") + " FCFA",
     bloc = (titre, L, ligne) =>
       `<h3>${esc(titre)}</h3>${(L || []).length ? L.map(x => `<p class="an">${ligne(x)}</p>`).join("") : '<p class="mu">Aucune publication.</p>'}`;
+  if (![t.deliberations, t.budgets, t.comptes].some(L => (L || []).length))
+    return `<div class="cd" id="transparence"><h2>Transparence communale</h2><p class="mu">Aucune publication pour le moment.</p></div>`;
   return `<div class="cd" id="transparence"><h2>Transparence communale</h2>${bloc(
     "Délibérations adoptées",
     t.deliberations,

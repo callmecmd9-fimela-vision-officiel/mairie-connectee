@@ -5,3 +5,4 @@ h1{color:#16834a;font-size:24px}
 label{display:block;margin:12px 0;font-weight:600}
 input,select,button{display:block;width:100%;box-sizing:border-box;padding:13px;font:inherit;margin-top:4px;border:1px solid #889;border-radius:10px}
 button{background:#073a1e;color:#fff;font-weight:700}
+body{border-top:5px solid;border-image:linear-gradient(90deg,#00853f 0 33.3%,#fdef42 0 66.6%,#e31b23 0) 1}

@@ -257,3 +257,5 @@ body .ct.mc-dash .kp.mc-act{grid-template-columns:repeat(auto-fill,minmax(220px,
 .kp.mc-top .kc:hover{box-shadow:0 6px 18px rgba(11,79,42,.18)}
 .urg .dt{display:block;font-size:12px;font-weight:600;opacity:.7}
 .mc-total{margin:0 0 6px;font-size:14px}.mc-total b{font-size:22px}
+/* Téléphone : la barre du haut tient dans l'écran (titre souple, pastille du compte réduite) */
+@media(max-width:640px){.tb{gap:8px}.tb .tt{flex:1;min-width:0;font-size:18px;line-height:1.2;hyphens:auto;overflow-wrap:anywhere}.tb .tr{gap:6px;flex:none}.tb .av.avn{width:56px;height:56px}}

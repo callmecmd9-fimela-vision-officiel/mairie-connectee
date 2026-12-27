@@ -13,7 +13,8 @@
     return d;
   }
   var ref = (new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase();
-  if (!/^[A-Z0-9-]{10,60}$/.test(ref)) return msg("ko", "Faux reçu : référence absente ou invalide.");
+  if (!/^[A-Z0-9-]{10,60}$/.test(ref))
+    return msg("ko", ref ? "Faux reçu : référence invalide." : "Aucune référence à vérifier : scannez le code QR imprimé sur le document.");
   /* Arrêtés municipaux : références « AR-… » (aucune donnée personnelle) */
   if (/^AR-/.test(ref)) {
     return sb.rpc("verifier_arrete", { p_ref: ref }).then(
