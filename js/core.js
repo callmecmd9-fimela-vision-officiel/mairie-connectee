@@ -765,6 +765,7 @@ const LG = {
         sk: x.statut,
         pay: x.statut_paiement,
         c: x.created_at,
+        u: x.updated_at,
         o: x.objet,
         ct: x.contact,
         tel: x.telephone,
