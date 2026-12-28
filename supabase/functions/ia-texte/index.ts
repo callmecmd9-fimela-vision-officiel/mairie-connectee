@@ -134,8 +134,8 @@ Deno.serve(async (req: Request) => {
         texte = d?.result?.response ?? "";
       }
 
-      const textes = texte.split(/\\n\\s*-{3,}\\s*\\n/)
-        .map((x: string) => x.replace(/^\\s*\\d+[.)]\\s*/, "").trim())
+      const textes = texte.split(/\n\s*-{3,}\s*\n/)
+        .map((x: string) => x.replace(/^\s*\d+[.)]\s*/, "").trim())
         .filter((x: string) => x.length > 10)
         .slice(0, 3);
       if (!textes.length) {
