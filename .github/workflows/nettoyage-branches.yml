@@ -1,0 +1,23 @@
+name: Nettoyage des branches intégrées
+on:
+  workflow_dispatch:
+    inputs:
+      executer:
+        description: "Supprimer réellement (décoché = essai à blanc)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  nettoyage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Supprimer (ou simuler)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXECUTER: ${{ inputs.executer }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[].head.ref' > "$RUNNER_TEMP/ouvertes.txt"
+          bash scripts/nettoyer-branches.sh .github/branches-a-supprimer.txt "$RUNNER_TEMP/ouvertes.txt"
