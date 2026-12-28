@@ -35,6 +35,9 @@ for (const item of manifest.migrations) {
 }
 
 const pendingFiles = [
+  // Droits du lexique : appliqués en production hors historique le 2026-12-16 (état revérifié le 2026-12-28).
+  '20261216120000_lex_has_role_aal2_admin_only.sql',
+  '20261216121000_lex_retirer_lecture_anon.sql',
   // Délivrance en ligne par commune : appliquée en production le 2026-12-27.
   '20261227234524_delivrance_par_commune.sql',
   // Sécurité mots de passe, statuts, aal2, photos du personnel : appliquée en production le 2026-12-25.
