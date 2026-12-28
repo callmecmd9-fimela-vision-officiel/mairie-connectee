@@ -1,3 +1,5 @@
+-- Dictionnaire municipal (lexicon) : appliquée en production le 2026-12-16 (version 20261216121000).
+-- Copie fidèle de supabase_migrations.schema_migrations, récupérée le 2026-12-28.
 -- Défense en profondeur : le lexique n'a pas de lecture publique anonyme à ce jour.
 -- Constat (2026-12-16) : anon a SELECT sur 6 tables lex_* (toutes colonnes, dont created_by,
 -- updated_by, published_by, validated_by, notes, confidence, source_id) et EXECUTE sur lex_search,
@@ -15,4 +17,4 @@ revoke select on public.lex_translations from anon;
 revoke select on public.lex_variants     from anon;
 revoke execute on function public.lex_search(uuid, text, text, integer) from public, anon;
 grant  execute on function public.lex_search(uuid, text, text, integer) to authenticated, service_role;
--- lex_languages (langues actives) reste lisible par anon : aucune donnée sensible.
+-- lex_languages (langues actives) reste lisible par anon : aucune donnée sensible.;

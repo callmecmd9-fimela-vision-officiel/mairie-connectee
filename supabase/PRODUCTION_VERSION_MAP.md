@@ -218,3 +218,13 @@ Retour arrière : `supabase/rollback/20261217000000_lexicon_governance_circuit.d
 - `20261225130000_encaisser_demande_finances_seules.sql` : **appliquée en production le 2026-12-25** par l’éditeur SQL, sans ligne dans l’historique Supabase (encaissement réservé aux finances).
 - `20261226061505_actes_delivres_organigramme_personnel_seul.sql` : **appliquée en production le 2026-12-26** (version `20261226061505`). Actes délivrés et organigramme fermés aux citoyens. Retour arrière : supabase/rollback/.
 - `20261227002836_dossiers_clos_lecture_seule.sql` : **appliquée en production le 2026-12-27** (version `20261227002836`). Retour arrière dans `rollback/`.
+
+## Relevé du 2026-12-28 (lecture seule)
+
+Comparaison de l'historique Supabase (244 versions) avec supabase/migrations/. Rien n'a été appliqué ni modifié en base.
+
+- Copies ajoutées, déjà appliquées en production : `20261225205333_delivrance_en_ligne_suspendue.sql`, `20261225205346_cdp_formalites.sql`, `20261225215304_securite_mdp_statuts_aal2_photos_personnel.sql`, `20261227234524_delivrance_par_commune.sql`, `20261216120000_lex_has_role_aal2_admin_only.sql`, `20261216121000_lex_retirer_lecture_anon.sql`.
+- `20261227234524_delivrance_par_commune.sql` : appliquée le 2026-12-27 avec l'interrupteur plateforme ouvert et **aucune commune activée** (chaque admin de mairie active la sienne, avec double authentification et la référence de l'accord de l'État).
+- 41 fichiers portent la même migration que la base sous un autre horodatage (date prévue dans le fichier, date réelle d'application dans la base) : ils sont appliqués. Ne pas lancer `supabase db push`.
+- Les lots marqués « PROPOSÉE, non appliquée » plus haut sont en réalité présents en base (objets vérifiés le 2026-12-28) : conformité des données personnelles (consentements, durées de conservation, export et suppression), cimetières et concessions, registre foncier, arrêtés, rapprochement de caisse, transmissions au contrôle de légalité, collecte des déchets, export des finances locales, droits de place, accès par téléphone (lot 18) et MFA serveur de l'admin de mairie.
+- Seule non-application volontaire : `proposed/20261128132100_p5_limitation_debit_signalement.sql` (décision requise sur la clé du limiteur).

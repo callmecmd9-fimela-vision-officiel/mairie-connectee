@@ -1,3 +1,5 @@
+-- Dictionnaire municipal (lexicon) : appliquée en production le 2026-12-16 (version 20261216120000).
+-- Copie fidèle de supabase_migrations.schema_migrations, récupérée le 2026-12-28.
 -- Rattrapage : cette correction a été appliquée en base le 2026-12-16 hors historique de migrations.
 -- Problème corrigé : l'exigence aal2 (A2F) s'appliquait à tous les appelants dès que 'lex_admin'
 -- figurait dans la liste p_roles testée (ex. politique d'insertion de lex_contributions),
@@ -31,6 +33,5 @@ as $function$
              or coalesce((select auth.jwt() ->> 'aal'), '') = 'aal2')
     );
 $function$;
-
 revoke all on function public.lex_has_role(uuid, text[]) from public, anon;
 grant execute on function public.lex_has_role(uuid, text[]) to authenticated, service_role;
