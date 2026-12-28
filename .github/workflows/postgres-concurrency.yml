@@ -108,6 +108,8 @@ jobs:
         run: bash tests/postgres/telephone-obligatoire-integration.sh
       - name: PostgreSQL 17 — téléphone obligatoire au guichet (déclencheur, circuit des demandes intact)
         run: bash tests/postgres/telephone-guichet-integration.sh
+      - name: Conservation des pièces jointes
+        run: bash tests/postgres/conservation-pieces-integration.sh
 
   browser-ui:
     name: Navigateur (Playwright) — Super Admin et Admin mairie
