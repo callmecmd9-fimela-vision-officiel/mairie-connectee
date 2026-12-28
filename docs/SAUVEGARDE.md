@@ -13,7 +13,7 @@
 - Chiffrement : AES-256 (gpg, phrase `BACKUP_PASSPHRASE`) pour la base **et** le Storage.
 - Les fichiers du Storage sont récupérés via l'API REST de Supabase (`curl`), sans identifiants S3.
 - Fréquence : **chaque nuit à 03:17 UTC**, ou à la demande (Actions > Sauvegarde chiffrée > Run workflow).
-- Conservation : 30 jours en artefact `fimela-db-backup` (le dépôt doit être **privé**). Télécharger régulièrement une copie hors GitHub.
+- Conservation : 30 jours en artefact `fimela-db-backup` (le dépôt doit être **privé**). Télécharger régulièrement une copie hors GitHub, et **détruire chaque copie au bout de 30 jours** (sinon la durée annoncée au citoyen n'est plus tenue).
 - Secrets à créer (Settings > Secrets and variables > Actions) : `SUPABASE_DB_URL` (Session pooler), `BACKUP_PASSPHRASE`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Garder la phrase secrète dans un gestionnaire de mots de passe : perdue, les sauvegardes sont inutilisables.
 - Lecture seule : aucune écriture en production.
 - Alerte : si la sauvegarde échoue, un ticket « ALERTE : sauvegarde nocturne en échec » (étiquette `alerte-prod`) est ouvert automatiquement ; il est fermé au prochain succès.
@@ -78,6 +78,18 @@ while IFS= read -r obj; do
 done < MANIFEST.txt
 ```
 Toute ligne `ECHEC` est à reprendre avant de considérer la restauration terminée.
+
+### 2 bis. Réappliquer les suppressions (données personnelles)
+Une sauvegarde contient les données effacées depuis sa création. Avant de rouvrir l'accès :
+
+1. **Avant de restaurer**, si la base en place est encore lisible, relever les comptes supprimés depuis la sauvegarde (présents dans l'archive, absents de `auth.users` actuel) et les demandes d'effacement reçues par la mairie. L'application ne tient pas de journal des effacements qui survivrait à une restauration.
+2. Après la restauration, rejouer la purge par durée, puis la purge des fichiers :
+```
+psql "$PGURL" -c "select private.purge_donnees_expirees();"
+curl -sS -X POST "$SUPABASE_URL/functions/v1/purge-pieces" -H "x-purge-secret: $PURGE_SECRET" -H "Content-Type: application/json" -d '{}'
+```
+   `PURGE_SECRET` est le secret Vault `purge_pieces_secret` du projet cible (le Vault n’est pas dans la sauvegarde : le recréer sur un projet neuf). `purge-pieces` traite 200 fichiers par appel (fichiers envoyés depuis plus de 24 h) : après un envoi de fichiers, attendre 24 h puis répéter jusqu'à `"orphelines": 0`.
+3. Supprimer de nouveau les comptes relevés à l'étape 1.
 
 ### 3. Vérifications minimales
 - Nombre de fichiers envoyés = nombre de lignes de `MANIFEST.txt`.
