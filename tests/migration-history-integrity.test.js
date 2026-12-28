@@ -35,6 +35,8 @@ for (const item of manifest.migrations) {
 }
 
 const pendingFiles = [
+  // Durée propre aux pièces jointes (3 mois) : appliquée en production le 2026-12-28.
+  '20261228113824_conservation_pieces_jointes.sql',
   // Dossiers clos en lecture seule : appliquée en production le 2026-12-27.
   '20261227002836_dossiers_clos_lecture_seule.sql',
   // Actes délivrés et organigramme fermés aux citoyens : appliquée en production le 2026-12-26.

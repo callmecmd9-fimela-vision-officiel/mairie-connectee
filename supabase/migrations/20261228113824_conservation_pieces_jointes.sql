@@ -1,7 +1,7 @@
--- Durée propre aux pièces jointes (loi 2008-12, art. 35) — PROPOSÉE, non appliquée. Idempotente.
+-- Durée propre aux pièces jointes (loi 2008-12, art. 35) — Appliqué en production le 2026-12-28 (version 20261228113824). Idempotente.
 -- Prérequis : 20261128123600 (durees_conservation, purge nocturne), 20261116090636 (purge-pieces), 20261227002836 (dossiers clos).
--- Retour arrière : supabase/rollback/20270101_conservation_pieces_jointes.down.sql (ne ressuscite pas les fichiers supprimés).
--- À VALIDER AVANT APPLICATION : la durée (3 mois après la fin du dossier) par la commune, et la sauvegarde du jour.
+-- Retour arrière : supabase/rollback/20261228113824_conservation_pieces_jointes.down.sql (ne ressuscite pas les fichiers supprimés).
+-- Durée autorisée par le propriétaire de la plateforme avant application ; sauvegarde faite juste avant.
 begin;
 
 insert into public.durees_conservation(type_donnee, mois) values ('pieces_jointes', 3)
