@@ -1320,11 +1320,19 @@ document.addEventListener("click", async e => {
   render();
   window.scrollTo(0, 0);
 });
+/* Actualisation du tableau de bord : l'écran n'est redessiné que si les données ont changé, et jamais pendant une saisie. */
+let tableauVu = "";
+const empreinte = () =>
+  new Date().toDateString() + S.err + JSON.stringify(S.db, (k, v) => (typeof v === "string" && v.includes("token=") ? "" : v));
+const enSaisie = () => !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
 setInterval(() => {
   if (S.role == "cab" && S.pr == "maire" && !S.sa && S.view == "dash" && !document.hidden)
     load(["demandes", "courrier", "notifications", "projets", "finances", "rapports", "instructions", "paies"])
       .then(() => {
-        if (S.view == "dash") render();
+        const e = empreinte();
+        if (S.view != "dash" || e === tableauVu || enSaisie()) return;
+        tableauVu = e;
+        render();
       })
       .catch(() => {});
 }, 60000);

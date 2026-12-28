@@ -259,3 +259,6 @@ body .ct.mc-dash .kp.mc-act{grid-template-columns:repeat(auto-fill,minmax(220px,
 .mc-total{margin:0 0 6px;font-size:14px}.mc-total b{font-size:22px}
 /* Téléphone : la barre du haut tient dans l'écran (titre souple, pastille du compte réduite) */
 @media(max-width:640px){.tb{gap:8px}.tb .tt{flex:1;min-width:0;font-size:18px;line-height:1.2;hyphens:auto;overflow-wrap:anywhere}.tb .tr{gap:6px;flex:none}.tb .av.avn{width:56px;height:56px}}
+
+/* Longues listes de demandes : le navigateur ne met en page que les lignes proches de l'écran */
+button.rw[data-a="opend"]{content-visibility:auto;contain-intrinsic-size:auto 76px}
