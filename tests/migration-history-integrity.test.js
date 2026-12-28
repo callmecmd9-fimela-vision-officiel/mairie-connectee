@@ -35,6 +35,14 @@ for (const item of manifest.migrations) {
 }
 
 const pendingFiles = [
+  // Délivrance en ligne par commune : appliquée en production le 2026-12-27.
+  '20261227234524_delivrance_par_commune.sql',
+  // Sécurité mots de passe, statuts, aal2, photos du personnel : appliquée en production le 2026-12-25.
+  '20261225215304_securite_mdp_statuts_aal2_photos_personnel.sql',
+  // Suivi des formalités CDP : appliquée en production le 2026-12-25.
+  '20261225205346_cdp_formalites.sql',
+  // Délivrance en ligne suspendue par défaut : appliquée en production le 2026-12-25.
+  '20261225205333_delivrance_en_ligne_suspendue.sql',
   // Durée propre aux pièces jointes (3 mois) : appliquée en production le 2026-12-28.
   '20261228113824_conservation_pieces_jointes.sql',
   // Dossiers clos en lecture seule : appliquée en production le 2026-12-27.
