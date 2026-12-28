@@ -39,7 +39,7 @@
         date: FIN_MANDAT,
         fait: false,
         source:
-          "Scrutin du 23/01/2022. Au 25/12/2026 : élections annoncées en 2027 sans date fixée ; vérifier la loi de prorogation au Journal officiel",
+          "Scrutin du 23/01/2022. Au 28/12/2026 : scrutin annoncé le 17/01/2027 mais décret de convocation non signé (report de fait selon la presse), aucune loi de prorogation trouvée ; vérifier au Journal officiel",
         mandat: true
       });
     return L.map(e => ({ ...e, reste: jours(auj, e.date) })).sort((a, b) => a.date.localeCompare(b.date));

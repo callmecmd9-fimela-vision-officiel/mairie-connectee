@@ -17,4 +17,4 @@ revoke select on public.lex_translations from anon;
 revoke select on public.lex_variants     from anon;
 revoke execute on function public.lex_search(uuid, text, text, integer) from public, anon;
 grant  execute on function public.lex_search(uuid, text, text, integer) to authenticated, service_role;
--- lex_languages (langues actives) reste lisible par anon : aucune donnée sensible.;
+-- lex_languages (langues actives) reste lisible par anon : aucune donnée sensible.

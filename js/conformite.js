@@ -2,17 +2,22 @@
    Additif : n'altère aucune donnée ni aucune règle. Les textes cités sont connus par la presse ; un juriste doit les confirmer
    (docs/CONFORMITE_2026.md). C s'appuie sur proposed/20261230_cdp_formalites.sql ; sans elle, l'écran l'indique sans rien casser. */
 (() => {
-  const MAJ = "25/12/2026";
+  const MAJ = "28/12/2026";
 
   /* B) Veille juridique : liste fixe, sans accès à la base */
   const VEILLE = [
     [
       "Mandat des élus locaux",
-      "Fin légale le 23/01/2027 ; élections annoncées en 2027, date non fixée.",
+      "Fin légale le 23/01/2027. Le scrutin annoncé pour le 17/01/2027 n’a pas été convoqué par décret dans le délai (report de fait selon la presse) ; nouvelle date non fixée.",
       "À surveiller",
-      "Aucune prorogation trouvée. Surveiller le Journal officiel."
+      "Aucune loi de prorogation trouvée. Surveiller le Journal officiel et préparer la passation sans attendre."
     ],
-    ["Nouveau Code général des impôts", "Projet de loi 45/2026, pas en vigueur.", "Projet", "Ne changer aucun taux avant publication."],
+    [
+      "Nouveau Code général des impôts",
+      "Projet de loi 45/2026, rejeté en commission le 27/12 et examiné en plénière le 28/12 ; résultat du vote non confirmé ici. Pas en vigueur.",
+      "Projet",
+      "Ne changer aucun taux avant publication au Journal officiel."
+    ],
     [
       "Statut des officiers d’état civil",
       "En préparation (responsabilité pénale en cas de falsification, abandon progressif du papier). Texte non publié.",
