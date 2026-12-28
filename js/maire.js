@@ -256,6 +256,17 @@ const manque = (I, s) => {
   return L.length ? `<div class="mc-manque"><span><b>À compléter :</b> ${L.join(", ")}.</span>${ajouter(0)}</div>` : "";
 };
 /* Activité : une carte par valeur non nulle ; les zéros tiennent sur une ligne. */
+/* Délai moyen de traitement : demandes closes sur les 90 derniers jours, de la réception à la dernière mise à jour (un dossier clos est en lecture seule). */
+const delaiMoyen = req => {
+  const JOUR = 864e5,
+    L = req
+      .filter(r => CLOSES.includes(r.sk) && r.u && Date.now() - Date.parse(r.u) < 90 * JOUR)
+      .map(r => (Date.parse(r.u) - Date.parse(r.c)) / JOUR)
+      .filter(j => j >= 0);
+  if (!L.length) return "";
+  const m = L.reduce((s, j) => s + j, 0) / L.length;
+  return `<p class="mc-calme">${ic("check", 18)}<span><b>Délai moyen de traitement :</b> ${m < 1 ? "moins d’un jour" : String(Math.round(m * 10) / 10).replace(".", ",") + " jours"} (${L.length} dossier(s) clos sur 90 jours).</span></p>`;
+};
 const activite = s => {
   const L = [
     ["k2", "tools", "Projets en cours", s.pc],
@@ -313,7 +324,7 @@ ${urgences()}<div class="kp mc-top">${kp("k1", "mail", "Demandes en cours", cour
 <h2 data-sty="font:800 17px 'Nunito Sans',system-ui,sans-serif;margin:6px 0 10px">Situation de la commune</h2>
 <div class="kp">${I.population ? kp("k1", "users", "Population", NP(I.population), I.croissance ? `${I.croissance > 0 ? "▲ +" : "▼ "}${I.croissance}%` : "") : ""}${I.villages ? kp("k2", "home", "Villages et localités", NP(I.villages)) : ""}${s.ag ? kp("k4", "users", "Agents municipaux", NP(s.ag)) : ""}${s.B ? kp("k3", "coins", "Budget annuel", fm(s.B) + " FCFA") : ""}${kp("k1", "trend", "Recettes saisies " + Y, fm(s.rec))}${kp("k3", "coins", "Dépenses " + Y, fm(s.dep))}${kp("k5", "chart", "Exécution budgétaire", s.B ? s.ex + "%" : "—")}</div>${manque(I, s)}
 <h2 data-sty="font:800 17px 'Nunito Sans',system-ui,sans-serif;margin:6px 0 10px">Activité</h2>
-${activite(s)}
+${activite(s)}${delaiMoyen(d.req)}
 <div class="g3">${d.fin.length ? pn("Évolution des finances", "trend", lineC(d.fin)) : ""}${d.proj.length ? pn("Avancement des projets", "pie", progP(sc)) : ""}${pn("Demandes citoyennes par statut", "mail", d.req.length ? bars(rq) : emp("Aucune demande."))}</div>
 <div class="g3">${pn("Carte de la commune", "map", mapP())}${d.proj.length ? pn("Répartition des investissements", "chart", invP(sc)) : ""}${pn(
     "Activités récentes",
