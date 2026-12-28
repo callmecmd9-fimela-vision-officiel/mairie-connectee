@@ -4,6 +4,7 @@
 // Protections : origine du portail, corps ≤ 4 Ko, commune autorisée (VOIX_COMMUNES, « fimela » par défaut), limitation par appelant, par numéro et par commune
 // (public.assistant_chat_limiter, fail-closed). Le téléphone n'est PAS vérifié par SMS : la demande est rattachée au numéro déclaré, comme sur WhatsApp
 // (la propriété du dossier se prouve ensuite par numéro de suivi + téléphone). Aucune donnée personnelle n'est journalisée.
+// Interrupteur « assistant_voix » (Fonctionnalités nationales) vérifié côté serveur : voix désactivée par défaut.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const PORTAIL = "https://mairie-connectee.callmecmd9-916.workers.dev";
@@ -79,16 +80,22 @@ Deno.serve(async (req: Request) => {
     if (!url || !service) return j({ error: "Configuration incomplète" }, 500);
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
+    // Interrupteur Super Admin « assistant_voix » : suspendu, ligne absente ou lecture impossible = service fermé,
+    // avant toute limitation ou lecture de données.
+    const ff = await admin.from("fonctionnalites_plateforme").select("suspendue").eq("code", "assistant_voix").maybeSingle();
+    if (ff.error || !ff.data || ff.data.suspendue !== false) return j({ error: "Service indisponible" }, 403);
+
+    // Les clés commencent par « assistant-chat: » : c'est le préfixe que la fonction SQL assistant_chat_limiter impose (sinon erreur 22023, donc 503).
     // Limitation fail-closed : en cas de doute (erreur de la base) on refuse.
     const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for") ?? "inconnu").split(",")[0].trim();
     const eIp = await empreinte("voix-demande|" + ip);
     const jour = new Date().toISOString().slice(0, 10);
     const limites: [string, number, string][] = action === "liste"
-      ? [["voix-liste:ip:" + eIp, 30, "10 minutes"]]
+      ? [["assistant-chat:voix-liste:ip:" + eIp, 30, "10 minutes"]]
       : [
-        ["voix-creer:ip:" + eIp, 8, "1 hour"],
-        ["voix-creer:tel:" + (await empreinte(commune + "|" + tel9)), 5, "1 hour"],
-        ["voix-creer:commune:" + commune + ":" + jour, 300, "1 day"],
+        ["assistant-chat:voix-creer:ip:" + eIp, 8, "1 hour"],
+        ["assistant-chat:voix-creer:tel:" + (await empreinte(commune + "|" + tel9)), 5, "1 hour"],
+        ["assistant-chat:voix-creer:commune:" + commune + ":" + jour, 300, "1 day"],
       ];
     for (const [cle, max, fenetre] of limites) {
       const r = await admin.rpc("assistant_chat_limiter", { p_cle: cle, p_max: max, p_fenetre: fenetre });

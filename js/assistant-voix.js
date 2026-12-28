@@ -161,11 +161,15 @@
     var objet = /\b(demande|demandes|dossier)\b/.test(n);
     if (objet && /\b(ou en est|ou est|avancement|suivi|suivre|statut|etat de|nouvelles? de)\b/.test(n)) return "suivi";
     if (objet && /\b(faire|deposer|demarrer|commencer|ouvrir|lancer|creer|enregistrer)\b/.test(n)) return "demande";
+    var doc = /\b(certificat|extrait|acte|attestation|legalisation|autorisation|permis|licence|duplicata|copie)\b/.test(n);
+    var envie = /\b(je veux|je voudrais|je souhaite|j ai besoin|il me faut|aidez moi a obtenir)\b/.test(n);
+    if (doc && envie && !/\b(combien|prix|tarif|coute|savoir|quel|quelle|quels|comment|pourquoi|horaires?|quand)\b/.test(n))
+      return "demande";
     if (/\bnouvelle demande\b/.test(n) || /\bje (veux|voudrais) (faire|deposer|demander)\b/.test(n)) return "demande";
     return null;
   }
   var MOTS_VIDES =
-    /^(de|du|des|la|le|les|une|un|en|et|au|aux|pour|je|veux|voudrais|faire|demande|demander|mon|ma|mes|sur|dans|avec|que|qui)$/;
+    /^(de|du|des|la|le|les|une|un|en|et|au|aux|pour|je|veux|voudrais|souhaite|besoin|faut|il|me|ai|obtenir|avoir|faire|demande|demander|mon|ma|mes|sur|dans|avec|que|qui)$/;
   function mots(t) {
     return norm(t)
       .split(" ")
@@ -549,10 +553,10 @@
   }
 
   /* --- Dialogues guidés --- */
-  function fin(msg) {
+  function fin(msg, parle) {
     etat.F = null;
     arreterEcoute();
-    if (msg) dit(msg, msg);
+    if (msg) dit(msg, parle || msg);
   }
   function question(etape, affiche, parle) {
     etat.F.etape = etape;
@@ -564,9 +568,9 @@
     if (++F.essais > 2) return fin("Je n'arrive pas à vous comprendre. Vous pouvez venir à la mairie ou réessayer plus tard.");
     dit(affiche, parle || affiche, true);
   }
-  function commencer(nom) {
+  function commencer(nom, souhait) {
     if (!slug()) return;
-    etat.F = { nom: nom, etape: "consent", d: {}, essais: 0 };
+    etat.F = { nom: nom, etape: "consent", d: { souhait: souhait || null }, essais: 0 };
     mode(etat.mode);
     var t =
       nom === "suivi"
@@ -588,7 +592,7 @@
     var it = intention(txt);
     if (it && slug()) {
       bulle("me", txt.slice(0, 300));
-      return commencer(it);
+      return commencer(it, txt);
     }
     versChat(txt);
   }
@@ -753,26 +757,48 @@
       return null;
     }
   }
+  /* Message de panne : code affiché (aide au dépannage), jamais lu à voix haute. */
+  function panne(r) {
+    if (r.status === 429) return ["Trop de demandes pour le moment. Réessayez plus tard ou passez à la mairie."];
+    if (r.status === 403)
+      return ["La voix n'est pas encore activée pour cette commune. Utilisez le bouton Démarrer une demande ou passez à la mairie."];
+    var t = "Le service ne répond pas pour le moment. Utilisez le bouton Démarrer une demande ou passez à la mairie.";
+    return [t + " (code " + r.status + ")", t];
+  }
+  /* Si le citoyen a déjà nommé la démarche (« je voudrais un certificat de résidence »), on passe directement à la confirmation. */
+  function apresListe() {
+    var F = etat.F,
+      s = F.d.souhait,
+      r = s ? choisirDemarche(s, etat.demarches) : null;
+    F.d.souhait = null;
+    F.d.page = 0;
+    if (r && r.item) {
+      F.d.dem = r.item;
+      return question("d_ok", "Vous voulez : " + r.item.titre + ". C'est bien cela ?");
+    }
+    listerDemarches(false);
+  }
   function chargerDemarches() {
     var F = etat.F,
       memo = cacheDemarches();
     if (memo) {
       etat.demarches = memo;
-      F.d.page = 0;
-      return listerDemarches(false);
+      return apresListe();
     }
     statut("Je cherche les démarches…");
     api({ action: "liste", commune: slug() }).then(
       function (r) {
         statut("");
         if (etat.F !== F) return;
-        var l = r.status === 200 && Array.isArray(r.data.demarches) ? r.data.demarches : [];
-        if (!l.length)
-          return fin("Le service n'est pas disponible pour le moment. Utilisez le bouton Démarrer une demande ou passez à la mairie.");
+        if (r.status !== 200) {
+          var pn = panne(r);
+          return fin(pn[0], pn[1]);
+        }
+        var l = Array.isArray(r.data.demarches) ? r.data.demarches : [];
+        if (!l.length) return fin("Cette mairie n'a pas encore de démarches disponibles en ligne. Passez à la mairie.");
         etat.demarches = l;
         cacheDemarches(l);
-        F.d.page = 0;
-        listerDemarches(false);
+        apresListe();
       },
       function () {
         statut("");
@@ -857,6 +883,10 @@
           typeof r.data.error === "string" && r.data.error ? r.data.error : "L'envoi a échoué. Réessayez plus tard ou passez à la mairie.";
         if (r.status === 422)
           return question("d_corr", msg + " Que voulez-vous changer : la démarche, le nom, le téléphone ou le message ?");
+        if (r.status !== 200 && r.status !== 429 && !(typeof r.data.error === "string" && r.data.error)) {
+          var pe = panne(r);
+          return fin(pe[0], pe[1]);
+        }
         fin(msg);
       },
       function () {
