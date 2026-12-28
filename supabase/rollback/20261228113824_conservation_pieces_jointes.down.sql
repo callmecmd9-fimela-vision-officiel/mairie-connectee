@@ -1,4 +1,4 @@
--- Retour arrière de 20270101_conservation_pieces_jointes : retire la durée des pièces et la lecture publique,
+-- Retour arrière de 20261228113824_conservation_pieces_jointes : retire la durée des pièces et la lecture publique,
 -- puis remet la fonction de purge d'origine. Les fichiers déjà supprimés ne reviennent que par une sauvegarde.
 begin;
 delete from public.durees_conservation where type_donnee = 'pieces_jointes';

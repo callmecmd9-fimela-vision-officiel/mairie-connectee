@@ -29,7 +29,7 @@ create function private.demande_est_close(p text) returns boolean language sql i
 create function private.touche() returns trigger language plpgsql as $$ begin new.updated_at := now(); return new; end $$;
 create trigger touche before update on public.demandes for each row execute function private.touche();
 SQL
-M=supabase/proposed/20270101_conservation_pieces_jointes.sql
+M=supabase/migrations/20261228113824_conservation_pieces_jointes.sql
 psql -X -v ON_ERROR_STOP=1 -q -f supabase/migrations/20261227002836_dossiers_clos_lecture_seule.sql
 psql -X -v ON_ERROR_STOP=1 -q -f "$M"
 psql -X -v ON_ERROR_STOP=1 -q -f "$M"   # idempotente
@@ -72,7 +72,7 @@ do $$ begin
   reset role;
 end $$;
 SQL
-psql -X -v ON_ERROR_STOP=1 -q -f supabase/rollback/20270101_conservation_pieces_jointes.down.sql
+psql -X -v ON_ERROR_STOP=1 -q -f supabase/rollback/20261228113824_conservation_pieces_jointes.down.sql
 psql -X -v ON_ERROR_STOP=1 -q <<'SQL'
 do $$ begin
   if exists (select 1 from public.durees_conservation where type_donnee = 'pieces_jointes') then raise exception 'retour arrière : durée restante'; end if;
