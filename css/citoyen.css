@@ -355,3 +355,6 @@ body:has(.hd):not(:has(.tp)){padding-top:0}
 /* « Signaler » : dans la page et le menu sur téléphone, plus de bouton flottant par-dessus le contenu */
 .sig-in{display:none}
 @media(max-width:999px){.sig-fab{display:none}.sig-in{display:block;width:calc(100% - 32px);min-height:48px;margin:10px auto 0;border:2px solid #C8102E;border-radius:14px;background:#fff;color:#A50E25;font:800 15px 'Nunito Sans',system-ui,sans-serif;cursor:pointer}.mnv .sig-in{width:100%;margin:4px 0}}
+
+/* Le message flottant doit passer au-dessus de la barre .tp : .mn ne doit pas l’enfermer sous elle */
+.mn:has(.al.tst){z-index:auto}
