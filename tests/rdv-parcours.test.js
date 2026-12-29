@@ -18,4 +18,10 @@ const vm=require('vm'),fs=require('fs'),path=require('path');let f=0;const ok=(n
  ok('date proposée : accepter, changer, annuler',/data-a="rvok"/.test(p)&&/data-a="rvch"/.test(p)&&/data-a="rcan"/.test(p)&&/Date proposée/.test(p));
  const c=row({...base,statut:'confirmee'});ok('confirmé : changer ou annuler, pas d’acceptation',!/data-a="rvok"/.test(c)&&/data-a="rvch"/.test(c)&&/data-a="rcan"/.test(c));
  const a=row({...base,statut:'annulee'});ok('annulé : aucune action',!/data-a="(rvok|rvch|rcan)"/.test(a));
+ SS().slug='fimela';
+ for(const [rep,bon] of [['ok',true],['refuse',false],['creneau',false],['date',false]]){
+  sb.rpc=async n=>({data:n=='repondre_rdv'?rep:[]});SS().err='';SS().rinf='';
+  await click({a:'rvok',n:'RDV-A'});
+  ok('réponse « '+rep+' » : '+(bon?'succès':'erreur affichée, pas de succès'),bon?SS().rinf==='Rendez-vous confirmé.':!!SS().err&&SS().rinf!=='Rendez-vous confirmé.');
+ }
  console.log(f?'ECHECS: '+f:'TOUS OK');process.exit(f?1:0)})();

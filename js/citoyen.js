@@ -2660,7 +2660,14 @@ document.addEventListener("click", async e => {
           p_date: jour,
           p_heure: heure
         });
-        if (r.error || !r.data) S.err = "Action impossible : créneau indisponible, date non valable ou limite de changements atteinte.";
+        /* repondre_rdv répond par un texte : seul « ok » est un succès */
+        if (r.error || r.data !== "ok")
+          S.err =
+            r.data == "creneau"
+              ? "Ce créneau n’est pas disponible. Choisissez une autre heure."
+              : r.data == "date"
+                ? "Choisissez une date à partir de demain, dans les 90 jours."
+                : "Action impossible sur ce rendez-vous. Actualisez la page puis réessayez.";
         else {
           S.rvc = null;
           S.rinf = change ? "Nouvelle date envoyée au service." : "Rendez-vous confirmé.";
