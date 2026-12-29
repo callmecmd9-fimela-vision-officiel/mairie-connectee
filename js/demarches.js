@@ -487,7 +487,7 @@ const rdvq = () => {
     L = d.rdq,
     o = S.sel.rq && L.find(x => x.id == S.sel.rq);
   return (
-    rqplan() +
+    (["etat_civil", "technique", "finances"].includes(S.pr) ? "" : rqplan()) +
     (o
       ? pn(
           "Rendez-vous " + esc(o.numero),
@@ -514,9 +514,16 @@ const rdvq = () => {
   );
 };
 SP.citoyens.subs.push(["rdvq", "Rendez-vous"]);
-RP.rdvq = ["maire", "cabinet", "secretariat"];
+/* Chaque service traite ses propres rendez-vous : la base ne lui montre que les siens. */
+RP.rdvq = ["maire", "cabinet", "secretariat", "etat_civil", "technique", "finances"];
 SPL.rdvq = "Rendez-vous demandés";
 SUB.rdvq = rdvq;
+/* Le secrétariat a son propre menu : l’écran des rendez-vous y est ajouté, sous « Demandes citoyennes ». */
+if (typeof SNAV != "undefined" && !SNAV.some(n => n[0] == "s_rdv")) {
+  const i = SNAV.findIndex(n => n[0] == "citoyens");
+  SNAV.splice(i < 0 ? SNAV.length : i + 1, 0, ["s_rdv", "Rendez-vous", "cal"]);
+  V.s_rdv = () => page("Rendez-vous demandés", rdvq());
+}
 document.addEventListener("click", async e => {
   const t = e.target.closest("[data-m^=rq]");
   if (!t || S.sa) return;

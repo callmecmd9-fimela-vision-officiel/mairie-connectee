@@ -41,7 +41,7 @@
   /* destination autorisée pour ce rôle, sinon null */
   function target(tab) {
     const navs = NAV().map(n => n[0]);
-    const direct = { citoyens: ["citoyens"], cout: ["s_cout"], pub: ["comm"], reun: ["a_reun", "s_reun"], instr: ["a_instr", "s_instr"], projets: ["a_proj"] }[tab];
+    const direct = { citoyens: ["citoyens"], cout: ["s_cout"], pub: ["comm"], rdvq: ["s_rdv"], reun: ["a_reun", "s_reun"], instr: ["a_instr", "s_instr"], projets: ["a_proj"] }[tab];
     const v = (direct || []).find(x => navs.includes(x));
     if (v) return { v };
     if ((typeof isA == "function" && isA()) || (typeof isS == "function" && isS())) return null;
@@ -100,9 +100,9 @@
           n.corps,
           () => {
             const l = n.lien || "";
-            if (!l.startsWith("demande:") && l != "signalements") return tmp({ a: "ntgo", id: n.id, l });
+            if (!l.startsWith("demande:") && l != "signalements" && l != "rendezvous") return tmp({ a: "ntgo", id: n.id, l });
             sb.from("notifications").update({ lu: true }).eq("id", n.id).then(() => {});
-            return l == "signalements" ? goTab("signalements") : goDemande(l.slice(8));
+            return l == "signalements" ? goTab("signalements") : l == "rendezvous" ? goTab("rdvq") : goDemande(l.slice(8));
           },
           !!n.lu,
           n.created_at
@@ -157,7 +157,7 @@
             const connues = new Set((S.db.nt || []).map(n => n.id)),
               neuve = k > 1 && (r.data || []).some(n => !connues.has(n.id));
             S.db.nt = r.data || [];
-            if (neuve && typeof load == "function") await load(["demandes", "signalements_citoyens", "signalements_ec"]);
+            if (neuve && typeof load == "function") await load(["demandes", "signalements_citoyens", "signalements_ec", "rdv_demandes"]);
           }
         },
         items: cabItems,
