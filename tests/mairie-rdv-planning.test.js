@@ -5,7 +5,7 @@ function mk({rdp=[],rdq=[],updErr=null}={}){const handlers=[],ups=[],upd=[],els=
   $:s=>els[s]||null,esc:s=>String(s==null?'':s),slug:()=>'fimela',pn:(t,i,b)=>`<section>${t}${b}</section>`,emp:m=>`<p>${m}</p>`,frm:x=>x,rw:()=>'',
   sel:(id,l,o,v)=>`<select id="${id}" data-v="${v}">${o.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>`,inp:(id,l,ty,v)=>`<input id="${id}" type="${ty}" value="${v}">`,ev:()=>'',
   D:()=>({dmr:[],rdq,rdp}),LQ:()=>({order(){return this}}),load:async()=>{},render:()=>{},svn:x=>x,fdd:x=>x,closeb:()=>'',rowv:(k,id,l,r)=>`<div>${l}${r}</div>`,st2:(l)=>l,
-  sb:{from:t=>({upsert:async(o,op)=>{ups.push([t,o,op]);return{}},update:u=>({eq:async()=>{upd.push(u);return updErr?{error:updErr}:{}}}),insert:async()=>({})}),storage:{from:()=>({})}},
+  sb:{from:t=>({upsert:async(o,op)=>{ups.push([t,o,op]);return{}},update:u=>({eq:()=>({select:async()=>{upd.push(u);return updErr?{error:updErr}:{data:[{statut:u.statut}]}}})}),insert:async()=>({})}),storage:{from:()=>({})}},
   document:{addEventListener:(n,fn)=>handlers.push(fn),createElement:()=>({}),head:{appendChild(){}}},window:null,location:{origin:'https://m.x'},navigator:{},setTimeout(){},scrollTo(){},confirm:()=>true,console};
  ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js','demarches.js'),'utf8'),ctx);
  const click=async m=>{const t={dataset:{m},textContent:''};for(const h of handlers)await h({target:{closest:s=>(s.includes('[data-m^=rq]')&&m.startsWith('rq'))||(s=='[data-m=rqplan]'&&m=='rqplan')?t:null}})};
@@ -31,4 +31,6 @@ function mk({rdp=[],rdq=[],updErr=null}={}){const handlers=[],ups=[],upd=[],els=
  const hp=t.ctx.SUB.rdvq();ok('panneau d’un rendez-vous : heure souhaitée affichée et préremplie',/à 09:00/.test(hp)&&/id="rq_h" type="time" value="09:00"/.test(hp));
  t.els['#rq_d']={value:'2026-11-20'};t.els['#rq_h']={value:'09:00'};t.els['#rq_r']={value:''};await t.click('rqok');
  ok('confirmation d’un créneau déjà pris : message clair (pas d’erreur SQL brute)',/déjà confirmé pour ce service/.test(t.ctx.S.err)&&!/duplicate/.test(t.ctx.S.err));
+ t=mk({rdq:[{id:'r1',numero:'RDV-1',nom:'Awa',service:'etat_civil',statut:'demandee',date_souhaitee:'2099-01-05',motif:'Test'}]});t.ctx.S.sel.rq='r1';t.els['#rq_d']={value:'2099-01-05'};t.els['#rq_h']={value:'09:00'};t.els['#rq_r']={value:''};await t.click('rqok');
+ ok('la fenêtre se ferme après la confirmation',!t.ctx.S.sel.rq);
  console.log(f?'ECHECS: '+f:'TOUS OK');process.exit(f?1:0)})();

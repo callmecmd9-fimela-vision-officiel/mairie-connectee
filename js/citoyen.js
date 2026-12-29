@@ -1600,11 +1600,20 @@ async function loadRdv() {
 const RKB = () =>
   `<div class="okb" role="status"><b>${tr("u_demande_de_rendez_vous")}</b><br>${tr("u_numero")} <b>${esc(S.rok)}</b><br><span class="sm">${tr("u_ce_n_est_pas")}</span></div>`;
 const rvCan = x =>
-  ["demandee", "confirmee"].includes(x.statut) &&
-  String(x.statut == "confirmee" && x.date_confirmee ? x.date_confirmee : x.date_souhaitee).slice(0, 10) >=
+  ["demandee", "proposee", "confirmee"].includes(x.statut) &&
+  String(x.statut != "demandee" && x.date_confirmee ? x.date_confirmee : x.date_souhaitee).slice(0, 10) >=
     new Date().toISOString().slice(0, 10);
+/* Réponse du citoyen : accepter la date proposée ou en demander une autre (contrôlé par repondre_rdv). */
+const rvActions = x => {
+  const n = esc(x.numero),
+    accepter = x.statut == "proposee" ? ` <button class="bt c-mt8" data-a="rvok" data-n="${n}">Accepter cette date</button>` : "";
+  if (S.rvc != x.numero) return `${accepter} <button class="bo c-mt8" data-a="rvch" data-n="${n}">Changer la date</button>`;
+  const plan = S.plan && S.plan.actif,
+    demain = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  return `${accepter}<div class="c-mt8"><label for="rvd">Nouvelle date</label><input type="date" id="rvd" data-s="${esc(x.service)}" min="${demain}">${plan ? `<label for="rvh">Heure</label><select id="rvh"><option value="">Choisissez d’abord la date</option></select>` : ""}<button class="bt c-mt8" data-a="rvsend" data-n="${n}">Envoyer la nouvelle date</button></div>`;
+};
 const rvRow = x =>
-  `<div class="rw c-cdfb"><b>${esc((RSV.find(s => s[0] == x.service) || [0, x.service])[1])}</b> <span class="bd ${x.statut == "confirmee" ? "ok" : x.statut == "demandee" ? "bl" : ""}">${RVS[x.statut] || esc(x.statut)}</span><br><span class="mu sm">${esc(x.numero)} · date souhaitée : ${fdj(x.date_souhaitee)}${x.heure_souhaitee ? " à " + esc(String(x.heure_souhaitee).slice(0, 5)) : ""}</span>${x.statut == "confirmee" ? `<br><b>Le ${fdj(x.date_confirmee)} à ${esc(String(x.heure_confirmee || "").slice(0, 5))}</b>` : ""}<br><span class="sm">${esc(RVX[x.statut] || "")}</span>${x.reponse ? `<br><span class="sm"><b>${tr("u_reponse")}</b> ${esc(x.reponse)}</span>` : ""}${rvCan(x) ? `<br><button class="bo c-mt8" data-a="rcan" data-n="${esc(x.numero)}">${tr("u_annuler_ce_rendez_vous")}</button>` : ""}</div>`;
+  `<div class="rw c-cdfb"><b>${esc((RSV.find(s => s[0] == x.service) || [0, x.service])[1])}</b> <span class="bd ${x.statut == "confirmee" ? "ok" : ["demandee", "proposee"].includes(x.statut) ? "bl" : ""}">${x.statut == "proposee" ? "Nouvelle date proposée" : RVS[x.statut] || esc(x.statut)}</span><br><span class="mu sm">${esc(x.numero)} · date souhaitée : ${fdj(x.date_souhaitee)}${x.heure_souhaitee ? " à " + esc(String(x.heure_souhaitee).slice(0, 5)) : ""}</span>${x.statut == "confirmee" ? `<br><b>Le ${fdj(x.date_confirmee)} à ${esc(String(x.heure_confirmee || "").slice(0, 5))}</b>` : ""}${x.statut == "proposee" ? `<br><b>Date proposée : le ${fdj(x.date_confirmee)} à ${esc(String(x.heure_confirmee || "").slice(0, 5))}</b>` : ""}<br><span class="sm">${esc(x.statut == "proposee" ? "Acceptez cette date, choisissez-en une autre ou annulez." : RVX[x.statut] || "")}</span>${x.reponse ? `<br><span class="sm"><b>${tr("u_reponse")}</b> ${esc(x.reponse)}</span>` : ""}${rvCan(x) ? `<br><button class="bo c-mt8" data-a="rcan" data-n="${esc(x.numero)}">${tr("u_annuler_ce_rendez_vous")}</button>${rvActions(x)}` : ""}</div>`;
 const rvCard = () => (S.rv.length ? `<div class="cd" id="rdvs"><h2>${tr("u_mes_rendez_vous")}</h2>${S.rv.map(rvRow).join("")}</div>` : "");
 const JN = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
   hh = v =>
@@ -2388,6 +2397,16 @@ async function cmpl() {
       } catch (e) {}
   }
 }
+document.addEventListener("change", async e => {
+  if (e.target.id != "rvd") return;
+  const h = $("#rvh");
+  if (!h) return;
+  const r = await sb.rpc("creneaux_rdv", { p_commune: S.slug, p_service: e.target.dataset.s, p_date: e.target.value });
+  const l = r.data || [];
+  h.innerHTML = l.length
+    ? l.map(c => `<option value="${esc(c.heure)}">${esc(String(c.heure).slice(0, 5))}</option>`).join("")
+    : `<option value="">Aucune heure libre ce jour</option>`;
+});
 document.addEventListener("change", e => {
   if (e.target.id == "fdm") {
     S.d.dm = e.target.value;
@@ -2625,6 +2644,29 @@ document.addEventListener("click", async e => {
       t.disabled = true;
       t.textContent = tr("v_envoi_en_cours");
       await rdvSend();
+    } else if (a == "rvch") {
+      S.rvc = t.dataset.n;
+    } else if (a == "rvok" || a == "rvsend") {
+      const change = a == "rvsend",
+        jour = change ? ($("#rvd") || {}).value : null,
+        heure = change ? ($("#rvh") || {}).value || null : null;
+      if (change && !jour) S.err = "Choisissez une date.";
+      else {
+        t.disabled = true;
+        const r = await sb.rpc("repondre_rdv", {
+          p_commune: S.slug,
+          p_numero: t.dataset.n,
+          p_action: change ? "changer" : "accepter",
+          p_date: jour,
+          p_heure: heure
+        });
+        if (r.error || !r.data) S.err = "Action impossible : créneau indisponible, date non valable ou limite de changements atteinte.";
+        else {
+          S.rvc = null;
+          S.rinf = change ? "Nouvelle date envoyée au service." : "Rendez-vous confirmé.";
+        }
+        await loadRdv();
+      }
     } else if (a == "rcan") {
       if (!confirm(tr("v_annuler_ce_rendez_vous"))) return;
       t.disabled = true;
