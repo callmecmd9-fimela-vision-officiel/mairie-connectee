@@ -553,9 +553,7 @@ document.addEventListener("click", async e => {
     /* la base décide : une autre date que celle demandée devient une proposition */
     const st = r.data && r.data[0] && r.data[0].statut;
     if (!st) throw new Error("Modification refusée : vous n’avez pas accès à ce rendez-vous.");
-    if (st == "confirmee" && x.service == "maire" && x.statut != "confirmee") {
-      await sb.from("rdv").insert({ commune_id: S.cid, jour: u.date_confirmee, heure: u.heure_confirmee, titre: "Audience : " + x.nom });
-    }
+    /* l’agenda du maire est tenu par la base (private.rdv_apres_maj) */
     await load(["rdv_demandes", "rdv"]);
     S.sel.rq = null; /* la fenêtre se ferme après la décision */
     S.err =
