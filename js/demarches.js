@@ -437,7 +437,7 @@ LG.rdv_planning = [
     S.db.rdp = r ? [r] : [];
   }
 ];
-const RQS = { demandee: "En attente", confirmee: "Confirmé", refusee: "Refusé", annulee: "Annulé" };
+const RQS = { demandee: "En attente", confirmee: "Confirmé", proposee: "Proposé au citoyen", refusee: "Refusé", annulee: "Annulé" };
 const RJ = [
     [1, "Lundi"],
     [2, "Mardi"],
@@ -493,8 +493,8 @@ const rdvq = () => {
           "Rendez-vous " + esc(o.numero),
           "cal",
           `<p><b>${esc(o.nom)}</b>${o.contact ? " · " + esc(o.contact) : ""}<br>${esc(svn(o.service))} · date souhaitée ${fdd(o.date_souhaitee)}${o.heure_souhaitee ? " à " + hm5(o.heure_souhaitee) : ""}</p><p>${esc(o.motif)}</p>` +
-            (["demandee", "confirmee"].includes(o.statut)
-              ? `<div class="fr">${inp("rq_d", "Date confirmée", "date", o.date_confirmee || o.date_souhaitee)}${inp("rq_h", "Heure", "time", String(o.heure_confirmee || o.heure_souhaitee || "09:00").slice(0, 5))}</div><label for="rq_r">Message au citoyen (obligatoire pour un refus)</label><textarea id="rq_r" rows="2" maxlength="500">${esc(o.reponse || "")}</textarea><p data-sty="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt" data-m="rqok">Confirmer</button><button class="bo" data-m="rqno">Refuser</button> ${closeb("rq")}</p>`
+            (["demandee", "proposee", "confirmee"].includes(o.statut)
+              ? `<div class="fr">${inp("rq_d", "Date confirmée", "date", o.date_confirmee || o.date_souhaitee)}${inp("rq_h", "Heure", "time", String(o.heure_confirmee || o.heure_souhaitee || "09:00").slice(0, 5))}</div><label for="rq_r">Message au citoyen (obligatoire pour un refus)</label><textarea id="rq_r" rows="2" maxlength="500">${esc(o.reponse || "")}</textarea><p data-sty="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt" data-m="rqok">Confirmer ou proposer</button><button class="bo" data-m="rqno">Refuser</button> ${closeb("rq")}</p>`
               : `<p>${closeb("rq")}</p>`)
         )
       : "") +
@@ -506,7 +506,7 @@ const rdvq = () => {
           "rq",
           x.id,
           `<b>${esc(x.nom)}</b> · ${esc(svn(x.service))}<div class="mut" data-sty="font-size:13px">${esc(x.numero)} · souhaité le ${fdd(x.date_souhaitee)}${x.heure_souhaitee ? " à " + hm5(x.heure_souhaitee) : ""}${x.contact ? " · " + esc(x.contact) : ""}</div>`,
-          st2(RQS[x.statut] || x.statut, x.statut == "confirmee" ? "ok" : x.statut == "demandee" ? "or" : "rd")
+          st2(RQS[x.statut] || x.statut, x.statut == "confirmee" ? "ok" : ["demandee", "proposee"].includes(x.statut) ? "or" : "rd")
         )
       ).join("") || emp("Aucune demande de rendez-vous.")
     ) +
@@ -545,16 +545,25 @@ document.addEventListener("click", async e => {
       if (g("rq_r").length < 5) throw new Error("Écrivez le motif du refus au citoyen.");
       u = { statut: "refusee", reponse: g("rq_r"), date_confirmee: null, heure_confirmee: null };
     }
-    const r = await sb.from("rdv_demandes").update(u).eq("id", x.id);
+    const r = await sb.from("rdv_demandes").update(u).eq("id", x.id).select("statut");
     if (r.error)
       throw new Error(
         r.error.code == "23505" ? "Ce créneau est déjà confirmé pour ce service. Choisissez une autre heure." : r.error.message
       );
-    if (m == "rqok" && x.service == "maire" && x.statut != "confirmee") {
+    /* la base décide : une autre date que celle demandée devient une proposition */
+    const st = r.data && r.data[0] && r.data[0].statut;
+    if (!st) throw new Error("Modification refusée : vous n’avez pas accès à ce rendez-vous.");
+    if (st == "confirmee" && x.service == "maire" && x.statut != "confirmee") {
       await sb.from("rdv").insert({ commune_id: S.cid, jour: u.date_confirmee, heure: u.heure_confirmee, titre: "Audience : " + x.nom });
     }
     await load(["rdv_demandes", "rdv"]);
-    S.err = m == "rqok" ? "Rendez-vous confirmé : le citoyen est notifié s’il a un compte." : "Refus enregistré.";
+    S.sel.rq = null; /* la fenêtre se ferme après la décision */
+    S.err =
+      st == "proposee"
+        ? "Nouvelle date proposée : le citoyen doit l’accepter."
+        : st == "confirmee"
+          ? "Rendez-vous confirmé."
+          : "Refus enregistré.";
   } catch (x) {
     S.err = x.message || "Erreur réseau.";
   }
