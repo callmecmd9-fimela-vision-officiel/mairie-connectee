@@ -1,4 +1,4 @@
--- Alertes du personnel et rendez-vous par service. PROPOSÉ, non appliqué. Rejouable.
+-- Alertes du personnel et rendez-vous par service. APPLIQUÉE en production. Rejouable.
 create or replace function private.alerte_demande() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -58,3 +58,9 @@ end $$;
 revoke all on function private.alerte_rdv() from public, anon, authenticated;
 drop trigger if exists alerte_rdv on public.rdv_demandes;
 create trigger alerte_rdv after insert on public.rdv_demandes for each row execute function private.alerte_rdv();
+
+-- Remplace le déclencheur et les règles de 20261229011948 (évite les alertes en double).
+drop trigger if exists notif_rdv_personnel on public.rdv_demandes;
+drop function if exists private.notif_rdv_personnel();
+drop policy if exists rdvq_ec_sel on public.rdv_demandes;
+drop policy if exists rdvq_ec_upd on public.rdv_demandes;
