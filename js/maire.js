@@ -287,9 +287,7 @@ const mairieDash = () => {
     s = ms(),
     t = todo(),
     sc = stat(),
-    bg = url("bandeau")
-      ? `data-sty="background-image:linear-gradient(rgba(255,255,255,.1),rgba(243,246,241,.9)),url('${esc(url("bandeau"))}')"`
-      : "",
+    bg = url("bandeau") ? `data-sty="background-image:url('${esc(url("bandeau"))}')"` : "",
     ph = mph(true)
       ? `<img class="mp" src="${esc(mph(true))}" alt="Photo du Maire">`
       : `<div class="mp" aria-hidden="true">${esc((S.co || "M")[0])}</div>`,
@@ -300,15 +298,15 @@ const mairieDash = () => {
     vieux = d.req.filter(r => !CLOSES.includes(r.sk) && Date.now() - Date.parse(r.c) > 7 * 864e5).length,
     jour = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   const barre = `<div class="mc-barre"><button type="button" class="mc-rech" data-mc="rech">${ic("search", 20)}<span>Rechercher un dossier, un citoyen</span></button><button type="button" class="mc-cloche" data-mc="cloche" aria-label="Notifications">${ic("bell", 22)}${badgeN() ? `<b>${badgeN()}</b>` : ""}</button>${gb("maire", "valid", "Ouvrir les dossiers à signer", ' data-mc="cta"')}</div>`;
-  return `<div class="hero" ${bg}>${tb("").replace('<div class="tr">', barre + '<div class="tr">')}<div class="gr">${ph}<div><p class="mc-date">${esc(jour)}</p><h1>Bonjour, ${esc(S.nom || "Monsieur le Maire")}</h1><p class="mc-sous">${S.nom ? "Monsieur le Maire · " : ""}Commune de ${esc(S.co)} : ${t.length ? (t.length > 1 ? t.length + " dossiers attendent" : "1 dossier attend") + " votre décision" : "aucune décision en attente"}</p></div></div></div><div class="ct mc-dash">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
+  return `<div class="hero${url("bandeau") ? " photo" : ""}">${tb("").replace('<div class="tr">', barre + '<div class="tr">')}<div class="vue" ${bg}><div class="gr">${ph}<div><p class="mc-date">${esc(jour)}</p><h1>Bonjour, ${esc(S.nom || "Monsieur le Maire")}</h1><p class="mc-sous">${S.nom ? "Monsieur le Maire · " : ""}Commune de ${esc(S.co)} : ${t.length ? (t.length > 1 ? t.length + " dossiers attendent" : "1 dossier attend") + " votre décision" : "aucune décision en attente"}</p></div></div></div></div><div class="ct mc-dash">${S.err ? `<div class="al" role="alert">${esc(S.err)}</div>` : ""}
 ${urgences()}<div class="kp mc-top">${kp("k1", "mail", "Demandes en cours", cours, (semaine ? "+" + semaine + " cette semaine · " : "") + (vieux ? vieux + " depuis plus de 7 jours<br>" : "") + gb("citoyens", "citoyens", "Voir"))}${kp(t.length ? "k4" : "k4 calme", "alert", "Décisions à prendre", t.length, t.length ? gb("maire", "valid", "Voir") : "")}${kp(
     "k3",
     "coins",
     "Encaissé ce mois",
-    fm(enc.mois) + " FCFA",
+    fmt(enc.mois) + " FCFA",
     (enc.n ? enc.n + " paiement(s) · " : "Aucun paiement · ") +
       "mois dernier : " +
-      fm(enc.avant) +
+      fmt(enc.avant) +
       " FCFA " +
       gb("finances", "taxes", "Voir")
   )}</div>

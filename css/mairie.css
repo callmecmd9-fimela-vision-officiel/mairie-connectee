@@ -262,3 +262,26 @@ body .ct.mc-dash .kp.mc-act{grid-template-columns:repeat(auto-fill,minmax(220px,
 
 /* Longues listes de demandes : le navigateur ne met en page que les lignes proches de l'écran */
 button.rw[data-a="opend"]{content-visibility:auto;contain-intrinsic-size:auto 76px}
+/* Barre du haut : recherche à gauche, actions à droite, sur tous les écrans */
+#app .tb{background:#fff;border-bottom:1px solid #dde4da;padding:10px 22px;position:relative;z-index:2}
+#app .tb .tr{flex:1;min-width:0;justify-content:flex-end}
+#app .tb .tt+.tr,#app .tb .tt{min-width:0}
+#app .tb .fv-btn{order:-1;margin-right:auto;width:min(420px,100%);height:46px;justify-content:flex-start;border-radius:14px}
+#app .tb:has(.mc-barre){flex-wrap:nowrap}
+#app .tb:has(.mc-barre)>span{display:none}
+#app .tb .mc-barre{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+#app .tb .mc-barre .mc-rech{width:min(420px,100%)}
+#app .tb .mc-barre .mc-cloche{margin-left:auto}
+#app .tb:has(.mc-barre) .tr{flex:none}
+#app .hero .tb{margin:0}
+html[data-theme="dark"] #app .tb{background:#161d19;border-color:#33443a}
+/* Photo de la commune : toute la largeur, sans voile ; le texte d’accueil a son propre fond */
+#app .hero.photo{padding-bottom:0;border-radius:0;border-bottom:4px solid #e0b04a}
+#app .hero.photo .vue{display:flex;flex-direction:column;min-height:clamp(260px,26vw,380px);background-position:center 3%;background-size:cover}
+#app .hero.photo::after{display:none!important}
+#app .hero.photo .gr{margin:auto 22px 16px;align-self:flex-start;background:rgba(6,42,28,.88);border-radius:18px;padding:12px 22px 12px 14px;max-width:calc(100% - 44px)}
+#app .hero.photo .gr h1,#app .hero.photo .gr i,#app .hero.photo .gr .mc-sous{color:#fff!important;text-shadow:none!important}
+#app .hero.photo .gr .mc-date{color:#f6d67a!important;margin:0}
+@media(max-width:900px){#app .tb:has(.mc-barre){flex-wrap:wrap}#app .tb .mc-barre{order:3;flex:1 0 100%;flex-wrap:wrap}#app .tb:has(.mc-barre) .tr{margin-left:auto}}
+@media(max-width:640px){#app .tb{padding:8px 12px}#app .tb .fv-btn{width:auto}#app .hero.photo .vue{min-height:0;padding-top:52vw;background-size:100% auto;background-position:top center;background-repeat:no-repeat;background-color:#062a1c}#app .hero.photo .gr{margin:0;max-width:100%;align-self:stretch;border-radius:0;background:#062a1c;gap:12px}}
+@media print{#app .hero,#app .tbw{display:none!important}}

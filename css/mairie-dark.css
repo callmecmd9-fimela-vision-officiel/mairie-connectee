@@ -96,6 +96,7 @@ html[data-theme="dark"] .mc-manque{border:1px dashed #546b5e}
 html[data-theme="dark"] .mc-calme svg{color:#b0ebd0}
 html[data-theme="dark"] html:not([data-theme="dark"]) body:not(.sa) .ct.mc-dash .kp .kc{background:#161d19;color:#dcede5;border:1px solid #474e44}
 html[data-theme="dark"] html:not([data-theme="dark"]) body:not(.sa) .ct.mc-dash .kp .kc:first-child .tg{background:#161d19;color:#cbf2e4}
+html[data-theme="dark"] #app .tb{background:#161d19;border-bottom:1px solid #495146}
 
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--sur);color:var(--tx);border-color:#3a4f43}
 html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8da095}
