@@ -2840,6 +2840,18 @@ setInterval(async () => {
   }
 }, 60000);
 
+/* La réponse du service apparaît sans recharger la page, avec ou sans compte : seule la carte « Mes rendez-vous » est redessinée. */
+const rvSig = () => JSON.stringify((S.rv || []).map(x => [x.numero, x.statut, x.date_confirmee, x.heure_confirmee, x.reponse]));
+async function rvSuivi() {
+  if (document.hidden || navigator.onLine === false || S.rvc || !(S.rv || []).some(rvCan)) return;
+  const avant = rvSig();
+  await loadRdv();
+  const carte = $("#rdvs");
+  if (carte && !S.rvc && rvSig() !== avant) carte.outerHTML = rvCard();
+}
+setInterval(() => rvSuivi().catch(() => {}), 60000);
+document.addEventListener("visibilitychange", () => rvSuivi().catch(() => {}));
+
 /* Signalement citoyen : bouton flottant + modale + carte 3D Mapbox GL JS.
    Mapbox GL JS est chargé à la demande depuis api.mapbox.com (version épinglée, hôtes autorisés dans la CSP de _headers).
    Jeton public (pk.…) lu dans <meta name="mc-mapbox"> de index.html. */
