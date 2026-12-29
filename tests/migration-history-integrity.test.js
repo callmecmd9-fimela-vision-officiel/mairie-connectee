@@ -264,6 +264,8 @@ const pendingFiles = [
   '20261225121906_admin_mairie_mfa_serveur.sql',
   // Encaissement des demandes réservé aux finances — appliquée en production le 2026-12-25 (éditeur SQL).
   '20261225130000_encaisser_demande_finances_seules.sql',
+  '20261229011948_rdv_etat_civil_et_alertes_personnel.sql',
+  '20261229012221_alertes_mairie.sql',
 ];
 const actualSqlFiles = fs.readdirSync(migrationDir).filter(name => name.endsWith('.sql')).sort();
 const expectedSqlFiles = [...historicalFiles, ...pendingFiles].sort();
