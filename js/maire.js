@@ -305,10 +305,10 @@ ${urgences()}<div class="kp mc-top">${kp("k1", "mail", "Demandes en cours", cour
     "k3",
     "coins",
     "Encaissé ce mois",
-    fm(enc.mois) + " FCFA",
+    fmt(enc.mois) + " FCFA",
     (enc.n ? enc.n + " paiement(s) · " : "Aucun paiement · ") +
       "mois dernier : " +
-      fm(enc.avant) +
+      fmt(enc.avant) +
       " FCFA " +
       gb("finances", "taxes", "Voir")
   )}</div>
