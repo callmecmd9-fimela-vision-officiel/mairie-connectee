@@ -3,7 +3,10 @@ const vm = require("vm"), fs = require("fs"), path = require("path");
 let f = 0;
 const ok = (n, c) => { console.log(c ? "OK  " : "FAIL", n); if (!c) f++; };
 const ROOT = path.join(__dirname, "..");
-const SRC = fs.readFileSync(path.join(ROOT, "js", "citoyen.js"), "utf8");
+// L'écran SMS reste testé même quand l'interrupteur est fermé en production.
+const SRC = fs
+  .readFileSync(path.join(ROOT, "js", "citoyen.js"), "utf8")
+  .replace(/const SMS_ON = false;/, "const SMS_ON = true;");
 const XSS = '<img src=x onerror=alert(1)>';
 
 async function boot({ user = true, rolesFor = "+221771234567", store = { mc_co: "fimela" }, rolesFn = null, parTelAbsente = false } = {}) {
