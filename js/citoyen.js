@@ -1807,7 +1807,7 @@ ${
 <p class="mu sm c-mt12">${tr("u_toutes_les_demandes_ne")}</p>${S.user ? "" : '<div id="ts"></div>'}${payBlock()}${consBlock()}<p><button class="bt" id="sd" data-a="send">${tr("u_envoyer_ma_demande")}</button></p></div></main>`;
 };
 /* Connexion « Mon Espace » par téléphone + code SMS (OTP). Si le fournisseur SMS de Supabase n'est pas activé, otp() affiche « pas encore disponible » (aucun faux succès). Mettre false pour fermer l'espace. */
-const SMS_ON = true;
+const SMS_ON = false; // Remettre à true quand le fournisseur SMS est activé dans Supabase (Authentication > Phone)
 const espaceOff = () =>
   `${head()}<main id="mc" class="mn nh">${msgs()}<div class="cd c-tac"><button class="lk c-cgb" data-a="espx">${tr("back")}</button><span class="ico big">${ic("user", 30)}</span><h1>${tr("u_mon_espace_citoyen")}</h1><p class="mu">${tr("u_votre_espace_personnel_prepare")}</p><p><button class="bt" data-a="espx">${tr("u_continuer_mes_demarches")}</button></p></div></main>`;
 /* Notifications push (Web Push/VAPID) : activées seulement si la clé publique est fournie (<meta name="mc-vapid">) et que le navigateur les gère. */
