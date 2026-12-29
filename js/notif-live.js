@@ -94,11 +94,23 @@
     };
     safe(() =>
       d.nt.forEach(n =>
-        add("n:" + n.id, n.titre, n.corps, () => tmp({ a: "ntgo", id: n.id, l: n.lien || "" }), !!n.lu, n.created_at)
+        add(
+          "n:" + n.id,
+          n.titre,
+          n.corps,
+          () => {
+            const l = n.lien || "";
+            if (!l.startsWith("demande:") && l != "signalements") return tmp({ a: "ntgo", id: n.id, l });
+            sb.from("notifications").update({ lu: true }).eq("id", n.id).then(() => {});
+            return l == "signalements" ? goTab("signalements") : goDemande(l.slice(8));
+          },
+          !!n.lu,
+          n.created_at
+        )
       )
     );
     safe(() =>
-      (target("citoyens") ? unseenNew() : []).forEach(r =>
+      (target("citoyens") ? unseenNew().filter(r => !d.nt.some(n => n.lien == "demande:" + r.id)) : []).forEach(r =>
         add("d:" + r.id, "Nouvelle demande citoyenne", [r.n, r.o || r.t, r.w].filter(Boolean).join(" · "), () => goDemande(r.id), null, r.c)
       )
     );
@@ -140,7 +152,13 @@
           if (++k % 4 == 0 && typeof load == "function") await load(["demandes", "dvues", "courrier", "actes", "instructions", "publications", "reunions"]);
           const r = await sb.from("notifications").select("*").eq("user_id", uid).order("created_at", { ascending: false }).limit(60);
           if (r.error) throw r.error;
-          if (S.db && S.uid == uid) S.db.nt = r.data || [];
+          if (S.db && S.uid == uid) {
+            /* Nouvelle alerte : les listes sont rechargées tout de suite, sans attendre la relève périodique. */
+            const connues = new Set((S.db.nt || []).map(n => n.id)),
+              neuve = k > 1 && (r.data || []).some(n => !connues.has(n.id));
+            S.db.nt = r.data || [];
+            if (neuve && typeof load == "function") await load(["demandes", "signalements_citoyens", "signalements_ec"]);
+          }
         },
         items: cabItems,
         async open(n) {
